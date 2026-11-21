@@ -20,13 +20,13 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    - **Vehicle year** (obs. 3): a year dropdown (newest first) instead of a number box, which removes the
      need for 4-digit checks and input masks. Server-side check too (Rule 8). Lower limit TBD (decision below).
      The posting wizard reuses the same field config, so this work is not lost.
-3. 🔜 **Release 10B, view counts** (obs. 5, extends the planned "views follow-up"). `views_count` already exists
+3. ✅ LIVE 2026-11-20 (PR #40) — **Release 10B, view counts** (obs. 5, extends the planned "views follow-up"). `views_count` already exists
    and goes up on every open, but is never shown:
    - show 👁 count to the seller (My Listings) and to buyers (listing detail)
    - stop counting the owner's own views
    - make the counter safe for two visitors at once (one atomic DB update instead of read-then-write):
      needs migration 021 (a small RPC), UAT first
-4. 🔜 **Release 10C, reason when closing a listing** (obs. 2): dropdown on "Mark as sold" and "Delete".
+4. ✅ LIVE 2026-11-21 (PR #41, `beaddd5`; migration 022 rev 2 on prod first; smoke:prod 16/16) — **Release 10C, reason when closing a listing** (obs. 2): dropdown on "Mark as sold" and "Delete".
    Delete removes the row today, so reasons need their own small table (migration 022, RLS deny-by-default).
    The "sold on MapIt vs elsewhere" answer is the most useful business number here. Reason list TBD (decision below).
 5a. ⏳ **[PLACEHOLDER] Release 10D, price filter in the left panel** (production user feedback, 2026-11-16).
@@ -38,7 +38,29 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    - server-side filter (min_price / max_price on the listings query, validated — Rule 8) vs client-side only;
      EXPLAIN ANALYZE if it touches the query (Rule 10)
    - how the filter shows on the map pins + list count, and on phones (left panel is a separate view)
-   Order vs 10C / posting wizard: Nagesh + Arun to decide.
+   Order: DECIDED 2026-11-21 (Nagesh + Arun) — 10D is NEXT after 10C, before 10E–10G.
+5b. 🔜 **Release 10E, real-estate posting form tweaks** (Nagesh + Arun observations, 2026-11-21). Frontend only, no migration:
+   - **Commercial area → one "Area (sq ft)" field, for BOTH commercial types:** Office Space (today Carpet +
+     Super Built-up) and Commercial Building (today Plot + Constructed). Keep an existing field id where
+     possible so old listings + titles keep working (no data rewrite); exact mapping for Commercial
+     Building to confirm in the 10E plan (Rule 1).
+   - **Floor Number → dropdown with Basement, Ground, 1, 2 … 30+** (decided: Basement + Ground only, no Lower
+     Ground). Titles read "Ground floor" / "Basement" / "Floor 3". Server-side check (Rule 8).
+   - **Price label follows Sell/Rent:** "Rent per month (₹)" when Rent is chosen, "Total Price (₹)" for Sell;
+     switches live when the seller changes it. Field id stays `total_price`.
+5c. 🔜 **Release 10F, map defaults** (2026-11-21). Frontend only:
+   - **Cluster balloon colour:** yellow `#FACC15` blends with Mapbox streets-v12 highways. Screenshots of the
+     options on the real map FIRST (purple / navy / magenta / Nagesh's pick orange + white like the
+     Post a Listing button) → Nagesh + Arun choose. Watch-out: orange is also the Real Estate pin colour.
+   - **"Whole city" is the default view** (today 5 km). The listings API returns max 50 (nearest first) →
+     raise the cap for whole-city mode in the same release. Trigger to revisit the default: ~200 listings.
+5d. 🔜 **Release 10G, list follows the visible map (NoBroker-style)** (2026-11-21).
+   - Option A (recommended now, ½–1 day, $0): load the whole city once, filter the list to `map.getBounds()`
+     on every pan/zoom ("N listings in this map area"). Uses the shown (fuzzed) point. Depends on 10F.
+   - Option B (later, 2–3 days): server-side map-area query (migration, PostGIS envelope + GiST index,
+     EXPLAIN ANALYZE, 500 m fuzz margin, debounce). Trigger: whole city no longer fits one load.
+   - To decide (Nagesh + Arun): option A now? Map area replaces Explore's circle (recommended), radius slider
+     stays for "near my pin"? On phones the list shows the last map area (map and list are separate views).
 5. 🔜 **Posting wizard with listing preview**: text-only draft; at least 1 photo required (except plots); full preview.
    Phone mockups first. New code goes in its own `public/js/` file.
 
