@@ -2993,7 +2993,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ## 🔜 Next Steps (Queued)
 
 **⬅ NOW (2026-11-21 14:28, Nagesh on a break — resume with /resume):**
-1. ✅ (2026-11-21, after 14:28) Nagesh opened Sold + Delete on a real listing on www: reason dropdowns + disabled button work; cancelled (nothing closed). ⏳ Save path on prod (row in listing_close_reasons) not seen yet — confirm with the read-only query after the first real close by a seller (same code + identical schema already proven on UAT). No test listings on prod (Rule 10).
+1. ✅ (2026-11-21, after 14:28) Nagesh opened Sold + Delete on a real listing on www: reason dropdowns + disabled button work; cancelled (nothing closed). ⏳ Save path on prod (row in listing_close_reasons) not seen yet — confirm with the read-only query after the first real close by a seller (same code + identical schema already proven on UAT). No test listings on prod (Rule 10). Nagesh ran the read-only query on prod 2026-11-21 (afternoon): "Success. No rows returned" — expected, no seller has closed a listing since 10C went live (~14:15 UAE). Re-run after the first known real close: rows = ✅ fully confirmed; still 0 after a known close = bug, tell James at once.
 2. James: Release 10D price filter design write-up (Rule 1: options, recommendation, phone mockups) → Nagesh + Arun approve → branch from main.
 3. ⏳ Nagesh + Arun: confirm 10F cluster colour (orange + white) from `docs/screenshots/10F/`; decide 10G (option A now? replace Explore circle?).
 4. Then 10E form tweaks → 10F map defaults → 10G map-area list (backlog §1 5b–5d).
