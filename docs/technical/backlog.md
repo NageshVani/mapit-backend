@@ -52,6 +52,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    - **Cluster balloon colour:** yellow `#FACC15` blends with Mapbox streets-v12 highways. Screenshots of the
      options on the real map FIRST (purple / navy / magenta / Nagesh's pick orange + white like the
      Post a Listing button) → Nagesh + Arun choose. Watch-out: orange is also the Real Estate pin colour.
+     DECIDED 2026-11-23 (Nagesh): **orange + white** (screenshots in `docs/screenshots/10F/`).
    - **"Whole city" is the default view** (today 5 km). The listings API returns max 50 (nearest first) →
      raise the cap for whole-city mode in the same release. Trigger to revisit the default: ~200 listings.
 5d. 🔜 **Release 10G, list follows the visible map (NoBroker-style)** (2026-11-21).
