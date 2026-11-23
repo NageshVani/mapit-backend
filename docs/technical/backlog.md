@@ -39,7 +39,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
      EXPLAIN ANALYZE if it touches the query (Rule 10)
    - how the filter shows on the map pins + list count, and on phones (left panel is a separate view)
    Order: DECIDED 2026-11-21 (Nagesh + Arun) — 10D is NEXT after 10C, before 10E–10G.
-   DESIGN DECIDED 2026-11-23 (Nagesh): one scale per chip, preset bands + Custom min/max (bands in CONTEXT.md Decisions). Open: server-side min/max (recommended), hidden on "All".
+   DESIGN DECIDED 2026-11-23 (Nagesh): one scale per chip, preset bands + Custom min/max (bands in CONTEXT.md Decisions). Confirmed: server-side min/max (before the 50 cap); hidden on "All", cleared on chip change.
 5b. 🔜 **Release 10E, real-estate posting form tweaks** (Nagesh + Arun observations, 2026-11-21). Frontend only, no migration:
    - **Commercial area → one "Area (sq ft)" field, for BOTH commercial types:** Office Space (today Carpet +
      Super Built-up) and Commercial Building (today Plot + Constructed). Keep an existing field id where
