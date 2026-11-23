@@ -39,6 +39,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
      EXPLAIN ANALYZE if it touches the query (Rule 10)
    - how the filter shows on the map pins + list count, and on phones (left panel is a separate view)
    Order: DECIDED 2026-11-21 (Nagesh + Arun) — 10D is NEXT after 10C, before 10E–10G.
+   DESIGN DECIDED 2026-11-23 (Nagesh): one scale per chip, preset bands + Custom min/max (bands in CONTEXT.md Decisions). Open: server-side min/max (recommended), hidden on "All".
 5b. 🔜 **Release 10E, real-estate posting form tweaks** (Nagesh + Arun observations, 2026-11-21). Frontend only, no migration:
    - **Commercial area → one "Area (sq ft)" field, for BOTH commercial types:** Office Space (today Carpet +
      Super Built-up) and Commercial Building (today Plot + Constructed). Keep an existing field id where
@@ -62,6 +63,8 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
      EXPLAIN ANALYZE, 500 m fuzz margin, debounce). Trigger: whole city no longer fits one load.
    - To decide (Nagesh + Arun): option A now? Map area replaces Explore's circle (recommended), radius slider
      stays for "near my pin"? On phones the list shows the last map area (map and list are separate views).
+   - DECIDED 2026-11-23 (Nagesh): option A; map area replaces Explore's circle; search area KEPT (result pans/zooms to ~5 km);
+     phones show "Showing the area you last viewed on the map · Whole city ✕".
 5. 🔜 **Posting wizard with listing preview**: text-only draft; at least 1 photo required (except plots); full preview.
    Phone mockups first. New code goes in its own `public/js/` file.
 
