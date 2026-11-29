@@ -79,7 +79,7 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .pf-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:all .18s;}
 .pf-pill:hover{background:var(--card);}
 .pf-pill.on{background:var(--orange);border-color:var(--orange);color:#fff;}
-.pf-pill:focus-visible,.pf-apply:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+.pf-pill:focus-visible,.pf-done:focus-visible,.pf-clear:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
 .pf-caret{font-size:10px;color:var(--muted);}
 .pf-x{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:-6px;border-radius:50%;background:rgba(255,255,255,.25);font-size:10px;}
 .pf-x:hover{background:rgba(255,255,255,.45);}
@@ -87,14 +87,23 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .pf-bands{display:flex;flex-wrap:wrap;gap:5px;}
 .pf-bands .spill{background:var(--panel);}
 .pf-bands .spill.on{background:var(--orange);}
-.pf-lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;}
-.pf-inputs{display:flex;align-items:flex-start;gap:6px;}
-.pf-box{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.pf-box input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--border2);border-radius:8px;font:inherit;font-size:13px;color:var(--text);background:var(--panel);}
-.pf-box input:focus{outline:none;border-color:var(--orange);}
-.pf-hint{font-size:11px;color:var(--muted);min-height:14px;padding-left:2px;}
-.pf-dash{font-size:12px;color:var(--muted);padding-top:8px;}
-.pf-apply{padding:7px 12px;border:none;border-radius:8px;background:var(--orange);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.pf-now{font-size:14px;font-weight:700;color:var(--text);}
+/* Two range inputs on one track: the inputs ignore clicks, only their thumbs take them */
+.pf-slider{position:relative;height:28px;margin:0 11px;}
+.pf-track{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--card2);}
+.pf-fill{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--orange);}
+.pf-slider input[type=range]{position:absolute;left:-11px;width:calc(100% + 22px);top:0;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;z-index:3;}
+.pf-slider input[type=range]::-webkit-slider-runnable-track{background:none;border:none;}
+.pf-slider input[type=range]::-moz-range-track{background:none;border:none;}
+.pf-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab;}
+.pf-slider input[type=range]::-moz-range-thumb{pointer-events:auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab;}
+.pf-slider input[type=range]:focus{outline:none;}
+.pf-slider input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--orange);outline-offset:2px;}
+.pf-slider input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid var(--orange);outline-offset:2px;}
+.pf-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-4px;}
+.pf-actions{display:flex;justify-content:flex-end;gap:8px;}
+.pf-clear{padding:7px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.pf-done{padding:7px 16px;border:none;border-radius:8px;background:var(--orange);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
 /* Session 9G — search mode + radius live in the header; radius is a dropdown chip */
 .hdr-filters{display:flex;align-items:center;gap:8px;flex-shrink:0;}
 .hdr-break{display:none;}
