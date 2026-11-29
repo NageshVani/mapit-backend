@@ -2509,6 +2509,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-11-29, Nagesh) YES to per-day view counting and to the stricter (nonce-based) CSP.** Both become releases; order after the admin role to confirm.
 - **(2026-11-29, Nagesh) Price pill label = "Price filter"** + divider line above the price row (the plain "₹ Price" pill looked like another sub-type pill).
 - **(2026-11-29, Nagesh) 10D price input = two-handle SLIDER + quick picks** (replaces the 23 Nov "bands + Custom min/max, no slider"; Custom boxes removed). Stepped scale per chip in PRICE_STEPS (config.js): Rent/mo 0·5K·10K·15K·20K·25K·30K·35K·40K·50K·60K·75K·1L·1.5L·2L+ (35K + 60K added by James so the quick picks land on steps) · Buy 0·10L·25L·50L·75L·1Cr·1.5Cr·2Cr·3Cr·5Cr·10Cr+ · Vehicles 0·10K·25K·50K·1L·2L·3L·5L·7.5L·10L·15L·25L+ · Household 0·500·1K·2K·5K·10K·15K·25K·50K+. Left end = no minimum, right end = no maximum; handles cannot cross; reload on release (debounced 300 ms). Why stepped: prices span 0 → ₹10Cr, a linear bar would squeeze everything under ₹1Cr into a few mm. ⏳ Tell Arun (reverses the 23 Nov decision).
 - **(2026-11-29, Nagesh, after the roadmap page https://claude.ai/artifact/9e9ZqEsLA5CN5ZuRwMY75c):** (1) Admin role APPROVED: remove the hard-coded admin emails, replace with role 'admin' in `staff_members` (migration 023, own release; slot vs 10D to confirm). (2) Review alerts A + B: noted, no slot. (3) Views once per day + (4) stricter nonce CSP: Nagesh asked to be REMINDED (see Next Steps 🔔). (5) DB-aware /health: details given, decision pending.
@@ -3007,9 +3008,9 @@ session-log.html           — Session 7: 6 historical session entries imported;
 
 ## 🔜 Next Steps (Queued)
 
-**🔔 STANDING REMINDERS for Nagesh (mention at every /resume until he decides):**
-- Count each viewer once per day (`listing_views` table, ~1 day, privacy-policy note for Arun) — backlog §3.
-- Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk) — backlog §2.
+**✅ DECIDED 2026-11-29 (Nagesh): YES to both former reminders — slot to confirm (James proposed: after the admin-role release):**
+- Count each viewer once per day (`listing_views` table, ~1 day, migration; privacy-policy note for Arun first) — backlog §3.
+- Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk; own release, full click-test) — backlog §2.
 
 **⬅ NOW (2026-11-29, 10D built):**
 1. ✅ (2026-11-29) Nagesh: localhost click-test PASSED (slider + quick picks + Price filter pill). Checklist was: Rent → ₹ Price → drag both handles (label live, list + pins + header update on release; handles cannot cross); quick pick moves the handles, tap again clears; ✕ and Clear clear; Done closes; arrow keys on a focused handle; Buy/Vehicles/Household scales; chip change clears; All hides the pill; empty range → "clear the price filter" link; phone width.
