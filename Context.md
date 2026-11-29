@@ -163,6 +163,8 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-11-29) — Release 10D BUILT on `feat/release-10d-price-filter` (from main `beaddd5` + docs commits), awaiting Nagesh's localhost click-test.** Step 1 `c530029`: server `min_price`/`max_price` (src/utils/priceRange.js: inclusive bounds, swap, price 0 only in the lowest band, strict digits → 400; applied in memory before pagination — NO migration, no index needed) + `/health/db` (HEAD read, 5 s limit — 3 s gave a false "down" on a cold local start — cached 30 s ok / 5 s down, no error text) + `npm run uat:price` 18/18 PASS vs UAT + smoke:prod S-17 (fails until 10D is on prod). Step 2: `public/js/pricefilter.js` (pill + in-place panel, bands from `PRICE_BANDS`/`PRICE_FMT` in config.js), `?v=10d` on app.css, config, core, map, listings, controls, pricefilter. Screenshots `docs/screenshots/10D/`: before-rent-chip-{390,1280}; after-rent-pill-closed, after-rent-panel-open, after-rent-band-10-20k, after-rent-custom-swapped, after-buy-panel-cleared, after-all-no-pill (each -390 and -1280). Pre-existing console error (map.invalidateSize, load order) → backlog §3.
+
 **NOW (2026-11-23, end of day) — Release 10D price filter: design write-up given, main points DECIDED by Nagesh; build starts tomorrow.** Decided: one price scale per chip with preset bands + Custom min/max (see Decisions). CONFIRMED same night (Nagesh): (a) server-side `min_price`/`max_price` on GET /api/listings (filter before the 50 cap); (b) price pill hidden on "All" + cleared when the chip changes. 10D design fully approved. Also decided: 10F cluster colour orange + white; 10G option A with map area replacing Explore's circle (search area kept). Arun to be told of the 10D/10G decisions.
 
 **NOW (2026-11-21 14:28) — Release 10C LIVE; next = Release 10D price filter (design write-up first, no code until Nagesh + Arun approve).** PR #41 merged by Nagesh (`beaddd5`); Vercel success; www serves app.css/controls.js `?v=10c2`, account.js `?v=10c`, /api/config has closeReasons; `npm run smoke:prod` 16/16. ⏳ Nagesh: one real Sold/Delete on www. Nagesh + Arun observations (21 Nov, "Suggestions 21-NOv-2026.txt") planned as 10E/10F/10G in the backlog; cluster colour screenshots in `docs/screenshots/10F/`.
@@ -3003,7 +3005,11 @@ session-log.html           — Session 7: 6 historical session entries imported;
 - Count each viewer once per day (`listing_views` table, ~1 day, privacy-policy note for Arun) — backlog §3.
 - Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk) — backlog §2.
 
-**⬅ NOW (2026-11-29):** DECIDED (Nagesh): **10D first**, then the admin-role release (migration 023: add admin rows for Nagesh + Arun first, then code reads the role, then emails removed). **DB-aware /health = YES, ships with 10D** as a separate `/health/db` (3 s timeout, 30 s cached result, 200/503, no error details); Nagesh switches the Better Stack URL after release.
+**⬅ NOW (2026-11-29, 10D built):**
+1. ⏳ Nagesh: localhost click-test (http://localhost:3001, signed in): Rent → ₹ Price → band → list + pins + header follow; tap the band again clears; ✕ clears; Custom 20000 → 5000 swapped; hint shows ₹25L for 2500000; Enter applies; Buy/Vehicles/Household scales; chip change clears; All hides the pill; empty range → "clear the price filter" link; phone width.
+2. Then: push → merge into uat → `npm run uat:price` with PRICE_BASE=uat → Nagesh phone check → PR uat → main → smoke:prod (S-17 must pass) → Nagesh switches Better Stack to `/health/db`.
+
+**(2026-11-29) DECIDED (Nagesh):** **10D first**, then the admin-role release (migration 023: add admin rows for Nagesh + Arun first, then code reads the role, then emails removed). **DB-aware /health = YES, ships with 10D** as a separate `/health/db` (3 s timeout, 30 s cached result, 200/503, no error details); Nagesh switches the Better Stack URL after release.
 
 **⬅ NOW (2026-11-23, end of day — tomorrow, start afresh with /resume):**
 1. ✅ 10D open points confirmed (server-side min/max; hidden on All + cleared on chip change). ⏳ Nagesh tells Arun the 10D + 10G decisions.
