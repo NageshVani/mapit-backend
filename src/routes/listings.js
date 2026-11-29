@@ -16,7 +16,7 @@
 const express         = require('express');
 const crypto          = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
-const { requireAuth, requireAdmin, isAdminEmail } = require('../middleware/auth');
+const { requireAuth, requireAdmin, isActiveAdmin } = require('../middleware/auth');
 const { createError } = require('../middleware/errorHandler');
 const { fuzzLocation, haversineM } = require('../utils/geo');
 const { areaName } = require('../utils/areaName');
@@ -873,7 +873,7 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
     // Owners can delete their own listings; admins can also delete any
     // listing (used by the admin Reject-pending-listing action).
     const isOwner = existing.seller_id === req.user.id;
-    if (!isOwner && !isAdminEmail(req.user.email)) {
+    if (!isOwner && !(await isActiveAdmin(req))) {
       return next(createError('You can only delete your own listings.', 403));
     }
     // Owner (admins too, for their own listing) → seller reasons;

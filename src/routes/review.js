@@ -25,7 +25,7 @@ const crypto = require('crypto');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { supabaseAdmin } = require('../config/supabase');
-const { requireAuth, requireAdmin, requireReviewer, isAdminEmail } = require('../middleware/auth');
+const { requireAuth, requireAdmin, requireReviewer, isActiveAdmin, staffFor } = require('../middleware/auth');
 const { createError } = require('../middleware/errorHandler');
 const { logAuditEvent } = require('../utils/auditLog');
 const { notifySellerListingLive, notifySellerListingReviewed, siteUrl } = require('../utils/notifySeller');
@@ -57,13 +57,13 @@ function validId(req, res, next) {
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
     const reasons = REVIEW_REASONS.map(({ group, code, label, noteRequired }) => ({ group, code, label, noteRequired: !!noteRequired }));
-    if (isAdminEmail(req.user.email)) {
+    // Release 10H: admin = staff_members role 'admin' + status 'active'.
+    // A revoked admin gets access 'revoked' like a revoked approver.
+    const staff = await staffFor(req);
+    if (staff?.role === 'admin' && staff.status === 'active') {
       const { data: profile } = await supabaseAdmin.from('profiles').select('full_name').eq('id', req.user.id).maybeSingle();
-      return res.json({ access: 'admin', display_name: profile?.full_name || null, email: req.user.email, reasons, headings: GROUP_HEADINGS, note_max: REVIEW_NOTE_MAX });
+      return res.json({ access: 'admin', display_name: profile?.full_name || staff.display_name || null, email: req.user.email, reasons, headings: GROUP_HEADINGS, note_max: REVIEW_NOTE_MAX });
     }
-    const { data: staff, error } = await supabaseAdmin
-      .from('staff_members').select('status, display_name').eq('user_id', req.user.id).maybeSingle();
-    if (error) return next(createError(error.message, 500));
     res.json({ access: staff?.status || 'none', display_name: staff?.display_name || null, email: req.user.email, reasons, headings: GROUP_HEADINGS, note_max: REVIEW_NOTE_MAX });
   } catch (err) { next(err); }
 });
@@ -95,7 +95,7 @@ function inviteHash(raw) {
 // Body: { display_name, invite }
 router.post('/access-request', requireAuth, async (req, res, next) => {
   try {
-    if (isAdminEmail(req.user.email)) return res.json({ access: 'admin' });
+    if (await isActiveAdmin(req)) return res.json({ access: 'admin' });
     const name = typeof req.body.display_name === 'string' ? req.body.display_name.trim().replace(/\s+/g, ' ') : '';
     if (name.length < 2 || name.length > 40) return next(createError('Please enter your name (2–40 characters).'));
 
@@ -306,10 +306,18 @@ router.post('/team/:userId', requireAuth, requireAdmin, validId, async (req, res
   try {
     const { status } = req.body;
     if (!['active', 'revoked'].includes(status)) return next(createError('Status must be active or revoked.'));
+    // Release 10H: admins are managed by SQL only, never from this page —
+    // so nobody can lock out the last admin (or themselves) with a tap.
+    const { data: target, error: tErr } = await supabaseAdmin
+      .from('staff_members').select('role').eq('user_id', req.params.userId).maybeSingle();
+    if (tErr) return next(createError(tErr.message, 500));
+    if (!target) return next(createError('No such approver.', 404));
+    if (target.role === 'admin') return next(createError('Admins are managed by the MapIt team in the database, not on this page.', 400));
     const { data, error } = await supabaseAdmin
       .from('staff_members')
       .update({ status, decided_by: req.user.id, decided_at: new Date().toISOString() })
       .eq('user_id', req.params.userId)
+      .eq('role', 'approver')
       .select('user_id, display_name, status')
       .maybeSingle();
     if (error) return next(createError(error.message, 500));

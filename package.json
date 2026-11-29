@@ -9,12 +9,12 @@
     "test": "echo \"No tests yet\" && exit 0",
     "guide:shots": "node -r dotenv/config scripts/guide-shots.js",
     "uat:9c": "node -r dotenv/config scripts/uat/9c-phone-otp.suite.js",
-    "uat:transfer": "node -r dotenv/config scripts/uat/admin-transfer.suite.js",
     "uat:review": "node -r dotenv/config scripts/uat/review-queue.suite.js",
     "uat:photos": "node -r dotenv/config scripts/uat/photo-exif.suite.js",
     "smoke:prod": "node -r dotenv/config scripts/smoke/prod-readonly.js",
     "security:client-check": "node -r dotenv/config scripts/security/client-access-check.js",
-    "uat:price": "node -r dotenv/config scripts/uat/price-filter.suite.js"
+    "uat:price": "node -r dotenv/config scripts/uat/price-filter.suite.js",
+    "uat:admin": "node -r dotenv/config scripts/uat/admin-role.suite.js"
   },
   "dependencies": {
     "@sentry/node": "^10.66.0",

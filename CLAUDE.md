@@ -111,9 +111,11 @@ feature branch → uat (UAT, User Acceptance Testing: Vercel preview, family tes
   - Helmet CSP is ON with an explicit allowlist (src/server.js). It still allows
     'unsafe-inline' for scripts, inline onclick= and styles, because the frontend
     uses inline handlers. Adding a CDN, tile or API host → update the CSP directives too.
-  - Admin detection: two hard-coded admin emails in src/middleware/auth.js and the frontend.
-    PLACEHOLDER: to be replaced by an admin role in `staff_members` (decided 2026-11-14).
-    Do not add a third email — build the role instead.
+  - Admins (Release 10H): a `staff_members` row with role 'admin' + status 'active'
+    (migration 023), checked server-side on every request (isActiveAdmin in
+    src/middleware/auth.js; the page asks /api/auth/me is_admin). Admins are managed by
+    SQL only (database/scripts/10h-seed-admins.sql; emails typed in the SQL Editor, never
+    committed). Never put admin emails back in code.
   - Photo limit: 5 per listing (multer + frontend), 5 MB each (MAX_PHOTO_SIZE)
   - Invite codes: not used (REQUIRE_INVITE_CODE=false); invite_codes table archived — do not delete
 
@@ -180,7 +182,8 @@ UAT seed data         : database/scripts/uat-dummy-listings.sql (UAT only)
 npm run uat:9c        : phone-OTP / RLS regression vs uat preview (UAT only; wait 1 h between runs)
 npm run uat:review    : review-queue regression vs UAT
 npm run uat:photos    : photo EXIF-strip regression vs UAT
-npm run uat:transfer  : admin-transfer regression vs UAT
+npm run uat:admin     : admin-role regression vs UAT (who may do what, revoke = next request)
+npm run uat:price     : price-filter regression vs UAT
 npm run smoke:prod    : read-only production smoke test (no login/writes; S-16 checks every css/js file)
 ```
 

@@ -815,12 +815,15 @@ function renderTeam(team) {
     ['active', 'Active', 't-act', m => `<button class="a-rv" data-member="${esc(m.user_id)}" data-status="revoked" data-confirm="${esc(m.display_name)}">Revoke</button>`],
     ['revoked', 'Revoked', 't-rev', m => `<button class="a-ok" data-member="${esc(m.user_id)}" data-status="active">Activate again</button>`],
   ];
+  // Release 10H: admins are staff_members rows too, but are managed by SQL
+  // only (the server refuses changes) — shown read-only, without buttons.
+  const isAdm = m => m.role === 'admin';
   return groups.map(([status, title, cls, buttons]) => {
     const rows = team.filter(m => m.status === status);
     const when = m => status === 'requested' ? `asked ${ago(m.requested_at)} ago` : `since ${shortDate(m.decided_at || m.requested_at)}`;
     return `<div class="sec">${title} (${rows.length})</div>` + (rows.length
-      ? rows.map(m => `<div class="mem"><div class="n">${esc(m.display_name)}<span class="tag ${cls}">${status === 'requested' ? 'requested' : status}</span></div>
-          <div class="e">${esc(m.email || '—')} · ${esc(when(m))}</div><div class="acts">${buttons(m)}</div></div>`).join('')
+      ? rows.map(m => `<div class="mem"><div class="n">${esc(m.display_name)}<span class="tag ${cls}">${isAdm(m) ? 'admin' : status === 'requested' ? 'requested' : status}</span></div>
+          <div class="e">${esc(m.email || '—')} · ${esc(when(m))}</div><div class="acts">${isAdm(m) ? '<span class="e">Admin · managed by the MapIt team</span>' : buttons(m)}</div></div>`).join('')
       : '<div class="empty">Nobody here.</div>');
   }).join('');
 }

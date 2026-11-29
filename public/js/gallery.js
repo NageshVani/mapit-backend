@@ -61,14 +61,17 @@ async function initApp(){
   const firstName = displayName.split(' ')[0];
   document.getElementById('uavChipName').textContent = firstName !== '—' ? firstName : '';
 
-  // Admin detection — cosmetic only (shows/hides the "Admin" menu link).
-  // Matches CLAUDE.md Rule 9 (email-only, no invite codes). The real gate
-  // is server-side: src/middleware/auth.js's requireAdmin, checked on
-  // every admin route independently of anything computed here.
-  const ADMIN_EMAILS = ['nagesh.aadi@gmail.com', 'arun.bn1@gmail.com'];
-  const _email = (ST.user?.email || '').toLowerCase().trim();
-  const isAdmin = ADMIN_EMAILS.includes(_email);
-  document.getElementById('adminMenuItem').classList.toggle('hide', !isAdmin);
+  // Admin menu link — cosmetic only. Release 10H: the SERVER decides
+  // (/api/auth/me is_admin = staff_members role 'admin'), so no admin emails
+  // live in the page. The real gate is requireAdmin on every admin route.
+  // Hidden until the answer arrives; an answer for a previous account
+  // (fast account switch) is ignored.
+  const adminItem = document.getElementById('adminMenuItem');
+  adminItem.classList.add('hide');
+  const _adminCheckFor = ST.user?.id;
+  apiGet('/api/auth/me')
+    .then(d => { if(ST.user?.id === _adminCheckFor) adminItem.classList.toggle('hide', !d?.is_admin); })
+    .catch(() => {});
 
   // Clear any stale pin state before loading fresh data for this user
   ST.userPins = []; ST.activePin = null;

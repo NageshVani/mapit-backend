@@ -104,8 +104,9 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 Remove the unused `uuid` dependency (the last moderate `npm audit` finding).
 - 🧹 Rename `Context.md` → `CONTEXT.md` in git (two-step via a temp name on Windows).
 - ✅ Old admin "Pending" section deleted in Release 10A (orphaned-photos clean-up moved to Cleanup).
-- 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
+- ✅ (Release 10H) Transfer server route + uat:transfer removed. Was: 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
   `/api/admin/handover/*` and `uat:transfer` suite are now unused; remove them in a later clean-up.
+- 🧹 (10H) `scripts/uat/review-queue.suite.js` still names an admin login email (test sign-in only, not an admin check) — move it to a .env value (UAT_ADMIN_EMAIL) in a clean-up.
 - 🧹 Review Supabase Advisors: 15 Warnings / 14 Info.
 - ✅ FIXED in Release 10D.1 (2026-11-29) — (Nagesh, local + uat, pre-existing, NOT Mapbox) **Map sometimes shows tiles only in a strip, rest grey.** Leaflet requests tiles for the size it last measured; #map grew without invalidateSize() (only header resize, side-panel collapse and List/Map switch call it; Leaflet itself only tracks window resize). Fix (~5 lines, ride with 10F): ResizeObserver on #map → map.invalidateSize(), and fold in the console-error fix below. Workaround: resize/zoom the browser window.
 - ✅ FIXED in Release 10D.1 — (found in 10D, 2026-11-29, pre-existing) Console error on every page load: `map.invalidateSize is not a
