@@ -79,12 +79,15 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 ## 2. Ideas waiting for a decision
 - 💡 **Alert on a mistaken review decision**: (A) seller "Ask for a second look" button → admin email;
   (B) daily admin digest with one-tap reopen; (C) random spot-check of approvals; (D) rule checks
-  before Approve. James recommends A + B. Decide after the split.
-- 💡 **Admin role in `staff_members`** to replace the two hard-coded admin emails (backend + page source).
-  Decided in principle 2026-11-14. Needs its own release.
-- 💡 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
-  Easier after the split.
+  before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
+- 🔜 **Admin role in `staff_members`** to replace the two hard-coded admin emails (backend
+  `src/middleware/auth.js` + `public/js/gallery.js`). APPROVED 2026-11-29 (Nagesh: "go ahead with
+  removing hard-coded emails"). Own release, migration 023 (widen `staff_members_role_check` to
+  include 'admin'), ~1.5–2 days. Slot vs 10D still to confirm.
+- 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
+  ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
 - 💡 **DB-aware `/health`**: today it does not call Supabase, so the uptime monitor misses DB outages.
+  ~2 hours. Details given to Nagesh 2026-11-29; decision pending.
 - 💡 **Native mobile app**: wait for real user response after go-live.
 - 💡 **New market (USA)**: only after a decision based on response in India.
 - 💡 Out of scope until agreed: trust badges, seller public profiles, paid boosts / Razorpay,
@@ -108,7 +111,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 (found in 10B, 2026-11-20) The `listings_updated_at` trigger bumps `updated_at` on every counted view,
   so `updated_at` means "last touched", not "last edited". Nothing reads it today. Fix before anything
   sorts or shows by it (e.g. `WHEN` clause on the trigger that ignores views_count-only updates).
-- 💡 (10B follow-up) Count each viewer once per day (a `listing_views` table, viewer or IP hash + day) if
+- 🔔 (Nagesh 2026-11-29: "remind me") (10B follow-up) Count each viewer once per day (a `listing_views` table, viewer or IP hash + day) if
   inflated counts appear. Today `/view` is only limited by the `/api/` rate limiter.
 
 ## 4. Security / ops clean-up (post-9L)
