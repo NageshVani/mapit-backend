@@ -105,6 +105,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
   `/api/admin/handover/*` and `uat:transfer` suite are now unused; remove them in a later clean-up.
 - 🧹 Review Supabase Advisors: 15 Warnings / 14 Info.
+- 🧹 (Nagesh, 2026-11-29, local + uat, pre-existing, NOT Mapbox) **Map sometimes shows tiles only in a strip, rest grey.** Leaflet requests tiles for the size it last measured; #map grew without invalidateSize() (only header resize, side-panel collapse and List/Map switch call it; Leaflet itself only tracks window resize). Fix (~5 lines, ride with 10F): ResizeObserver on #map → map.invalidateSize(), and fold in the console-error fix below. Workaround: resize/zoom the browser window.
 - 🧹 (found in 10D, 2026-11-29, pre-existing) Console error on every page load: `map.invalidateSize is not a
   function` at `public/js/auth.js` ResizeObserver (~line 863). auth.js loads before map.js, so on the first
   fire `map` is the `<div id="map">` element (ids become globals), not Leaflet. Harmless (later fires work).
