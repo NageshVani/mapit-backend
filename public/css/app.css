@@ -74,10 +74,11 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .spill:hover{background:var(--card);color:var(--text);}
 .spill.on{background:var(--orange);border-color:var(--orange);color:#fff;}
 /* Release 10D — price filter (pricefilter.js): pill + in-place panel (no pop-up, so nothing goes off-screen on phones) */
-.price-row{padding:0 10px 8px;flex-shrink:0;}
+.price-row{padding:8px 10px;border-top:1px solid var(--border2);flex-shrink:0;}
 .pf-row{display:flex;}
-.pf-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:all .18s;}
-.pf-pill:hover{background:var(--card);}
+.pf-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--card);font:inherit;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:all .18s;}
+.pf-pill:hover{background:var(--card2);}
+.pf-ico{width:13px;height:13px;flex-shrink:0;}
 .pf-pill.on{background:var(--orange);border-color:var(--orange);color:#fff;}
 .pf-pill:focus-visible,.pf-done:focus-visible,.pf-clear:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
 .pf-caret{font-size:10px;color:var(--muted);}

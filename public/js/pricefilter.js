@@ -16,6 +16,8 @@
 
 let _priceMenuOpen = false;
 let _priceLoadTimer = null;
+// Slider icon, so the pill reads as a filter control, not another sub-type pill
+const PF_ICON = '<svg class="pf-ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 12h12"/><circle cx="6" cy="4" r="1.8" fill="currentColor"/><circle cx="10.5" cy="12" r="1.8" fill="currentColor"/></svg>';
 
 // Short label for a number: 1500000 → "₹15L", 10000000 → "₹1Cr", 2500 → "₹2.5K"
 function priceShort(n){
@@ -101,7 +103,7 @@ function _pfDrawPill(){
   if(!wrap) return;
   wrap.innerHTML = ST.price
     ? `<button type="button" class="pf-pill on" onclick="togglePriceMenu()" aria-expanded="${_priceMenuOpen}">${priceActiveText()}<span class="pf-x" onclick="event.stopPropagation();clearPrice()" title="Clear price" aria-label="Clear price">✕</span></button>`
-    : `<button type="button" class="pf-pill" onclick="togglePriceMenu()" aria-expanded="${_priceMenuOpen}">${PRICE_FMT.symbol} Price <span class="pf-caret">${_priceMenuOpen ? '▴' : '▾'}</span></button>`;
+    : `<button type="button" class="pf-pill" onclick="togglePriceMenu()" aria-expanded="${_priceMenuOpen}">${PF_ICON} Price filter <span class="pf-caret">${_priceMenuOpen ? '▴' : '▾'}</span></button>`;
 }
 // Fill between the handles, live label, spoken values, highlighted quick pick
 function _pfDrawSlider(){
