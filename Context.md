@@ -3041,7 +3041,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ## 🔜 Next Steps (Queued)
 
 **⬅ NOW (2026-11-29 14:09 checkpoint):**
-1. ⏳ Nagesh (UAT `xesekrkxbtybbxpsvxuz` only): run 023 → 10h-seed-admins.sql (emails typed in SQL Editor only) → read-only check 2 admin rows → UAT schema inventory.
+1. ✅ (2026-11-29) Nagesh on UAT: 023 run; seed first failed (Arun email typed without the dot → "No account for admin #2", whole script rolled back, nothing saved), re-run with the correct email OK. Lesson: copy emails exactly; the file had been saved with emails → James restored the placeholders (never committed). ⏳ read-only check (2 admin rows) + UAT schema inventory.
 2. James: 10H code (shared admin check, gallery.js via is_admin, team page admins read-only, Transfer route + uat:transfer removed, uat:admin suite, uat:review rerun, CLAUDE.md Rule 9) → localhost click-test (Nagesh: /admin, /review, Admin menu, Review team).
 3. uat → Nagesh check → PROD: 023 + seed + read-only check + inventory compare (explicit go) → PR uat → main → smoke:prod → Nagesh + Arun sign in to /admin + /review on www.
 4. Then Release 10I (count each viewer once per day; privacy-policy note for Arun) → 10E → 10F → 10G.
