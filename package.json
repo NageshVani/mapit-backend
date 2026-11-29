@@ -13,7 +13,8 @@
     "uat:review": "node -r dotenv/config scripts/uat/review-queue.suite.js",
     "uat:photos": "node -r dotenv/config scripts/uat/photo-exif.suite.js",
     "smoke:prod": "node -r dotenv/config scripts/smoke/prod-readonly.js",
-    "security:client-check": "node -r dotenv/config scripts/security/client-access-check.js"
+    "security:client-check": "node -r dotenv/config scripts/security/client-access-check.js",
+    "uat:price": "node -r dotenv/config scripts/uat/price-filter.suite.js"
   },
   "dependencies": {
     "@sentry/node": "^10.66.0",

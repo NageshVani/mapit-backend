@@ -28,6 +28,7 @@ const { needsPhoneVerification } = require('../utils/phoneGate');
 const { waitUntil } = require('@vercel/functions');
 const { LISTING_EXPIRY_ENABLED, newExpiry, enforceRentOnly, missingRequiredDetail, invalidVehicleYear } = require('../config/listingRules');
 const { isValidCloseReason, recordCloseReason, undoCloseReason } = require('../config/closeReasons');
+const { parsePriceRange, inPriceRange } = require('../utils/priceRange');
 
 const router = express.Router();
 
@@ -412,8 +413,13 @@ function listingTxn(l) {
 
 // ── GET listings with radius filter ──────────────────────────
 // GET /api/listings?lat=12.93&lng=77.62&radius=5000&category=re&subcategory=Buy&q=flat&txn=Rent
+//   Release 10D: &min_price=10000&max_price=20000 (inclusive; see utils/priceRange.js)
 router.get('/', requireAuth, async (req, res, next) => {
   try {
+    // Validate before any DB work, so a bad value costs nothing.
+    const price = parsePriceRange(req.query);
+    if (price.error) return next(createError(price.error));
+
     const {
       lat, lng,
       radius    = 5000,   // metres — default 5 km
@@ -505,6 +511,11 @@ router.get('/', requireAuth, async (req, res, next) => {
         l.address?.toLowerCase().includes(ql) ||
         l.subcategory?.toLowerCase().includes(ql)
       );
+    }
+    // Release 10D — price range, BEFORE pagination so `total` and the 50 cap
+    // count only matching listings.
+    if (price.range) {
+      listings = listings.filter(l => inPriceRange(l.price, price.range));
     }
 
     // Paginate
