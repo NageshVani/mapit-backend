@@ -3008,7 +3008,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 - Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk) — backlog §2.
 
 **⬅ NOW (2026-11-29, 10D built):**
-1. ⏳ Nagesh: localhost click-test (http://localhost:3001, signed in): Rent → ₹ Price → drag both handles (label live, list + pins + header update on release; handles cannot cross); quick pick moves the handles, tap again clears; ✕ and Clear clear; Done closes; arrow keys on a focused handle; Buy/Vehicles/Household scales; chip change clears; All hides the pill; empty range → "clear the price filter" link; phone width.
+1. ✅ (2026-11-29) Nagesh: localhost click-test PASSED (slider + quick picks + Price filter pill). Checklist was: Rent → ₹ Price → drag both handles (label live, list + pins + header update on release; handles cannot cross); quick pick moves the handles, tap again clears; ✕ and Clear clear; Done closes; arrow keys on a focused handle; Buy/Vehicles/Household scales; chip change clears; All hides the pill; empty range → "clear the price filter" link; phone width.
 2. Then: push → merge into uat → `npm run uat:price` with PRICE_BASE=uat → Nagesh phone check → PR uat → main → smoke:prod (S-17 must pass) → Nagesh switches Better Stack to `/health/db`.
 
 **(2026-11-29) DECIDED (Nagesh):** **10D first**, then the admin-role release (migration 023: add admin rows for Nagesh + Arun first, then code reads the role, then emails removed). **DB-aware /health = YES, ships with 10D** as a separate `/health/db` (3 s timeout, 30 s cached result, 200/503, no error details); Nagesh switches the Better Stack URL after release.
