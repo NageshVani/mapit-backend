@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-11-29 14:09 (UAE), checkpoint (**Releases 10D (price filter: slider + quick picks + /health/db) and 10D.1 (grey map fix) LIVE, smoke:prod 17/17, Better Stack on /health/db. Release 10H (admin role) started on `feat/release-10h-admin-role`: SQL written (85d0780); ⏳ Nagesh runs 023 + seed on UAT; James builds the code. Order: 10H → 10I views once/day → 10E → 10F → 10G; marketing reports in backlog (questions open).**)
+- **Last updated:** 2026-11-29 15:08 (UAE), checkpoint (**Release 10H (admin role) on uat: code `9e7784c`, localhost click-test PASSED, uat:admin 19/19 on localhost + uat deployment, uat:review 64/64; UAT has 023 + 2 admin rows; prod vs UAT inventory differs only by the 023 role rule. ⏳ Nagesh uat check → PROD 023 + seed + check + inventory (explicit go) → PR.**)
+- **Last updated (previous):** 2026-11-29 14:09 (UAE), checkpoint (**Releases 10D (price filter: slider + quick picks + /health/db) and 10D.1 (grey map fix) LIVE, smoke:prod 17/17, Better Stack on /health/db. Release 10H (admin role) started on `feat/release-10h-admin-role`: SQL written (85d0780); ⏳ Nagesh runs 023 + seed on UAT; James builds the code. Order: 10H → 10I views once/day → 10E → 10F → 10G; marketing reports in backlog (questions open).**)
 - **Last updated (previous):** 2026-11-23 (UAE, night), end of day (**10D design write-up given; Nagesh decided 10D price scales + bands and 10G option A (details in Decisions). 10F colour = orange + white. New uat Shareable Link for Arun made. Tomorrow: confirm the 2 open 10D points → branch `feat/release-10d-price-filter` from main.**)
 - **Last updated (previous):** 2026-11-21 14:28 (UAE), checkpoint, Nagesh on a break (**Release 10C LIVE: PR #41 merged (`beaddd5`), www serves 10c/10c2, smoke:prod 16/16. Backlog: 10D price filter NEXT, then 10E form tweaks / 10F map defaults / 10G map-area list (branch `docs/backlog-10d-10g`: `e6bb3f5` + 10F cluster screenshots `4bcfbd1`, not pushed). On return: 10D design write-up.**)
 - **Last updated (previous):** 2026-11-21 14:05 (UAE), checkpoint (**Release 10C on uat (`f497ea6`), Nagesh phone check PASSED; migration 022 rev 2 RUN ON PRODUCTION by Nagesh; inventories prod vs UAT ✅ identical (17.6 vs 17.11 note only). Next: PR uat → main → smoke:prod → check www.**)
@@ -163,6 +164,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-11-29 15:08) — Release 10H (admin role) on uat, awaiting Nagesh's uat check, then PROD DB first.** Branch `feat/release-10h-admin-role` (`70b2e69`), uat = `5a645f7`. Done: 023 + seed on UAT (2 admin rows), code `9e7784c` (staffFor/isActiveAdmin, all email checks replaced, gallery.js asks is_admin, Team page admins read-only, Transfer routes + uat:transfer removed, CLAUDE.md Rule 9), uat:admin 19/19 (localhost + uat), uat:review 64/64, localhost click-test PASS, no admin emails served on uat. Next: Nagesh uat check (Admin menu, /review Team, Back to MapIt) → PROD: 023 → 10h-seed-admins.sql (emails typed in SQL Editor only, Arun WITH the dot) → read-only check 2 rows → prod inventory must equal UAT → PR uat → main → smoke:prod → both sign in to /admin + /review on www.
 
 **NOW (2026-11-29 14:09) — Release 10H (admin role) in build.** Branch `feat/release-10h-admin-role` (from `docs/context-10d1-live` = main `5fe0b8b` + docs). Done: migration 023 (role check approver + admin, additive, self-verifying), `database/scripts/023-rollback.sql` (refuses once admin rows exist), `database/scripts/10h-seed-admins.sql` (email PLACEHOLDERS, emails typed only in SQL Editor, upsert to admin/active) — `85d0780`. ⏳ Nagesh: run 023 + seed on UAT, read-only check = 2 admin rows, UAT schema inventory. James next: shared isActiveAdmin() check for all 28 requireAdmin routes + requireReviewer + /me endpoints + listings.js:876, gallery.js uses is_admin from /api/auth/me, Review team shows admins read-only, Transfer route + uat:transfer removed, new uat:admin suite, CLAUDE.md Rule 9 update.
 
@@ -728,6 +731,10 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-11-29) 10H on UAT DB:** 023 run; seed first failed (Arun email typed without the dot, script rolled back), re-run OK → 2 admin rows. Emails had been saved in the seed file → placeholders restored by James (never committed).
+- ✅ **(2026-11-29 14:45) Schema inventories prod + UAT** (`C:\dev\mapit\json files\schema-{prod,uat}-2026-11-29.json`, raw JSON): only difference = staff_members_role_check (023 on UAT only).
+- ✅ **(2026-11-29) 10H code** `9e7784c`: admin = staff_members role; Transfer routes removed; uat:admin 19/19, uat:review 64/64; CLAUDE.md Rule 9 + Quick Reference; architecture.md.
+- ✅ **(2026-11-29) 10H localhost click-test PASSED (Nagesh); uat fast-forwarded to `5a645f7`,** Vercel success, uat:admin 19/19 vs uat deployment, 13 css/js identical, no admin emails served.
 - ✅ **(2026-11-26) Roadmap page for Nagesh + Arun** (all releases + backlog with estimates): https://claude.ai/artifact/9e9ZqEsLA5CN5ZuRwMY75c
 - ✅ **(2026-11-29) Release 10D step 1** `c530029`: server min_price/max_price (src/utils/priceRange.js) + /health/db + `npm run uat:price` 18/18 + smoke:prod S-17.
 - ✅ **(2026-11-29) Release 10D step 2** `eaf11e4` → slider + quick picks `8c6133f` → "Price filter" pill + divider `f7f2a76`; screenshots docs/screenshots/10D/; Nagesh localhost click-test PASS, uat phone check PASS; uat:price 18/18 vs uat deployment.
@@ -1565,7 +1572,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **Release 10H — admin role** | 🔧 BUILDING: SQL done (`85d0780`); ⏳ Nagesh runs 023 + seed on UAT; code next | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
+| **Release 10H — admin role** | 🔧 ON UAT (`5a645f7`): click-test PASS, uat:admin 19/19, uat:review 64/64; ⏳ Nagesh uat check → prod 023 + seed → PR | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql`, `src/middleware/auth.js`, `src/routes/{admin,auth,listings,review}.js`, `public/js/gallery.js`, `public/review.html`, `scripts/uat/admin-role.suite.js`, `CLAUDE.md` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
 | **Release 10D + 10D.1** | ✅ LIVE 2026-11-29 (PR #42 `248a109`, PR #43 `5fe0b8b`; smoke:prod 17/17) | `src/utils/priceRange.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{pricefilter,config,core,map,listings,controls,auth}.js`, `public/css/app.css` | Better Stack on /health/db |
 | **Release 10I — count each viewer once per day** | 🔜 approved 2026-11-29, after 10H | — | migration; privacy-policy note for Arun first |
 | **Marketing reports** | 💡 backlog 2026-11-29 | — | questions open (who views, which listings, priority) |
@@ -1789,6 +1796,14 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+src/middleware/auth.js — 2026-11-29 (10H): ADMIN_EMAILS/isAdminEmail removed; staffFor() + isActiveAdmin() (staff_members role, cached per request); requireAdmin async; requireReviewer reads role.
+src/routes/admin.js — 2026-11-29 (10H): /handover/* Transfer routes + helpers removed (~200 lines).
+src/routes/{auth,listings,review}.js — 2026-11-29 (10H): is_admin / admin delete / review me + access-request use the role; team POST refuses admin rows.
+public/js/gallery.js — 2026-11-29 (10H): Admin menu from /api/auth/me is_admin (no emails); ?v=10h.
+public/review.html — 2026-11-29 (10H): Team shows admins read-only.
+scripts/uat/admin-role.suite.js — NEW 2026-11-29: npm run uat:admin (19 checks). scripts/uat/admin-transfer.suite.js — DELETED.
+CLAUDE.md — 2026-11-29: Rule 9 admin role; Quick Reference uat:admin + uat:price (uat:transfer removed).
+docs/technical/architecture.md — 2026-11-29: admin decision row updated.
 src/utils/priceRange.js — NEW 2026-11-29: min_price/max_price parse + inclusive filter (10D).
 src/routes/listings.js — 2026-11-29: price filter before pagination (10D).
 src/server.js — 2026-11-29: /health/db (5 s limit, cached 30 s ok / 5 s down).
@@ -2268,6 +2283,8 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-11-29) 10H seed lesson:** type emails exactly (Arun's has a dot) and never save them into 10h-seed-admins.sql; the script rolls back fully on any missing account.
+- **ℹ️ (2026-11-29) scripts/uat/review-queue.suite.js still names an admin login email** (test sign-in only) → backlog clean-up (UAT_ADMIN_EMAIL in .env).
 - **⚠️ (2026-11-29) 10H lockout risk:** once 10H code is live, admins exist only as staff_members rows — prod 023 + seed + read-only check (2 admin rows) MUST be done before the merge; recovery = SQL insert or Vercel Instant Rollback. Never run 023-rollback after rows exist (it refuses).
 - **ℹ️ (2026-11-29) UAT seed data:** "4BHK ... for Sale — Jayanagar" shows under Rent as ₹1.25Cr/mo (tagged Rent) — UAT data only.
 - **ℹ️ (2026-11-29) index.html loads supabase-js@2 unpinned** from jsDelivr (pre-existing) — pin in a clean-up release.
@@ -2540,6 +2557,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-11-29, James) 10H implementation:** staff row read once per request and cached on req; requireAdmin returns 500 on a DB error (never falls through); Admin menu fetched in initApp in the background (works for every sign-in path) and ignores answers for a previous account; Team POST refuses admin rows server-side (400).
 - **(2026-11-29, Nagesh) Release 10H = admin role, design approved as recommended:** ONE release (role check replaces the emails; prod rows + read-only check BEFORE merge as the safety net); admins managed by SQL only (Review team page shows admins read-only); unused Transfer route (/api/admin/handover/*) + uat:transfer removed in 10H. **Order: 10H → 10I (count each viewer once per day) → 10E → 10F → 10G.** Marketing reports (signups by week/custom range, listings by day/week/custom range for the digital marketing agency) → backlog, slot + questions open.
 - **(2026-11-29, Nagesh) YES to per-day view counting** (own release; order after the admin role to confirm). **Stricter CSP: still a reminder** (Nagesh corrected the same minute).
 - **(2026-11-29, Nagesh) Price pill label = "Price filter"** + divider line above the price row (the plain "₹ Price" pill looked like another sub-type pill).
@@ -3039,6 +3057,13 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-11-29 15:08 checkpoint):**
+1. ⏳ Nagesh: uat check (Admin menu appears; /admin opens; /review Team shows Nagesh + Arun as admin without buttons; Back to MapIt from Admin skips Who's-using).
+2. ⏳ PROD `jneoxwumccmjwaojfazh` (explicit go, Nagesh runs): 023 → 10h-seed-admins.sql (emails in SQL Editor only, Arun with the dot) → read-only check 2 admin/active rows → fresh prod inventory = UAT.
+3. James: PR uat → main (Nagesh/Arun merge) → smoke:prod 17/17 → Nagesh + Arun sign in to /admin + /review on www. Rollback = Vercel Instant Rollback (old code ignores the rows; never run 023-rollback after rows exist).
+4. Then Release 10I (count each viewer once per day; privacy-policy note for Arun) → 10E → 10F → 10G.
+5. Marketing reports: Nagesh + Arun answer (who views, which listings count, priority vs 10I). 🔔 CSP reminder stays.
 
 **⬅ NOW (2026-11-29 14:09 checkpoint):**
 1. ✅ (2026-11-29) Nagesh on UAT: 023 run; seed first failed (Arun email typed without the dot → "No account for admin #2", whole script rolled back, nothing saved), re-run with the correct email OK. Lesson: copy emails exactly; the file had been saved with emails → James restored the placeholders (never committed). ⏳ read-only check (2 admin rows) + UAT schema inventory.
