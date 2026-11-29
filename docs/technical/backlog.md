@@ -20,13 +20,13 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    - **Vehicle year** (obs. 3): a year dropdown (newest first) instead of a number box, which removes the
      need for 4-digit checks and input masks. Server-side check too (Rule 8). Lower limit TBD (decision below).
      The posting wizard reuses the same field config, so this work is not lost.
-3. 🔜 **Release 10B, view counts** (obs. 5, extends the planned "views follow-up"). `views_count` already exists
+3. ✅ LIVE 2026-11-20 (PR #40) — **Release 10B, view counts** (obs. 5, extends the planned "views follow-up"). `views_count` already exists
    and goes up on every open, but is never shown:
    - show 👁 count to the seller (My Listings) and to buyers (listing detail)
    - stop counting the owner's own views
    - make the counter safe for two visitors at once (one atomic DB update instead of read-then-write):
      needs migration 021 (a small RPC), UAT first
-4. 🔜 **Release 10C, reason when closing a listing** (obs. 2): dropdown on "Mark as sold" and "Delete".
+4. ✅ LIVE 2026-11-21 (PR #41, `beaddd5`; migration 022 rev 2 on prod first; smoke:prod 16/16) — **Release 10C, reason when closing a listing** (obs. 2): dropdown on "Mark as sold" and "Delete".
    Delete removes the row today, so reasons need their own small table (migration 022, RLS deny-by-default).
    The "sold on MapIt vs elsewhere" answer is the most useful business number here. Reason list TBD (decision below).
 5a. ⏳ **[PLACEHOLDER] Release 10D, price filter in the left panel** (production user feedback, 2026-11-16).
@@ -38,7 +38,33 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    - server-side filter (min_price / max_price on the listings query, validated — Rule 8) vs client-side only;
      EXPLAIN ANALYZE if it touches the query (Rule 10)
    - how the filter shows on the map pins + list count, and on phones (left panel is a separate view)
-   Order vs 10C / posting wizard: Nagesh + Arun to decide.
+   Order: DECIDED 2026-11-21 (Nagesh + Arun) — 10D is NEXT after 10C, before 10E–10G.
+   DESIGN DECIDED 2026-11-23 (Nagesh): one scale per chip, preset bands + Custom min/max (bands in CONTEXT.md Decisions). Confirmed: server-side min/max (before the 50 cap); hidden on "All", cleared on chip change.
+5b. 🔜 **Release 10E, real-estate posting form tweaks** (Nagesh + Arun observations, 2026-11-21). Frontend only, no migration:
+   - **Commercial area → one "Area (sq ft)" field, for BOTH commercial types:** Office Space (today Carpet +
+     Super Built-up) and Commercial Building (today Plot + Constructed). Keep an existing field id where
+     possible so old listings + titles keep working (no data rewrite); exact mapping for Commercial
+     Building to confirm in the 10E plan (Rule 1).
+   - **Floor Number → dropdown with Basement, Ground, 1, 2 … 30+** (decided: Basement + Ground only, no Lower
+     Ground). Titles read "Ground floor" / "Basement" / "Floor 3". Server-side check (Rule 8).
+   - **Price label follows Sell/Rent:** "Rent per month (₹)" when Rent is chosen, "Total Price (₹)" for Sell;
+     switches live when the seller changes it. Field id stays `total_price`.
+5c. 🔜 **Release 10F, map defaults** (2026-11-21). Frontend only:
+   - **Cluster balloon colour:** yellow `#FACC15` blends with Mapbox streets-v12 highways. Screenshots of the
+     options on the real map FIRST (purple / navy / magenta / Nagesh's pick orange + white like the
+     Post a Listing button) → Nagesh + Arun choose. Watch-out: orange is also the Real Estate pin colour.
+     DECIDED 2026-11-23 (Nagesh): **orange + white** (screenshots in `docs/screenshots/10F/`).
+   - **"Whole city" is the default view** (today 5 km). The listings API returns max 50 (nearest first) →
+     raise the cap for whole-city mode in the same release. Trigger to revisit the default: ~200 listings.
+5d. 🔜 **Release 10G, list follows the visible map (NoBroker-style)** (2026-11-21).
+   - Option A (recommended now, ½–1 day, $0): load the whole city once, filter the list to `map.getBounds()`
+     on every pan/zoom ("N listings in this map area"). Uses the shown (fuzzed) point. Depends on 10F.
+   - Option B (later, 2–3 days): server-side map-area query (migration, PostGIS envelope + GiST index,
+     EXPLAIN ANALYZE, 500 m fuzz margin, debounce). Trigger: whole city no longer fits one load.
+   - To decide (Nagesh + Arun): option A now? Map area replaces Explore's circle (recommended), radius slider
+     stays for "near my pin"? On phones the list shows the last map area (map and list are separate views).
+   - DECIDED 2026-11-23 (Nagesh): option A; map area replaces Explore's circle; search area KEPT (result pans/zooms to ~5 km);
+     phones show "Showing the area you last viewed on the map · Whole city ✕".
 5. 🔜 **Posting wizard with listing preview**: text-only draft; at least 1 photo required (except plots); full preview.
    Phone mockups first. New code goes in its own `public/js/` file.
 
@@ -53,12 +79,15 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 ## 2. Ideas waiting for a decision
 - 💡 **Alert on a mistaken review decision**: (A) seller "Ask for a second look" button → admin email;
   (B) daily admin digest with one-tap reopen; (C) random spot-check of approvals; (D) rule checks
-  before Approve. James recommends A + B. Decide after the split.
-- 💡 **Admin role in `staff_members`** to replace the two hard-coded admin emails (backend + page source).
-  Decided in principle 2026-11-14. Needs its own release.
-- 💡 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
-  Easier after the split.
+  before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
+- 🔜 **Admin role in `staff_members`** to replace the two hard-coded admin emails (backend
+  `src/middleware/auth.js` + `public/js/gallery.js`). APPROVED 2026-11-29 (Nagesh: "go ahead with
+  removing hard-coded emails"). Own release, migration 023 (widen `staff_members_role_check` to
+  include 'admin'), ~1.5–2 days. Slot vs 10D still to confirm.
+- 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
+  ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
 - 💡 **DB-aware `/health`**: today it does not call Supabase, so the uptime monitor misses DB outages.
+  ~2 hours. Details given to Nagesh 2026-11-29; decision pending.
 - 💡 **Native mobile app**: wait for real user response after go-live.
 - 💡 **New market (USA)**: only after a decision based on response in India.
 - 💡 Out of scope until agreed: trust badges, seller public profiles, paid boosts / Razorpay,
@@ -76,13 +105,18 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
   `/api/admin/handover/*` and `uat:transfer` suite are now unused; remove them in a later clean-up.
 - 🧹 Review Supabase Advisors: 15 Warnings / 14 Info.
+- 🧹 (Nagesh, 2026-11-29, local + uat, pre-existing, NOT Mapbox) **Map sometimes shows tiles only in a strip, rest grey.** Leaflet requests tiles for the size it last measured; #map grew without invalidateSize() (only header resize, side-panel collapse and List/Map switch call it; Leaflet itself only tracks window resize). Fix (~5 lines, ride with 10F): ResizeObserver on #map → map.invalidateSize(), and fold in the console-error fix below. Workaround: resize/zoom the browser window.
+- 🧹 (found in 10D, 2026-11-29, pre-existing) Console error on every page load: `map.invalidateSize is not a
+  function` at `public/js/auth.js` ResizeObserver (~line 863). auth.js loads before map.js, so on the first
+  fire `map` is the `<div id="map">` element (ids become globals), not Leaflet. Harmless (later fires work).
+  Fix: `if(typeof map?.invalidateSize === 'function') map.invalidateSize();` + bump auth.js ?v=.
 - 🧹 (found in 10B, 2026-11-20) `listings` has two view columns: `views_count` (used) and `view_count`
   (never used, 000-baseline). Drop `view_count` in a later clean-up release (contract step; never in the
   same release as a code change). Check nothing reads it first.
 - 🧹 (found in 10B, 2026-11-20) The `listings_updated_at` trigger bumps `updated_at` on every counted view,
   so `updated_at` means "last touched", not "last edited". Nothing reads it today. Fix before anything
   sorts or shows by it (e.g. `WHEN` clause on the trigger that ignores views_count-only updates).
-- 💡 (10B follow-up) Count each viewer once per day (a `listing_views` table, viewer or IP hash + day) if
+- 🔔 (Nagesh 2026-11-29: "remind me") (10B follow-up) Count each viewer once per day (a `listing_views` table, viewer or IP hash + day) if
   inflated counts appear. Today `/view` is only limited by the `/api/` rate limiter.
 
 ## 4. Security / ops clean-up (post-9L)

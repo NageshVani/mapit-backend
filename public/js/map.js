@@ -361,6 +361,7 @@ async function loadListings(){
     if(ST.cat !== 'all') url += `&category=${ST.cat}`;
     if(ST.txn) url += `&txn=${ST.txn}`;
     if(ST.sub && ST.sub !== 'All Types') url += `&subcategory=${encodeURIComponent(ST.sub)}`;
+    url += priceQuery();   // Release 10D (pricefilter.js) — '' on "All" or no price chosen
     const data = await apiGet(url);
     if(seq !== _listingsSeq) return;   // overtaken by a newer load — drop this stale result
     // Enrich with distance

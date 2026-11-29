@@ -88,6 +88,7 @@ const DEFAULT_LOC = { lat:12.9352, lng:77.6245, label:'Koramangala' };
 const WHOLE_CITY_KM = 65;
 let ST = {
   cat:'all', chip:'all', txn:null, sub:null, rad:5, q:'', exploreMode:false, viewMode:'map',
+  price:null,           // Release 10D — { band, min, max } or null (pricefilter.js)
   selId:null, tab:'browse', editingId:null, sharedListing:null,
   chatOpen:false, chatMsgs:[], chatConvId:null, chatChannel:null,
   conversationsByListing: new Map(), // listing_id -> conversation, buyer's own conversations only

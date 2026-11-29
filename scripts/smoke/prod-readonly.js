@@ -161,7 +161,14 @@ async function get(url, opts = {}) {
     cfg.json?.environment === 'production' && ucfg.json?.environment === 'preview',
     `prod=${cfg.json?.environment ?? '(missing)'} · uat=${ucfg.json?.environment ?? '(missing)'}`);
 
-  const pass = results.filter(r => r.pass).length;
+  // S-17 · the production database answers (/health/db, Release 10D).
+  // Read-only: one HEAD read inside the server. Fails until 10D is deployed.
+  const dbh = await get(PROD + '/health/db');
+  check('S-17', 'Database health check answers 200 with db "ok"',
+    dbh.status === 200 && dbh.json?.db === 'ok',
+    `HTTP ${dbh.status} · ${dbh.ms} ms · ${JSON.stringify(dbh.json)?.slice(0, 120)}`);
+
+  const pass =results.filter(r => r.pass).length;
   console.log(`\n${pass}/${results.length} PASS — read-only, nothing written to production.`);
   process.exit(pass === results.length ? 0 : 1);
 })().catch(err => { console.error('💥 ' + err.message); process.exit(1); });

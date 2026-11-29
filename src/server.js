@@ -168,6 +168,57 @@ app.get('/health', (req, res) => {
   });
 });
 
+// ── Database health check (Release 10D, 2026-11-29) ──────────
+// /health above only proves the server runs. /health/db also proves the
+// database answers, so the uptime monitor (Better Stack) turns red on a
+// Supabase outage, a paused project or a wrong key.
+//   - one tiny HEAD read (no rows come back), 5 s time limit: the Supabase
+//     client has no timeout of its own, so a hung DB would hang the check.
+//     Not 3 s: the first query on a cold server took >3 s on localhost
+//     (2026-11-29), and Vercel cold starts would raise false alarms
+//   - result reused per server instance (30 s if ok, 5 s if down): /health is
+//     outside the /api/ rate limiter, so repeated hits must not each reach the
+//     DB, while a one-off timeout is re-checked quickly
+//   - answers only ok/down — never the error text (Rule 8)
+const { supabaseAdmin } = require('./config/supabase');
+const DB_HEALTH_TIMEOUT_MS = 5000;
+const DB_HEALTH_CACHE_OK_MS   = 30000;
+const DB_HEALTH_CACHE_DOWN_MS = 5000;
+let dbHealth = { ok: false, at: 0, pending: null };
+
+async function probeDatabase() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), DB_HEALTH_TIMEOUT_MS);
+  try {
+    const { error } = await supabaseAdmin
+      .from('listings').select('id', { head: true }).limit(1).abortSignal(ctrl.signal);
+    if (error) console.error('[health/db] database check failed:', error.code || error.message);
+    return !error;
+  } catch (err) {
+    console.error('[health/db] database check failed:', err.name === 'AbortError' ? 'timeout' : err.message);
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+app.get('/health/db', async (req, res) => {
+  const keepFor = dbHealth.ok ? DB_HEALTH_CACHE_OK_MS : DB_HEALTH_CACHE_DOWN_MS;
+  if (Date.now() - dbHealth.at > keepFor) {
+    // concurrent requests share one probe instead of starting several
+    dbHealth.pending = dbHealth.pending || probeDatabase().then(ok => {
+      dbHealth = { ok, at: Date.now(), pending: null };
+    });
+    await dbHealth.pending;
+  }
+  res.set('Cache-Control', 'no-store');
+  res.status(dbHealth.ok ? 200 : 503).json({
+    status: dbHealth.ok ? 'ok' : 'degraded',
+    db: dbHealth.ok ? 'ok' : 'down',
+    checked_at: new Date(dbHealth.at).toISOString(),
+  });
+});
+
 // ── Public runtime config ────────────────────────────────────
 // Frontend needs the Supabase URL + anon key to open a Realtime connection
 // for live chat. The anon key is meant to be public (RLS is the real

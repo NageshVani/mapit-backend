@@ -191,6 +191,7 @@ function renderCats(){
   } else {
     sr.innerHTML=''; sr.style.display='none';
   }
+  renderPriceRow();   // Release 10D (pricefilter.js)
 }
 
 // ═══════════════════════════════════════════════
@@ -209,7 +210,13 @@ function renderSidebar(){
     } else if(ST.q){
       el.innerHTML = `<div class="sb-empty"><div class="sb-empty-ico">🔍</div><div class="sb-empty-ttl">No results for "${escHtml(ST.q)}"</div><div class="sb-empty-sub">Try a different word or clear the search.</div></div>`;
     } else {
-      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} within ${ST.rad>=WHOLE_CITY_KM?'Bangalore':ST.rad+' km'}</div>`+(fl.length?fl.map(listingRow).join(''):`<div class="sb-empty"><div class="sb-empty-ico">📍</div><div class="sb-empty-ttl">No listings nearby</div><div class="sb-empty-sub">Try increasing the radius or switching category.</div></div>`);
+      // Release 10D — with a price chosen, the header names it and the empty
+      // state offers to clear it (the usual reason nothing shows)
+      const pTxt = priceActiveText();
+      const empty = pTxt
+        ? `<div class="sb-empty"><div class="sb-empty-ico">${PRICE_FMT.symbol}</div><div class="sb-empty-ttl">No listings in this price range</div><div class="sb-empty-sub">Try another range, or <a href="#" onclick="clearPrice();return false;">clear the price filter</a>.</div></div>`
+        : `<div class="sb-empty"><div class="sb-empty-ico">📍</div><div class="sb-empty-ttl">No listings nearby</div><div class="sb-empty-sub">Try increasing the radius or switching category.</div></div>`;
+      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} within ${ST.rad>=WHOLE_CITY_KM?'Bangalore':ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
     }
     return;
   }

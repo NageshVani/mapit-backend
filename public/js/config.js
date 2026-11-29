@@ -114,6 +114,26 @@ const BROWSE_CHIPS = [
   { id:'veh',  cat:'veh', txn:null,   lbl:'Vehicles',        ico:'🚗' },
   { id:'hh',   cat:'hh',  txn:null,   lbl:'Household',       ico:'🏡' },
 ];
+// Release 10D (2026-11-29) — price filter per browse chip, as plain numbers in
+// the listing currency. Labels are built from PRICE_FMT, so a new market
+// changes only these constants. Bounds are inclusive on the server.
+// PRICE_STEPS: the two-handle slider's stops (Nagesh 2026-11-29: slider +
+// quick picks). Left end = no minimum, right end = "and above" (no maximum).
+// Every PRICE_BANDS edge must be a step, so a quick pick lands on the slider.
+const PRICE_STEPS = {
+  rent: [0, 5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 50000, 60000, 75000, 100000, 150000, 200000],
+  buy:  [0, 1000000, 2500000, 5000000, 7500000, 10000000, 15000000, 20000000, 30000000, 50000000, 100000000],
+  veh:  [0, 10000, 25000, 50000, 100000, 200000, 300000, 500000, 750000, 1000000, 1500000, 2500000],
+  hh:   [0, 500, 1000, 2000, 5000, 10000, 15000, 25000, 50000],
+};
+// PRICE_BANDS: one-tap quick picks [min, max] (max null = "and above"). Decided 2026-11-23.
+const PRICE_BANDS = {
+  rent: [[0, 10000], [10000, 20000], [20000, 35000], [35000, 60000], [60000, null]],
+  buy:  [[0, 5000000], [5000000, 10000000], [10000000, 20000000], [20000000, 50000000], [50000000, null]],
+  veh:  [[0, 50000], [50000, 200000], [200000, 500000], [500000, 1000000], [1000000, null]],
+  hh:   [[0, 2000], [2000, 10000], [10000, 25000], [25000, null]],
+};
+const PRICE_FMT = { symbol: '₹', units: [[10000000, 'Cr'], [100000, 'L'], [1000, 'K']] };
 const SUBCAT_MAP = {
   re:  ['Plots','Individual House','Builder Flat','Apartment','Commercial Building','Office Space','PG'],
   veh: ['Cars','2 Wheelers','Cycles','Trucks & Commercial'],

@@ -10,7 +10,9 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-11-21 14:05 (UAE), checkpoint (**Release 10C on uat (`f497ea6`), Nagesh phone check PASSED; migration 022 rev 2 RUN ON PRODUCTION by Nagesh; inventories prod vs UAT ✅ identical (17.6 vs 17.11 note only). Next: PR uat → main → smoke:prod → check www.**)
+- **Last updated:** 2026-11-23 (UAE, night), end of day (**10D design write-up given; Nagesh decided 10D price scales + bands and 10G option A (details in Decisions). 10F colour = orange + white. New uat Shareable Link for Arun made. Tomorrow: confirm the 2 open 10D points → branch `feat/release-10d-price-filter` from main.**)
+- **Last updated (previous):** 2026-11-21 14:28 (UAE), checkpoint, Nagesh on a break (**Release 10C LIVE: PR #41 merged (`beaddd5`), www serves 10c/10c2, smoke:prod 16/16. Backlog: 10D price filter NEXT, then 10E form tweaks / 10F map defaults / 10G map-area list (branch `docs/backlog-10d-10g`: `e6bb3f5` + 10F cluster screenshots `4bcfbd1`, not pushed). On return: 10D design write-up.**)
+- **Last updated (previous):** 2026-11-21 14:05 (UAE), checkpoint (**Release 10C on uat (`f497ea6`), Nagesh phone check PASSED; migration 022 rev 2 RUN ON PRODUCTION by Nagesh; inventories prod vs UAT ✅ identical (17.6 vs 17.11 note only). Next: PR uat → main → smoke:prod → check www.**)
 - **Last updated (previous):** 2026-11-21 13:30 (UAE), checkpoint (**Release 10C localhost click-test PASSED (Nagesh) after fix `9af0949` (Sold/Delete button disabled until a reason is chosen); 4 admin reasons APPROVED; 8 screenshots in `docs/screenshots/10C/`. Next: push → merge into uat → Nagesh phone check.**)
 - **Last updated (previous):** 2026-11-21 12:50 (UAE), checkpoint (**Release 10C close reasons BUILT on `feat/release-10c-close-reasons` (`4dd4baa`, `eaf7ae1`, `250eff6`); migration 022 rev 2 on UAT only; schema compare = only the new table; waiting for Nagesh's localhost click-test. Local server running on :3001.**)
 - **Last updated (previous):** 2026-11-16 21:16 (UAE), END OF DAY checkpoint (**Release 10A.1 LIVE (PR #39); Arun uat access settled (keep Shareable Link) + WhatsApp write-up for Arun; production user feedback → placeholder Release 10D price filter (all categories) in backlog. Tomorrow (/resume): Release 10B view counts (migration 021, UAT first).**)
@@ -160,6 +162,12 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-11-29) — Release 10D BUILT on `feat/release-10d-price-filter` (from main `beaddd5` + docs commits), awaiting Nagesh's localhost click-test.** Step 1 `c530029`: server `min_price`/`max_price` (src/utils/priceRange.js: inclusive bounds, swap, price 0 only in the lowest band, strict digits → 400; applied in memory before pagination — NO migration, no index needed) + `/health/db` (HEAD read, 5 s limit — 3 s gave a false "down" on a cold local start — cached 30 s ok / 5 s down, no error text) + `npm run uat:price` 18/18 PASS vs UAT + smoke:prod S-17 (fails until 10D is on prod). Step 2: `public/js/pricefilter.js` (pill + in-place panel, bands from `PRICE_BANDS`/`PRICE_FMT` in config.js), `?v=10d` on app.css, config, core, map, listings, controls, pricefilter. **Rebuilt same day as a slider + quick picks (Nagesh), ?v=10d2 on app.css, config.js, pricefilter.js.** **Then (Nagesh): divider line above the price row + pill label "Price filter" with a slider icon and grey fill, so it no longer looks like a sub-type pill; ?v=10d3 on app.css + pricefilter.js; after screenshots retaken.** Screenshots `docs/screenshots/10D/`: before-rent-chip-{390,1280}; after-rent-pill-closed, after-rent-panel-open, after-rent-quickpick-10-20k, after-rent-slider-10-40k, after-rent-panel-closed-pill, after-buy-panel-cleared, after-all-no-pill (each -390 and -1280). Pre-existing console error (map.invalidateSize, load order) → backlog §3.
+
+**NOW (2026-11-23, end of day) — Release 10D price filter: design write-up given, main points DECIDED by Nagesh; build starts tomorrow.** Decided: one price scale per chip with preset bands + Custom min/max (see Decisions). CONFIRMED same night (Nagesh): (a) server-side `min_price`/`max_price` on GET /api/listings (filter before the 50 cap); (b) price pill hidden on "All" + cleared when the chip changes. 10D design fully approved. Also decided: 10F cluster colour orange + white; 10G option A with map area replacing Explore's circle (search area kept). Arun to be told of the 10D/10G decisions.
+
+**NOW (2026-11-21 14:28) — Release 10C LIVE; next = Release 10D price filter (design write-up first, no code until Nagesh + Arun approve).** PR #41 merged by Nagesh (`beaddd5`); Vercel success; www serves app.css/controls.js `?v=10c2`, account.js `?v=10c`, /api/config has closeReasons; `npm run smoke:prod` 16/16. ⏳ Nagesh: one real Sold/Delete on www. Nagesh + Arun observations (21 Nov, "Suggestions 21-NOv-2026.txt") planned as 10E/10F/10G in the backlog; cluster colour screenshots in `docs/screenshots/10F/`.
 
 **NOW (2026-11-21 13:30) — Release 10C: localhost click-test PASSED, admin reasons approved, screenshots taken; next push → uat.** Nagesh's click-test feedback: "disable Mark as Sold / Delete until the reason is selected" → `9af0949` (OK starts `disabled` when `select.required`; `_dlgSelectChanged()` enables it; reset on every dialog open; `_dlgClose` guard kept for the Enter key + server 400 as backstops; app.css/controls.js `?v=10c2`); retest PASS. 4 manual admin reasons approved as written. Screenshots (`docs/screenshots/10C/`, headless Chrome, signed out, every dialog closed with Cancel → no DB writes; "before" from a temporary `main` worktree on :3002, removed after): `before-sold-dialog-390.png`, `before-delete-dialog-390.png`, `after-sold-no-reason-disabled-390.png`, `after-sold-enter-without-reason-hint-390.png`, `after-sold-reason-chosen-enabled-390.png`, `after-delete-no-reason-disabled-390.png`, `after-delete-reason-chosen-enabled-390.png`, `after-delete-no-reason-disabled-1280.png`. Script also confirmed a plain confirm opened afterwards has an enabled OK.
 
@@ -713,6 +721,12 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-11-21 13:30) 10C click-test PASS** after Nagesh feedback fix `9af0949` (Sold/Delete button disabled until a reason is chosen); 4 admin reasons approved; 8 screenshots `docs/screenshots/10C/` (`92ae1ee`).
+- ✅ **(2026-11-21) 10C on uat** (`f497ea6`, Vercel success); Nagesh phone check on uat PASS.
+- ✅ **(2026-11-21 ~13:55) DB, SQL Editor, PRODUCTION `jneoxwumccmjwaojfazh`:** migration 022 rev 2 run by Nagesh; inventories `schema-prod-1359-2026-11-21.json` vs `schema-uat-1401-2026-11-21.json` ✅ identical (17.6 vs 17.11 only).
+- ✅ **(2026-11-21 ~14:15) Release 10C LIVE:** PR #41 (uat → main) opened by James, merged by Nagesh (`beaddd5`); www serves 10c files; smoke:prod 16/16.
+- ✅ **(2026-11-21) Backlog updated** (`e6bb3f5`, branch `docs/backlog-10d-10g`): 10B/10C live, 10D next, new 10E/10F/10G.
+- ✅ **(2026-11-21) 10F cluster colour comparison** (`4bcfbd1`): `docs/screenshots/10F/cluster-{current-yellow,orange-white,purple-white,navy-white,magenta-white}-{1280,390}.png`; in-browser demo pins, signed out, no DB.
 - ✅ **(2026-11-21) Release 10C order decided** (Nagesh): 10C next; required reasons for Sold AND Delete; record admin deletions too.
 - ✅ **(2026-11-21) Migration 022 drafted + committed** (`4dd4baa`): `listing_close_reasons` (no FK on listing_id on purpose, RLS on, no client grants, verify block) + `database/scripts/022-rollback.sql` (destructive: drops recorded reasons).
 - ✅ **(2026-11-21) DB, SQL Editor, UAT `xesekrkxbtybbxpsvxuz` only:** 022 rev 1 run (Nagesh) → 022-rollback → 022 rev 2 (`eaf7ae1`: `closed_by` column + action `admin_removed`); read-only column check = 9 columns. Production NOT yet.
@@ -1538,6 +1552,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Release 10C — close reasons** | ✅ LIVE 2026-11-21 (PR #41 `beaddd5`; 022 rev 2 on prod first; smoke:prod 16/16); ⏳ Nagesh real Sold/Delete on www | `src/config/closeReasons.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{account,controls}.js`, `public/index.html`, `public/css/app.css`, `database/migrations/022-*.sql`, `docs/screenshots/10C/` | Do NOT run 022-rollback.sql on prod now |
+| **Release 10D — price filter** | 🔜 NEXT: design write-up (options + recommendation + phone mockups) | — | Questions in backlog §1 item 5a |
+| **Releases 10E / 10F / 10G** | 🔜 planned (backlog §1 5b–5d) | `docs/technical/backlog.md`, `docs/screenshots/10F/` | 10F cluster: Nagesh picked orange + white, Arun to confirm |
 | **Release 10A — quick UX fixes** | ✅ LIVE 2026-11-15 (PR #38 `a392d9e`, smoke:prod 16/16); family check 6/6; ⏳ Nagesh phone check on www tomorrow | `public/js/{gallery,post,config,listings,auth}.js`, `public/css/app.css`, `public/index.html`, `public/admin.html`, `public/review.html`, `src/config/listingRules.js`, `src/routes/listings.js` | Next: PR uat → main + smoke:prod |
 | **Release 10A.1 — map preview card clamp** | ✅ LIVE 2026-11-16 (PR #39 `7962967`; smoke:prod 16/16, S-16 12/12) | `public/js/map.js`, `public/index.html`, `docs/screenshots/10A.1/` | Shared `placeHoverCard()`; localhost 5/5, uat phone 3/3 |
 | **Frontend split (option 1)** | ✅ live 2026-11-15 (PR #37) | `public/index.html`, `public/css/`, `public/js/`, `scripts/frontend/split.js`, `scripts/smoke/prod-readonly.js` | S-16 12/12 |
@@ -1755,6 +1772,12 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+public/js/controls.js — 2026-11-21 (`9af0949`): OK disabled while a required select is empty; `_dlgSelectChanged()`; reset on every open.
+public/index.html — 2026-11-21: dropdown onchange → `_dlgSelectChanged()`; app.css + controls.js `?v=10c2`.
+public/css/app.css — 2026-11-21: `.dlg-btn:disabled` style.
+docs/screenshots/10C/ — NEW 2026-11-21: 2 before + 6 after (Sold/Delete dialogs).
+docs/technical/backlog.md — 2026-11-21 (branch docs/backlog-10d-10g): 10B/10C live; 10D next; 10E/10F/10G added.
+docs/screenshots/10F/ — NEW 2026-11-21: cluster colour options, 1280 + 390.
 database/migrations/022-listing-close-reasons.sql — NEW 2026-11-21 (10C): listing_close_reasons table (rev 2 adds closed_by + admin_removed); UAT only.
 database/scripts/022-rollback.sql — NEW 2026-11-21: drops listing_close_reasons (destructive; export rows first).
 src/config/closeReasons.js — NEW 2026-11-21: CLOSE_REASONS (sold / deleted / admin, auto codes), isValidCloseReason, closeReasonsForPage, recordCloseReason, undoCloseReason.
@@ -2214,6 +2237,10 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⚠️ (2026-11-21) 022-rollback.sql must NOT run on production any more** — 10C is live; dropping the table breaks Sold/Delete. Rollback = Vercel Instant Rollback (old code ignores the table).
+- **ℹ️ (2026-11-21) Listings API returns max 50 (nearest first)** — matters once "whole city" is the default (10F): raise the cap for whole-city mode in that release.
+- **ℹ️ (2026-11-21) Migration 022 comments name `src/config/listingRules.js`**; real file is `src/config/closeReasons.js` — comment only; fix in a later doc clean-up (file kept identical to what ran).
+- **ℹ️ (2026-11-21) Branch `docs/backlog-10d-10g` not pushed** (`e6bb3f5`, `4bcfbd1`, this checkpoint) — goes to main with the next release PR.
 - **ℹ️ (2026-11-21) uat Shareable Link for Arun:** Nagesh cannot find the earlier link in Vercel → make a new one from the latest uat deployment (Share) and swap the host to uat.mapit.co.in. The 16 Nov WhatsApp write-up was chat-only (no file); a refreshed copy was given in chat 2026-11-21. Token never goes in git.
 - **ℹ️ (2026-11-21) 10C: any caller of Sold/Delete without a reason now gets 400** — grep found none (UAT suites clean up via service role). Admin DELETE of someone else's listing has no UI; it needs an admin reason code.
 - **✅ RESOLVED 2026-11-16 (Release 10A.1, PR #39) — was: 🐛 (2026-11-15) Map preview card half off-screen on phones** (prod, pre-existing): `showHoverCard` / `showStackHoverCard` / `showClusterHoverCard` in `public/js/map.js` place the card at `pt.x-255` with no left-edge check. Desktop never shows it. → Release 10A.1.
@@ -2478,6 +2505,17 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-11-29, Nagesh) Price pill label = "Price filter"** + divider line above the price row (the plain "₹ Price" pill looked like another sub-type pill).
+- **(2026-11-29, Nagesh) 10D price input = two-handle SLIDER + quick picks** (replaces the 23 Nov "bands + Custom min/max, no slider"; Custom boxes removed). Stepped scale per chip in PRICE_STEPS (config.js): Rent/mo 0·5K·10K·15K·20K·25K·30K·35K·40K·50K·60K·75K·1L·1.5L·2L+ (35K + 60K added by James so the quick picks land on steps) · Buy 0·10L·25L·50L·75L·1Cr·1.5Cr·2Cr·3Cr·5Cr·10Cr+ · Vehicles 0·10K·25K·50K·1L·2L·3L·5L·7.5L·10L·15L·25L+ · Household 0·500·1K·2K·5K·10K·15K·25K·50K+. Left end = no minimum, right end = no maximum; handles cannot cross; reload on release (debounced 300 ms). Why stepped: prices span 0 → ₹10Cr, a linear bar would squeeze everything under ₹1Cr into a few mm. ⏳ Tell Arun (reverses the 23 Nov decision).
+- **(2026-11-29, Nagesh, after the roadmap page https://claude.ai/artifact/9e9ZqEsLA5CN5ZuRwMY75c):** (1) Admin role APPROVED: remove the hard-coded admin emails, replace with role 'admin' in `staff_members` (migration 023, own release; slot vs 10D to confirm). (2) Review alerts A + B: noted, no slot. (3) Views once per day + (4) stricter nonce CSP: Nagesh asked to be REMINDED (see Next Steps 🔔). (5) DB-aware /health: details given, decision pending.
+- **(2026-11-23, Nagesh) 10D price filter:** one price scale PER CHIP with preset bands + "Custom" min/max boxes (no slider). Bands: Rent/month Under 10K · 10–20K · 20–35K · 35–60K · 60K+; Buy Under 50L · 50L–1Cr · 1–2Cr · 2–5Cr · 5Cr+; Vehicles Under 50K · 50K–2L · 2–5L · 5–10L · 10L+; Household Under 2K · 2–10K · 10–25K · 25K+. Bands as plain numbers in config.js, labels via the formatter (currency-neutral, new-market guardrail). Planned: new `public/js/pricefilter.js`; price 0 counts only in the lowest band; min > max swapped silently. CONFIRMED (Nagesh, 2026-11-23 night): filter runs on the SERVER (min_price/max_price, validated, applied before pagination); hidden on "All" + cleared when the chip changes.
+- **(2026-11-23, Nagesh) 10G = option A** (browser filters the whole-city load to `map.getBounds()` on pan/zoom, fuzzed points, "N listings in this map area"; depends on 10F). **Map area REPLACES Explore's circle**, BUT the **search area stays** (for people who do not know Bangalore / the city): a search result pans + zooms the map to a ~5 km radius view, and the list then follows that map area. **Phones:** list shows the last viewed map area with a line like "Showing the area you last viewed on the map · Whole city ✕" (✕ clears to whole city). Option B (server bbox query + migration) stays for later (~500+ listings).
+- **(2026-11-23, Nagesh) 10F cluster colour FINAL: orange + white** (confirms the 2026-11-21 entry).
+- **(2026-11-21, Nagesh) Sold/Delete button disabled until a reason is chosen** — clearer than an error after the click; Enter-key guard + server 400 kept as backstops.
+- **(2026-11-21, Nagesh + Arun) Order: 10D price filter NEXT**, then 10E form tweaks, 10F map defaults, 10G map-area list.
+- **(2026-11-21, Nagesh) 10E:** one "Area (sq ft)" for BOTH Office Space and Commercial Building; Floor dropdown adds Basement + Ground only (no Lower Ground); price label "Rent per month (₹)" when Rent.
+- **(2026-11-21, Nagesh) 10F cluster colour: orange `#F06030` + white number** (same as Post a Listing); screenshots show it separates well from yellow highways; teardrop pins vs round clusters keep RE pins distinguishable. Arun to confirm.
+- **(2026-11-21) 10G recommendation: option A** (browser-side filter to the visible map, $0) now; option B (server bbox query + migration) later with a trigger. Open for Nagesh + Arun: A now? replace Explore circle?
 - **(2026-11-21, Nagesh) 10C before 10D / wizard; close reason REQUIRED for Sold and Delete; admin deletions recorded too.**
 - **(2026-11-21) Close reasons in a separate table, not a listings column** — Delete removes the row; soft delete would need a filter on every query. listing_id has no FK so the reason survives deletion.
 - **(2026-11-21) 022 amended (not a new 023)** because it ran only on UAT with an empty table: rollback + rev 2 on UAT. seller_id = whose listing, closed_by = who closed it (audit trail).
@@ -2964,6 +3002,31 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**🔔 STANDING REMINDERS for Nagesh (mention at every /resume until he decides):**
+- Count each viewer once per day (`listing_views` table, ~1 day, privacy-policy note for Arun) — backlog §3.
+- Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk) — backlog §2.
+
+**⬅ NOW (2026-11-29, 10D built):**
+1. ✅ (2026-11-29) Nagesh: localhost click-test PASSED (slider + quick picks + Price filter pill). Checklist was: Rent → ₹ Price → drag both handles (label live, list + pins + header update on release; handles cannot cross); quick pick moves the handles, tap again clears; ✕ and Clear clear; Done closes; arrow keys on a focused handle; Buy/Vehicles/Household scales; chip change clears; All hides the pill; empty range → "clear the price filter" link; phone width.
+2. ✅ (2026-11-29) pushed `feat/release-10d-price-filter`; `uat` fast-forwarded to `a552628` (uat had nothing main lacks); Vercel uat deploy success; `PRICE_BASE=https://uat.mapit.co.in npm run uat:price` 18/18 PASS (incl. /health/db 200 on Vercel); uat serves all 13 css/js byte-identical to the commit (index.html differs only by Vercel's preview feedback.js line). ✅ (2026-11-29) Nagesh phone check on uat PASSED. Observation: map sometimes grey except a strip (local + uat) = Leaflet size not refreshed, pre-existing, not Mapbox, not 10D → backlog §3, fix with 10F. Then: PR uat → main. Old plan text: Nagesh phone check → PR uat → main → smoke:prod (S-17 must pass) → Nagesh switches Better Stack to `/health/db`.
+
+**(2026-11-29) DECIDED (Nagesh):** **10D first**, then the admin-role release (migration 023: add admin rows for Nagesh + Arun first, then code reads the role, then emails removed). **DB-aware /health = YES, ships with 10D** as a separate `/health/db` (3 s timeout, 30 s cached result, 200/503, no error details); Nagesh switches the Better Stack URL after release.
+
+**⬅ NOW (2026-11-23, end of day — tomorrow, start afresh with /resume):**
+1. ✅ 10D open points confirmed (server-side min/max; hidden on All + cleared on chip change). ⏳ Nagesh tells Arun the 10D + 10G decisions.
+2. Release 10D build: branch `feat/release-10d-price-filter` from main → server min_price/max_price (validated, Rule 8) + UAT regression → `public/js/pricefilter.js` + pill/panel → bump ?v= → before/after screenshots `docs/screenshots/10D/` → localhost click-test → uat → phone check → PR → smoke:prod.
+3. Then 10E form tweaks → 10F map defaults (orange + white clusters, whole city default, raise 50 cap) → 10G option A (decided above).
+4. Push `docs/backlog-10d-10g` with the next release (or a docs PR to main).
+5. ⏳ Still open: first real Sold/Delete on prod → re-run the read-only listing_close_reasons query.
+
+**⬅ NOW (2026-11-21 14:28, Nagesh on a break — resume with /resume):**
+1. ✅ (2026-11-21, after 14:28) Nagesh opened Sold + Delete on a real listing on www: reason dropdowns + disabled button work; cancelled (nothing closed). ⏳ Save path on prod (row in listing_close_reasons) not seen yet — confirm with the read-only query after the first real close by a seller (same code + identical schema already proven on UAT). No test listings on prod (Rule 10). Nagesh ran the read-only query on prod 2026-11-21 (afternoon): "Success. No rows returned" — expected, no seller has closed a listing since 10C went live (~14:15 UAE). Re-run after the first known real close: rows = ✅ fully confirmed; still 0 after a known close = bug, tell James at once.
+2. James: Release 10D price filter design write-up (Rule 1: options, recommendation, phone mockups) → Nagesh + Arun approve → branch from main.
+3. ✅ (2026-11-23) 10F cluster colour DECIDED: orange + white (Nagesh). ⏳ 10G decision (option A now? replace Explore circle?) — James elaborated 10G on 2026-11-23.
+4. Then 10E form tweaks → 10F map defaults → 10G map-area list (backlog §1 5b–5d).
+5. ✅ (2026-11-23) Nagesh made a new uat Shareable Link for Arun.
+6. Push `docs/backlog-10d-10g` with the next release (or a docs PR to main).
 
 **⬅ NOW (2026-11-21 12:50) — Release 10C:**
 1. ✅ (13:30) Nagesh: localhost click-test PASSED — after fix `9af0949` (button disabled until a reason is chosen), retest PASS.
