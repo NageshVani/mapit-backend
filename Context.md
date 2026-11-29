@@ -3009,7 +3009,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 
 **⬅ NOW (2026-11-29, 10D built):**
 1. ✅ (2026-11-29) Nagesh: localhost click-test PASSED (slider + quick picks + Price filter pill). Checklist was: Rent → ₹ Price → drag both handles (label live, list + pins + header update on release; handles cannot cross); quick pick moves the handles, tap again clears; ✕ and Clear clear; Done closes; arrow keys on a focused handle; Buy/Vehicles/Household scales; chip change clears; All hides the pill; empty range → "clear the price filter" link; phone width.
-2. Then: push → merge into uat → `npm run uat:price` with PRICE_BASE=uat → Nagesh phone check → PR uat → main → smoke:prod (S-17 must pass) → Nagesh switches Better Stack to `/health/db`.
+2. ✅ (2026-11-29) pushed `feat/release-10d-price-filter`; `uat` fast-forwarded to `a552628` (uat had nothing main lacks); Vercel uat deploy success; `PRICE_BASE=https://uat.mapit.co.in npm run uat:price` 18/18 PASS (incl. /health/db 200 on Vercel); uat serves all 13 css/js byte-identical to the commit (index.html differs only by Vercel's preview feedback.js line). ⏳ Then: Nagesh phone check → PR uat → main → smoke:prod (S-17 must pass) → Nagesh switches Better Stack to `/health/db`.
 
 **(2026-11-29) DECIDED (Nagesh):** **10D first**, then the admin-role release (migration 023: add admin rows for Nagesh + Arun first, then code reads the role, then emails removed). **DB-aware /health = YES, ships with 10D** as a separate `/health/db` (3 s timeout, 30 s cached result, 200/503, no error details); Nagesh switches the Better Stack URL after release.
 
