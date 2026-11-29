@@ -3042,7 +3042,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 
 **⬅ NOW (2026-11-29 14:09 checkpoint):**
 1. ✅ (2026-11-29) Nagesh on UAT: 023 run; seed first failed (Arun email typed without the dot → "No account for admin #2", whole script rolled back, nothing saved), re-run with the correct email OK. Lesson: copy emails exactly; the file had been saved with emails → James restored the placeholders (never committed). ⏳ read-only check (2 admin rows) + UAT schema inventory.
-2. James: 10H code (shared admin check, gallery.js via is_admin, team page admins read-only, Transfer route + uat:transfer removed, uat:admin suite, uat:review rerun, CLAUDE.md Rule 9) → localhost click-test (Nagesh: /admin, /review, Admin menu, Review team).
+2. ✅ (2026-11-29) James: 10H code built `9e7784c` — staffFor()/isActiveAdmin() in middleware, all email checks replaced, gallery.js asks is_admin, Review team shows admins read-only + server refuses admin-row changes, Transfer routes + uat:transfer removed, `npm run uat:admin` 19/19 + `uat:review` 64/64 on localhost vs UAT, CLAUDE.md Rule 9 + Quick Reference + architecture.md updated, gallery.js ?v=10h. ⏳ Nagesh: UAT schema inventory; localhost click-test (Admin menu appears for you; /admin opens; /review queue + Team shows Nagesh/Arun as admin without buttons; a family/normal account sees no Admin menu).
 3. uat → Nagesh check → PROD: 023 + seed + read-only check + inventory compare (explicit go) → PR uat → main → smoke:prod → Nagesh + Arun sign in to /admin + /review on www.
 4. Then Release 10I (count each viewer once per day; privacy-policy note for Arun) → 10E → 10F → 10G.
 5. Marketing reports: Nagesh + Arun answer (who views, which listings count, priority vs 10I).
