@@ -23,6 +23,26 @@ function initMap(){
   // Session 9G — drop Leaflet's optional "🇺🇦 Leaflet |" prefix. The Mapbox and
   // OpenStreetMap credits on the tile layer below are required by their terms — keep them.
   map.attributionControl.setPrefix(false);
+  // Release 10D.1 (2026-11-29) — grey map except a strip (Nagesh, local + uat).
+  // Leaflet only fetches tiles for the size it last measured, and it re-measures
+  // by itself only on a WINDOW resize. Any other growth of #map (start-up layout,
+  // side panel, header wrap, a future layout change) left the new area grey.
+  // One observer on the map box covers every cause; the 100 ms wait means a
+  // sliding animation triggers one re-measure, not dozens. Re-measuring an
+  // unchanged map is a no-op in Leaflet.
+  // Skipped while the map is hidden (phone List view, 0×0): Leaflet would learn
+  // a 0 px size and later zoom/fit maths breaks (see Session 9J). Showing the
+  // map again resizes the box, so the observer re-measures then.
+  if(window.ResizeObserver){
+    const _mapEl = document.getElementById('map');
+    let _mapResizeTO = null;
+    new ResizeObserver(() => {
+      clearTimeout(_mapResizeTO);
+      _mapResizeTO = setTimeout(() => {
+        if(_mapEl.clientWidth > 0 && _mapEl.clientHeight > 0) map.invalidateSize();
+      }, 100);
+    }).observe(_mapEl);
+  }
   const _mainTiles = L.tileLayer(mapboxTileUrl(),{
     attribution:'© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>',
     tileSize:512,zoomOffset:-1,maxZoom:20,
