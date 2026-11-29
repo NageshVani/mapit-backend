@@ -3060,7 +3060,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 
 **⬅ NOW (2026-11-29 15:08 checkpoint):**
 1. ✅ (2026-11-29) Nagesh: uat check PASSED, all points (Admin menu appears; /admin opens; /review Team shows Nagesh + Arun as admin without buttons; Back to MapIt from Admin skips Who's-using).
-2. ⏳ PROD `jneoxwumccmjwaojfazh` (explicit go, Nagesh runs): 023 → 10h-seed-admins.sql (emails in SQL Editor only, Arun with the dot) → read-only check 2 admin/active rows → fresh prod inventory = UAT.
+2. ✅ (2026-11-29 ~17:20 UAE) PROD DONE by Nagesh: 023 run; seed run; read-only check = 2 rows (Arun, Nagesh) admin/active, decided_at 13:21 UTC; inventory `schema-prod-2026-11-29 R1.json` vs `schema-uat-2026-11-29.json` ✅ MATCH (server_version note only). From now on NEVER run 023-rollback on prod (it refuses anyway). Was: PROD (explicit go, Nagesh runs): 023 → 10h-seed-admins.sql (emails in SQL Editor only, Arun with the dot) → read-only check 2 admin/active rows → fresh prod inventory = UAT.
 3. James: PR uat → main (Nagesh/Arun merge) → smoke:prod 17/17 → Nagesh + Arun sign in to /admin + /review on www. Rollback = Vercel Instant Rollback (old code ignores the rows; never run 023-rollback after rows exist).
 4. Then Release 10I (count each viewer once per day; privacy-policy note for Arun) → 10E → 10F → 10G.
 5. Marketing reports: Nagesh + Arun answer (who views, which listings count, priority vs 10I). 🔔 CSP reminder stays.
