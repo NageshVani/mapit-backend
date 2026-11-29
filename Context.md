@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-11-23 (UAE, night), end of day (**10D design write-up given; Nagesh decided 10D price scales + bands and 10G option A (details in Decisions). 10F colour = orange + white. New uat Shareable Link for Arun made. Tomorrow: confirm the 2 open 10D points → branch `feat/release-10d-price-filter` from main.**)
+- **Last updated:** 2026-11-29 14:09 (UAE), checkpoint (**Releases 10D (price filter: slider + quick picks + /health/db) and 10D.1 (grey map fix) LIVE, smoke:prod 17/17, Better Stack on /health/db. Release 10H (admin role) started on `feat/release-10h-admin-role`: SQL written (85d0780); ⏳ Nagesh runs 023 + seed on UAT; James builds the code. Order: 10H → 10I views once/day → 10E → 10F → 10G; marketing reports in backlog (questions open).**)
+- **Last updated (previous):** 2026-11-23 (UAE, night), end of day (**10D design write-up given; Nagesh decided 10D price scales + bands and 10G option A (details in Decisions). 10F colour = orange + white. New uat Shareable Link for Arun made. Tomorrow: confirm the 2 open 10D points → branch `feat/release-10d-price-filter` from main.**)
 - **Last updated (previous):** 2026-11-21 14:28 (UAE), checkpoint, Nagesh on a break (**Release 10C LIVE: PR #41 merged (`beaddd5`), www serves 10c/10c2, smoke:prod 16/16. Backlog: 10D price filter NEXT, then 10E form tweaks / 10F map defaults / 10G map-area list (branch `docs/backlog-10d-10g`: `e6bb3f5` + 10F cluster screenshots `4bcfbd1`, not pushed). On return: 10D design write-up.**)
 - **Last updated (previous):** 2026-11-21 14:05 (UAE), checkpoint (**Release 10C on uat (`f497ea6`), Nagesh phone check PASSED; migration 022 rev 2 RUN ON PRODUCTION by Nagesh; inventories prod vs UAT ✅ identical (17.6 vs 17.11 note only). Next: PR uat → main → smoke:prod → check www.**)
 - **Last updated (previous):** 2026-11-21 13:30 (UAE), checkpoint (**Release 10C localhost click-test PASSED (Nagesh) after fix `9af0949` (Sold/Delete button disabled until a reason is chosen); 4 admin reasons APPROVED; 8 screenshots in `docs/screenshots/10C/`. Next: push → merge into uat → Nagesh phone check.**)
@@ -162,6 +163,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-11-29 14:09) — Release 10H (admin role) in build.** Branch `feat/release-10h-admin-role` (from `docs/context-10d1-live` = main `5fe0b8b` + docs). Done: migration 023 (role check approver + admin, additive, self-verifying), `database/scripts/023-rollback.sql` (refuses once admin rows exist), `database/scripts/10h-seed-admins.sql` (email PLACEHOLDERS, emails typed only in SQL Editor, upsert to admin/active) — `85d0780`. ⏳ Nagesh: run 023 + seed on UAT, read-only check = 2 admin rows, UAT schema inventory. James next: shared isActiveAdmin() check for all 28 requireAdmin routes + requireReviewer + /me endpoints + listings.js:876, gallery.js uses is_admin from /api/auth/me, Review team shows admins read-only, Transfer route + uat:transfer removed, new uat:admin suite, CLAUDE.md Rule 9 update.
 
 **NOW (2026-11-29) — Releases 10D + 10D.1 LIVE.** 10D.1: Nagesh uat check PASSED → PR #43 (opened by James, merged by Nagesh `5fe0b8b`, 08:50 UTC) → Vercel success → smoke:prod **17/17** → www serves auth.js + map.js `?v=10d1`. ✅ Nagesh on www (2026-11-29): Price filter works; map stays fully drawn after side-panel collapse + radius change; Better Stack now on /health/db (first result db ok, 08:59 UTC). ⏳ tell Arun (slider replaced the 23 Nov design; 10D.1 live). **Next release: admin role** (migration 023: admin rows for Nagesh + Arun first, code reads the role, emails removed last) — James's Rule 1 write-up first. Then 10E → 10F → 10G. This checkpoint is on branch `docs/context-10d1-live` (goes to main with the next release).
 
@@ -725,6 +728,12 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-11-26) Roadmap page for Nagesh + Arun** (all releases + backlog with estimates): https://claude.ai/artifact/9e9ZqEsLA5CN5ZuRwMY75c
+- ✅ **(2026-11-29) Release 10D step 1** `c530029`: server min_price/max_price (src/utils/priceRange.js) + /health/db + `npm run uat:price` 18/18 + smoke:prod S-17.
+- ✅ **(2026-11-29) Release 10D step 2** `eaf11e4` → slider + quick picks `8c6133f` → "Price filter" pill + divider `f7f2a76`; screenshots docs/screenshots/10D/; Nagesh localhost click-test PASS, uat phone check PASS; uat:price 18/18 vs uat deployment.
+- ✅ **(2026-11-29 08:37 UTC) Release 10D LIVE:** PR #42 merged by Nagesh (`248a109`); smoke:prod 17/17; www serves ?v=10d3; Nagesh: Price filter works on www; Better Stack switched to /health/db (db ok).
+- ✅ **(2026-11-29 08:50 UTC) Release 10D.1 LIVE (grey map strip):** ResizeObserver on #map + auth.js load-order guard (`c136cf3`); bug reproduced then fixed (480→900 px); uat check PASS; PR #43 merged (`5fe0b8b`); smoke:prod 17/17; www map.js/auth.js ?v=10d1; Nagesh: map stays fully drawn on www.
+- ✅ **(2026-11-29) Admin-role (10H) write-up given and approved;** 023 + rollback + seed script written (`85d0780`).
 - ✅ **(2026-11-21 13:30) 10C click-test PASS** after Nagesh feedback fix `9af0949` (Sold/Delete button disabled until a reason is chosen); 4 admin reasons approved; 8 screenshots `docs/screenshots/10C/` (`92ae1ee`).
 - ✅ **(2026-11-21) 10C on uat** (`f497ea6`, Vercel success); Nagesh phone check on uat PASS.
 - ✅ **(2026-11-21 ~13:55) DB, SQL Editor, PRODUCTION `jneoxwumccmjwaojfazh`:** migration 022 rev 2 run by Nagesh; inventories `schema-prod-1359-2026-11-21.json` vs `schema-uat-1401-2026-11-21.json` ✅ identical (17.6 vs 17.11 only).
@@ -1556,6 +1565,10 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Release 10H — admin role** | 🔧 BUILDING: SQL done (`85d0780`); ⏳ Nagesh runs 023 + seed on UAT; code next | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
+| **Release 10D + 10D.1** | ✅ LIVE 2026-11-29 (PR #42 `248a109`, PR #43 `5fe0b8b`; smoke:prod 17/17) | `src/utils/priceRange.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{pricefilter,config,core,map,listings,controls,auth}.js`, `public/css/app.css` | Better Stack on /health/db |
+| **Release 10I — count each viewer once per day** | 🔜 approved 2026-11-29, after 10H | — | migration; privacy-policy note for Arun first |
+| **Marketing reports** | 💡 backlog 2026-11-29 | — | questions open (who views, which listings, priority) |
 | **Release 10C — close reasons** | ✅ LIVE 2026-11-21 (PR #41 `beaddd5`; 022 rev 2 on prod first; smoke:prod 16/16); ⏳ Nagesh real Sold/Delete on www | `src/config/closeReasons.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{account,controls}.js`, `public/index.html`, `public/css/app.css`, `database/migrations/022-*.sql`, `docs/screenshots/10C/` | Do NOT run 022-rollback.sql on prod now |
 | **Release 10D — price filter** | 🔜 NEXT: design write-up (options + recommendation + phone mockups) | — | Questions in backlog §1 item 5a |
 | **Releases 10E / 10F / 10G** | 🔜 planned (backlog §1 5b–5d) | `docs/technical/backlog.md`, `docs/screenshots/10F/` | 10F cluster: Nagesh picked orange + white, Arun to confirm |
@@ -1776,6 +1789,20 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+src/utils/priceRange.js — NEW 2026-11-29: min_price/max_price parse + inclusive filter (10D).
+src/routes/listings.js — 2026-11-29: price filter before pagination (10D).
+src/server.js — 2026-11-29: /health/db (5 s limit, cached 30 s ok / 5 s down).
+scripts/uat/price-filter.suite.js — NEW 2026-11-29: npm run uat:price (18 checks).
+scripts/smoke/prod-readonly.js — 2026-11-29: S-17 /health/db.
+public/js/pricefilter.js — NEW 2026-11-29: Price filter pill + slider + quick picks.
+public/js/config.js — 2026-11-29: PRICE_STEPS, PRICE_BANDS, PRICE_FMT.
+public/js/{core,controls,listings,map}.js — 2026-11-29: ST.price, clear on chip change, header/empty state, priceQuery() in loadListings.
+public/js/map.js + auth.js — 2026-11-29 (10D.1): ResizeObserver on #map; load-order guard.
+public/css/app.css + public/index.html — 2026-11-29: price row/slider styles; ?v=10d3 / 10d1.
+docs/screenshots/10D/, docs/screenshots/10D.1/ — NEW 2026-11-29.
+database/migrations/023-staff-admin-role.sql — NEW 2026-11-29 (10H, not run yet).
+database/scripts/023-rollback.sql, 10h-seed-admins.sql — NEW 2026-11-29 (10H).
+docs/technical/backlog.md — 2026-11-29: 10H/10I/marketing reports; grey map + console error FIXED; CSP reminder.
 public/js/controls.js — 2026-11-21 (`9af0949`): OK disabled while a required select is empty; `_dlgSelectChanged()`; reset on every open.
 public/index.html — 2026-11-21: dropdown onchange → `_dlgSelectChanged()`; app.css + controls.js `?v=10c2`.
 public/css/app.css — 2026-11-21: `.dlg-btn:disabled` style.
@@ -2241,6 +2268,10 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⚠️ (2026-11-29) 10H lockout risk:** once 10H code is live, admins exist only as staff_members rows — prod 023 + seed + read-only check (2 admin rows) MUST be done before the merge; recovery = SQL insert or Vercel Instant Rollback. Never run 023-rollback after rows exist (it refuses).
+- **ℹ️ (2026-11-29) UAT seed data:** "4BHK ... for Sale — Jayanagar" shows under Rent as ₹1.25Cr/mo (tagged Rent) — UAT data only.
+- **ℹ️ (2026-11-29) index.html loads supabase-js@2 unpinned** from jsDelivr (pre-existing) — pin in a clean-up release.
+- **ℹ️ (2026-11-29) Branch `docs/context-10d1-live` + 10H branch carry CONTEXT/backlog commits** not yet on main — go with the 10H PR.
 - **⚠️ (2026-11-21) 022-rollback.sql must NOT run on production any more** — 10C is live; dropping the table breaks Sold/Delete. Rollback = Vercel Instant Rollback (old code ignores the table).
 - **ℹ️ (2026-11-21) Listings API returns max 50 (nearest first)** — matters once "whole city" is the default (10F): raise the cap for whole-city mode in that release.
 - **ℹ️ (2026-11-21) Migration 022 comments name `src/config/listingRules.js`**; real file is `src/config/closeReasons.js` — comment only; fix in a later doc clean-up (file kept identical to what ran).
@@ -3008,6 +3039,14 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-11-29 14:09 checkpoint):**
+1. ⏳ Nagesh (UAT `xesekrkxbtybbxpsvxuz` only): run 023 → 10h-seed-admins.sql (emails typed in SQL Editor only) → read-only check 2 admin rows → UAT schema inventory.
+2. James: 10H code (shared admin check, gallery.js via is_admin, team page admins read-only, Transfer route + uat:transfer removed, uat:admin suite, uat:review rerun, CLAUDE.md Rule 9) → localhost click-test (Nagesh: /admin, /review, Admin menu, Review team).
+3. uat → Nagesh check → PROD: 023 + seed + read-only check + inventory compare (explicit go) → PR uat → main → smoke:prod → Nagesh + Arun sign in to /admin + /review on www.
+4. Then Release 10I (count each viewer once per day; privacy-policy note for Arun) → 10E → 10F → 10G.
+5. Marketing reports: Nagesh + Arun answer (who views, which listings count, priority vs 10I).
+6. Nagesh: tell Arun (slider replaced 23 Nov design; 10D/10D.1 live; 10H order). 🔔 CSP reminder stays.
 
 **🔔 STANDING REMINDER for Nagesh (mention at every /resume until he decides):**
 - Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk) — backlog §2. (Nagesh 2026-11-29, corrected: still "remind me".)
