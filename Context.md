@@ -2503,6 +2503,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-11-29, Nagesh, after the roadmap page https://claude.ai/artifact/9e9ZqEsLA5CN5ZuRwMY75c):** (1) Admin role APPROVED: remove the hard-coded admin emails, replace with role 'admin' in `staff_members` (migration 023, own release; slot vs 10D to confirm). (2) Review alerts A + B: noted, no slot. (3) Views once per day + (4) stricter nonce CSP: Nagesh asked to be REMINDED (see Next Steps 🔔). (5) DB-aware /health: details given, decision pending.
 - **(2026-11-23, Nagesh) 10D price filter:** one price scale PER CHIP with preset bands + "Custom" min/max boxes (no slider). Bands: Rent/month Under 10K · 10–20K · 20–35K · 35–60K · 60K+; Buy Under 50L · 50L–1Cr · 1–2Cr · 2–5Cr · 5Cr+; Vehicles Under 50K · 50K–2L · 2–5L · 5–10L · 10L+; Household Under 2K · 2–10K · 10–25K · 25K+. Bands as plain numbers in config.js, labels via the formatter (currency-neutral, new-market guardrail). Planned: new `public/js/pricefilter.js`; price 0 counts only in the lowest band; min > max swapped silently. CONFIRMED (Nagesh, 2026-11-23 night): filter runs on the SERVER (min_price/max_price, validated, applied before pagination); hidden on "All" + cleared when the chip changes.
 - **(2026-11-23, Nagesh) 10G = option A** (browser filters the whole-city load to `map.getBounds()` on pan/zoom, fuzzed points, "N listings in this map area"; depends on 10F). **Map area REPLACES Explore's circle**, BUT the **search area stays** (for people who do not know Bangalore / the city): a search result pans + zooms the map to a ~5 km radius view, and the list then follows that map area. **Phones:** list shows the last viewed map area with a line like "Showing the area you last viewed on the map · Whole city ✕" (✕ clears to whole city). Option B (server bbox query + migration) stays for later (~500+ listings).
 - **(2026-11-23, Nagesh) 10F cluster colour FINAL: orange + white** (confirms the 2026-11-21 entry).
@@ -2997,6 +2998,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**🔔 STANDING REMINDERS for Nagesh (mention at every /resume until he decides):**
+- Count each viewer once per day (`listing_views` table, ~1 day, privacy-policy note for Arun) — backlog §3.
+- Stricter nonce-based CSP (remove inline onclick=/style=, ~2–3 days, high regression risk) — backlog §2.
+
+**⬅ NOW (2026-11-29):** DECIDED (Nagesh): **10D first**, then the admin-role release (migration 023: add admin rows for Nagesh + Arun first, then code reads the role, then emails removed). **DB-aware /health = YES, ships with 10D** as a separate `/health/db` (3 s timeout, 30 s cached result, 200/503, no error details); Nagesh switches the Better Stack URL after release.
 
 **⬅ NOW (2026-11-23, end of day — tomorrow, start afresh with /resume):**
 1. ✅ 10D open points confirmed (server-side min/max; hidden on All + cleared on chip change). ⏳ Nagesh tells Arun the 10D + 10G decisions.
