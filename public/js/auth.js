@@ -860,6 +860,8 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeRadMenu
 new ResizeObserver(() => {
   const h = document.getElementById('hdr').offsetHeight;
   document.documentElement.style.setProperty('--hdr-h', h + 'px');
-  if(typeof map !== 'undefined' && map) map.invalidateSize();
+  // 10D.1: auth.js loads before map.js, so on the first call `map` can still be
+  // the <div id="map"> element (ids become globals), not Leaflet → check first.
+  if(typeof map !== 'undefined' && typeof map?.invalidateSize === 'function') map.invalidateSize();
 }).observe(document.getElementById('hdr'));
 
