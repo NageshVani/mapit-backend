@@ -32,7 +32,7 @@ dev (local) → uat (Vercel preview) → main (production auto-deploy)
 | Single-file vanilla JS frontend | Working in production; no Next.js migration during MVP (3–4 sessions cost, high risk) |
 | Listings query via JS haversineM() | `listings_within_radius` RPC did not return `subcategory`; JS SELECT * guarantees all columns |
 | Helmet CSP disabled | Inline scripts + CDN resources (Leaflet, Font Awesome, Google Fonts) require it |
-| Admin via email check | `nagesh.aadi@gmail.com` / `arun.bn1@gmail.com` — no invite codes in MVP |
+| Admin via `staff_members` role (Release 10H, 2026-11-29) | Replaced the hard-coded admin emails: role 'admin' + status 'active', SQL-managed, revoke takes effect on the next request |
 | 5 photos per listing | Enforced in multer (backend) AND frontend slice |
 | `details` JSONB column | Stores all category-specific fields; flexible for new categories without schema changes |
 | Frontend served from Express | Vercel always reads root `vercel.json` regardless of Root Directory setting |

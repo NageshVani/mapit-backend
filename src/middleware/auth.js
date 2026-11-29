@@ -68,42 +68,55 @@ async function requireAuth(req, res, next) {
   }
 }
 
-// Admin gate — CLAUDE.md Rule 9: hardcoded admin emails, no invite codes in MVP.
-// Same hardcoded-array convention as the CORS allowedOrigins list in server.js.
-const ADMIN_EMAILS = ['nagesh.aadi@gmail.com', 'arun.bn1@gmail.com'];
+// ── Staff roles (Release 10H, 2026-11-29) ────────────────────
+// Who is an admin or an approver lives in public.staff_members (migrations
+// 019 + 023), not in code: admin = role 'admin' AND status 'active'.
+// Admins are managed by SQL only (database/scripts/10h-seed-admins.sql).
+// Read on every request (one primary-key lookup), so a revoke applies on
+// that person's next request. The row is cached on req, so a route that
+// checks twice still reads once. staff_members is server-only (RLS, no
+// client grants) — no browser can make itself an admin.
 
-function isAdminEmail(email) {
-  return ADMIN_EMAILS.includes((email || '').toLowerCase());
+// Returns { role, status, display_name } or null. Must run after requireAuth.
+async function staffFor(req) {
+  if (req._staff !== undefined) return req._staff;
+  if (!req.user?.id) return (req._staff = null);
+  const { data, error } = await supabaseAdmin
+    .from('staff_members')
+    .select('role, status, display_name')
+    .eq('user_id', req.user.id)
+    .maybeSingle();
+  if (error) throw error;
+  return (req._staff = data || null);
 }
 
-function requireAdmin(req, res, next) {
-  if (!isAdminEmail(req.user?.email)) {
-    return res.status(403).json({ error: 'Admin access required.' });
+async function isActiveAdmin(req) {
+  const staff = await staffFor(req);
+  return staff?.role === 'admin' && staff?.status === 'active';
+}
+
+async function requireAdmin(req, res, next) {
+  try {
+    if (!(await isActiveAdmin(req))) {
+      return res.status(403).json({ error: 'Admin access required.' });
+    }
+    next();
+  } catch (err) {
+    console.error('Admin check error:', err.message);
+    res.status(500).json({ error: 'Admin check failed.' });
   }
-  next();
 }
 
 // Reviewer gate (Session 9L, /review page) — must run AFTER requireAuth.
-// Admins (Rule 9 emails) are reviewers automatically and have no roster row;
-// everyone else needs staff_members.status = 'active' (migration 019).
-// Checked on every request, so a revoke applies on the approver's next tap.
+// Active admins and active approvers may review.
 // Attaches req.reviewer = { role: 'admin' | 'approver', userId }.
 async function requireReviewer(req, res, next) {
   try {
-    if (isAdminEmail(req.user?.email)) {
-      req.reviewer = { role: 'admin', userId: req.user.id };
-      return next();
-    }
-    const { data: staff, error } = await supabaseAdmin
-      .from('staff_members')
-      .select('status')
-      .eq('user_id', req.user.id)
-      .maybeSingle();
-    if (error) throw error;
+    const staff = await staffFor(req);
     if (staff?.status !== 'active') {
       return res.status(403).json({ error: 'Reviewer access required.', access: staff?.status || 'none' });
     }
-    req.reviewer = { role: 'approver', userId: req.user.id };
+    req.reviewer = { role: staff.role === 'admin' ? 'admin' : 'approver', userId: req.user.id };
     next();
   } catch (err) {
     console.error('Reviewer check error:', err.message);
@@ -111,4 +124,4 @@ async function requireReviewer(req, res, next) {
   }
 }
 
-module.exports = { requireAuth, requireAdmin, requireReviewer, isAdminEmail };
+module.exports = { requireAuth, requireAdmin, requireReviewer, isActiveAdmin, staffFor };

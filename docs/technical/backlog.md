@@ -40,6 +40,8 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    - how the filter shows on the map pins + list count, and on phones (left panel is a separate view)
    Order: DECIDED 2026-11-21 (Nagesh + Arun) — 10D is NEXT after 10C, before 10E–10G.
    DESIGN DECIDED 2026-11-23 (Nagesh): one scale per chip, preset bands + Custom min/max (bands in CONTEXT.md Decisions). Confirmed: server-side min/max (before the 50 cap); hidden on "All", cleared on chip change.
+5a2. 🔜 **Release 10H, admin role** (APPROVED 2026-11-29, next): role 'admin' in staff_members (migration 023), one release, SQL-managed admins, Transfer route removed. Then **Release 10I, count each viewer once per day** (approved 2026-11-29; privacy-policy note for Arun first).
+5a3. 💡 **Marketing reports** (Nagesh 2026-11-29, for the digital marketing agency): registered users by week + custom from/to dates; new listings by day / week / custom from/to dates (existing: Weekly Signups last 8 weeks, Listings by Area). Counts only, no personal data. Open: slot, CSV download, who views them (admin only vs agency login), week start + timezone, which listings count.
 5b. 🔜 **Release 10E, real-estate posting form tweaks** (Nagesh + Arun observations, 2026-11-21). Frontend only, no migration:
    - **Commercial area → one "Area (sq ft)" field, for BOTH commercial types:** Office Space (today Carpet +
      Super Built-up) and Commercial Building (today Plot + Constructed). Keep an existing field id where
@@ -102,8 +104,9 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 Remove the unused `uuid` dependency (the last moderate `npm audit` finding).
 - 🧹 Rename `Context.md` → `CONTEXT.md` in git (two-step via a temp name on Windows).
 - ✅ Old admin "Pending" section deleted in Release 10A (orphaned-photos clean-up moved to Cleanup).
-- 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
+- ✅ (Release 10H) Transfer server route + uat:transfer removed. Was: 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
   `/api/admin/handover/*` and `uat:transfer` suite are now unused; remove them in a later clean-up.
+- 🧹 (10H) `scripts/uat/review-queue.suite.js` still names an admin login email (test sign-in only, not an admin check) — move it to a .env value (UAT_ADMIN_EMAIL) in a clean-up.
 - 🧹 Review Supabase Advisors: 15 Warnings / 14 Info.
 - ✅ FIXED in Release 10D.1 (2026-11-29) — (Nagesh, local + uat, pre-existing, NOT Mapbox) **Map sometimes shows tiles only in a strip, rest grey.** Leaflet requests tiles for the size it last measured; #map grew without invalidateSize() (only header resize, side-panel collapse and List/Map switch call it; Leaflet itself only tracks window resize). Fix (~5 lines, ride with 10F): ResizeObserver on #map → map.invalidateSize(), and fold in the console-error fix below. Workaround: resize/zoom the browser window.
 - ✅ FIXED in Release 10D.1 — (found in 10D, 2026-11-29, pre-existing) Console error on every page load: `map.invalidateSize is not a
@@ -116,7 +119,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 (found in 10B, 2026-11-20) The `listings_updated_at` trigger bumps `updated_at` on every counted view,
   so `updated_at` means "last touched", not "last edited". Nothing reads it today. Fix before anything
   sorts or shows by it (e.g. `WHEN` clause on the trigger that ignores views_count-only updates).
-- 🔔 (Nagesh 2026-11-29: "remind me") (10B follow-up) Count each viewer once per day (a `listing_views` table, viewer or IP hash + day) if
+- 🔜 (APPROVED by Nagesh 2026-11-29; slot TBD) (10B follow-up) Count each viewer once per day (a `listing_views` table, viewer or IP hash + day) if
   inflated counts appear. Today `/view` is only limited by the `/api/` rate limiter.
 
 ## 4. Security / ops clean-up (post-9L)

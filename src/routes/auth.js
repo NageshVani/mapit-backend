@@ -9,7 +9,7 @@ const express   = require('express');
 const rateLimit  = require('express-rate-limit');
 const { createClient } = require('@supabase/supabase-js');
 const { supabase, supabaseAdmin } = require('../config/supabase');
-const { requireAuth, isAdminEmail } = require('../middleware/auth');
+const { requireAuth, isActiveAdmin } = require('../middleware/auth');
 const { createError } = require('../middleware/errorHandler');
 const { logAuditEvent } = require('../utils/auditLog');
 const { sendWhatsAppOtp, normalizeIndianMobile, maskPhone } = require('../utils/whatsappOtp');
@@ -273,7 +273,7 @@ router.get('/me', requireAuth, async (req, res, next) => {
       profile:     profile || null,
       created_for: resolvedInvite?.created_for || null,
       invite_code: resolvedInvite?.code || null,
-      is_admin:    isAdminEmail(req.user.email),
+      is_admin:    await isActiveAdmin(req),   // Release 10H: staff_members role
     });
   } catch (err) {
     next(err);
