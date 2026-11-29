@@ -3059,7 +3059,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ## 🔜 Next Steps (Queued)
 
 **⬅ NOW (2026-11-29 15:08 checkpoint):**
-1. ⏳ Nagesh: uat check (Admin menu appears; /admin opens; /review Team shows Nagesh + Arun as admin without buttons; Back to MapIt from Admin skips Who's-using).
+1. ✅ (2026-11-29) Nagesh: uat check PASSED, all points (Admin menu appears; /admin opens; /review Team shows Nagesh + Arun as admin without buttons; Back to MapIt from Admin skips Who's-using).
 2. ⏳ PROD `jneoxwumccmjwaojfazh` (explicit go, Nagesh runs): 023 → 10h-seed-admins.sql (emails in SQL Editor only, Arun with the dot) → read-only check 2 admin/active rows → fresh prod inventory = UAT.
 3. James: PR uat → main (Nagesh/Arun merge) → smoke:prod 17/17 → Nagesh + Arun sign in to /admin + /review on www. Rollback = Vercel Instant Rollback (old code ignores the rows; never run 023-rollback after rows exist).
 4. Then Release 10I (count each viewer once per day; privacy-policy note for Arun) → 10E → 10F → 10G.
