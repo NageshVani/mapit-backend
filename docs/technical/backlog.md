@@ -84,7 +84,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   `src/middleware/auth.js` + `public/js/gallery.js`). APPROVED 2026-11-29 (Nagesh: "go ahead with
   removing hard-coded emails"). Own release, migration 023 (widen `staff_members_role_check` to
   include 'admin'), ~1.5–2 days. Slot vs 10D still to confirm.
-- 🔜 **Nonce-based CSP** (APPROVED by Nagesh 2026-11-29; slot TBD): remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
+- 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
   ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
 - 💡 **DB-aware `/health`**: today it does not call Supabase, so the uptime monitor misses DB outages.
   ~2 hours. Details given to Nagesh 2026-11-29; decision pending.
