@@ -113,6 +113,8 @@ async function deletePin(id){
 // ═══════════════════════════════════════════════
 function setCat(id){
   const chip = BROWSE_CHIPS.find(c=>c.id===id) || BROWSE_CHIPS[0];
+  // Release 10D — each chip has its own price scale, so a new chip starts with no price
+  if(chip.id !== ST.chip){ ST.price = null; _priceMenuOpen = false; }
   ST.chip=chip.id; ST.cat=chip.cat; ST.txn=chip.txn; ST.sub=null; ST.selId=null;
   renderCats(); loadListings();
 }

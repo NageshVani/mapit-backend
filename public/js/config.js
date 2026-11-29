@@ -114,6 +114,17 @@ const BROWSE_CHIPS = [
   { id:'veh',  cat:'veh', txn:null,   lbl:'Vehicles',        ico:'🚗' },
   { id:'hh',   cat:'hh',  txn:null,   lbl:'Household',       ico:'🏡' },
 ];
+// Release 10D (2026-11-29) — price filter bands per browse chip, as plain numbers
+// [min, max] in the listing currency (max null = "and above"). Labels are built
+// from PRICE_FMT, so a new market changes only these two constants.
+// Decided by Nagesh 2026-11-23. Bounds are inclusive on the server.
+const PRICE_BANDS = {
+  rent: [[0, 10000], [10000, 20000], [20000, 35000], [35000, 60000], [60000, null]],
+  buy:  [[0, 5000000], [5000000, 10000000], [10000000, 20000000], [20000000, 50000000], [50000000, null]],
+  veh:  [[0, 50000], [50000, 200000], [200000, 500000], [500000, 1000000], [1000000, null]],
+  hh:   [[0, 2000], [2000, 10000], [10000, 25000], [25000, null]],
+};
+const PRICE_FMT = { symbol: '₹', units: [[10000000, 'Cr'], [100000, 'L'], [1000, 'K']] };
 const SUBCAT_MAP = {
   re:  ['Plots','Individual House','Builder Flat','Apartment','Commercial Building','Office Space','PG'],
   veh: ['Cars','2 Wheelers','Cycles','Trucks & Commercial'],

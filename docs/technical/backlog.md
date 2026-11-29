@@ -105,6 +105,10 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
   `/api/admin/handover/*` and `uat:transfer` suite are now unused; remove them in a later clean-up.
 - 🧹 Review Supabase Advisors: 15 Warnings / 14 Info.
+- 🧹 (found in 10D, 2026-11-29, pre-existing) Console error on every page load: `map.invalidateSize is not a
+  function` at `public/js/auth.js` ResizeObserver (~line 863). auth.js loads before map.js, so on the first
+  fire `map` is the `<div id="map">` element (ids become globals), not Leaflet. Harmless (later fires work).
+  Fix: `if(typeof map?.invalidateSize === 'function') map.invalidateSize();` + bump auth.js ?v=.
 - 🧹 (found in 10B, 2026-11-20) `listings` has two view columns: `views_count` (used) and `view_count`
   (never used, 000-baseline). Drop `view_count` in a later clean-up release (contract step; never in the
   same release as a code change). Check nothing reads it first.
