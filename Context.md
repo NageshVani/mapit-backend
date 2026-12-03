@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-03 (UAE), checkpoint (**Release 10J LIVE: PR #45 merged by Nagesh (`5fa5360`), smoke:prod 17/17, www serves admin-reports.js/auth.js/gallery.js ?v=10j identical to main, /api/admin/reports + /settings 401 without login. Prod report_events after backfill: 8 listing_approved (16 Nov–3 Dec), 52 signup (23 Oct–3 Dec). Next: Nagesh www check + campaign start when the agency starts; beta plan decisions → Release 10K.**)
+- **Last updated:** 2026-12-03 18:06 (UAE), checkpoint (**Release 10J LIVE (PR #45 `5fa5360`, smoke:prod 17/17). Beta plan shared as Docs page + WhatsApp HTML; agency reply drafted in Gmail (no recipients yet, Nagesh sends). Waiting: Nagesh www check, Nagesh + Arun decisions (S1 first) → Release 10K.**)
+- **Last updated (previous):** 2026-12-03 (UAE), checkpoint (**Release 10J LIVE: PR #45 merged by Nagesh (`5fa5360`), smoke:prod 17/17, www serves admin-reports.js/auth.js/gallery.js ?v=10j identical to main, /api/admin/reports + /settings 401 without login. Prod report_events after backfill: 8 listing_approved (16 Nov–3 Dec), 52 signup (23 Oct–3 Dec). Next: Nagesh www check + campaign start when the agency starts; beta plan decisions → Release 10K.**)
 - **Last updated (previous):** 2026-12-03 (UAE), checkpoint (**Release 10J (marketing reports + "Review listings" admin menu item) built, uat check PASSED (Nagesh), PROD 024 + backfill run by Nagesh, prod inventory = UAT (server_version note only). Next: prod backfill read-only check → PR uat → main → smoke:prod. Crowd beta test triaged → proposed Release 10K.**)
 - **Last updated (previous):** 2026-11-29 18:20 (UAE), END OF DAY checkpoint (**Release 10H (admin role) LIVE (PR #44 `a55deaa`, smoke:prod 17/17, Nagesh www check passed, Arun pending). Release 10J (marketing reports) designed + all decisions made; build starts tomorrow (2026-11-30) with migration 024. Order: 10J → 10I → 10E → 10F → 10G. Report for Arun (releases since 10B) published.**)
 - **Last updated (previous):** 2026-11-29 15:08 (UAE), checkpoint (**Release 10H (admin role) on uat: code `9e7784c`, localhost click-test PASSED, uat:admin 19/19 on localhost + uat deployment, uat:review 64/64; UAT has 023 + 2 admin rows; prod vs UAT inventory differs only by the 023 role rule. ⏳ Nagesh uat check → PROD 023 + seed + check + inventory (explicit go) → PR.**)
@@ -167,6 +168,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-03 18:06) — 10J live; waiting on decisions before Release 10K.** Nagesh: www check of Marketing Reports + Review listings; set campaign start once the agency confirms the date (asked in the email). Nagesh + Arun: decide S1 (Sign out forgets the account vs keeps it) and D1–D8 on the Docs page, agree the order 10K → 10E+V1 → 10I → 10F → 10G. Then James starts 10K with the half-day reproduce pass. Branch `docs/context-10j-live` holds the CONTEXT commits (goes to main with 10K).
 
 **NOW (2026-12-03) — Release 10J LIVE** (PR #45 `5fa5360`, smoke:prod 17/17, 10J files on www identical to main). Prod report_events: 8 approvals, 52 signups. ⏳ Nagesh www check (Admin → Marketing Reports; Review listings in the menu; set campaign start when the agency starts). **Next: Release 10K (beta fixes)** after Nagesh + Arun decide S1 (sign-out) and the order — docs/technical/beta-test-2026-12-plan.md.
 
@@ -743,6 +746,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-03) Release 10J LIVE:** PR #45 merged by Nagesh (`5fa5360`); smoke:prod 17/17 (first run one transient "fetch failed"); www serves admin-reports.js/auth.js/gallery.js ?v=10j identical to main; /api/admin/reports + /settings 401 without login. Prod report_events: 8 listing_approved (16 Nov–3 Dec), 52 signup (23 Oct–3 Dec).
+- ✅ **(2026-12-03) Beta plan shared:** Claude Docs page https://claude.ai/artifact/4EVhNTdq5GWhqCqteYAujh (Decision dropdowns, private until Nagesh shares) + WhatsApp HTML `C:devmapitDigital marketingCrowd test resultMapIt-beta-test-plan-2026-12-03.html` (not in git; adds 10J live + map cursor row).
+- ✅ **(2026-12-03) Agency reply drafted** in Nagesh's Gmail (subject "MapIt crowd beta test: thank you, and what we are changing"): what helped, what we change, ideas under discussion, phone round + retest, sheet format, asks for campaign start date. No To/CC yet.
 - ✅ **(2026-12-03) Release 10J built + uat PASSED:** 024 on UAT (+ backfill: 3 approvals, 5 signups) → logging `c359599` → API + uat:reports `e8c709a` → Admin Marketing Reports `605c501` → Review listings menu `90dd7b9`. Screenshots docs/screenshots/10J/ (before/after-admin-overview, after-marketing-range 1280/390, after-marketing-week-print-794, before/after-profile-menu 1280/390). PROD 024 + backfill by Nagesh; inventories match.
 - ✅ **(2026-12-03) Crowd beta test triaged** (30 student testers, 71 defect + 27 enhancement rows; source C:devmapitDigital marketingCrowd test result, not in git — tester names). Plan: docs/technical/beta-test-2026-12-plan.md; Docs page for Arun (Decision dropdowns).
 - ✅ **(2026-11-29) 10H prod DB:** 023 + seed by Nagesh (2 admin rows), prod inventory R1 = UAT; uat check PASSED; **PR #44 merged (`a55deaa`) — 10H LIVE**, smoke:prod 17/17, no admin emails served, Transfer route 404; Nagesh www check passed (Admin menu, /admin, Review Team).
@@ -1589,6 +1595,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Release 10K — beta fixes** | ⏳ waiting for S1 + order decision (Nagesh + Arun) | — (planned: public/js/auth.js + gallery.js sign-out/picker, chat.js, history/Back, pins edit, app.css cursor) | Starts with ½-day reproduce pass; plan in docs/technical/beta-test-2026-12-plan.md |
 | **Release 10J — marketing reports** | ✅ LIVE 2026-12-03 (PR #45 `5fa5360`; prod 024 + backfill first; smoke:prod 17/17) | `database/migrations/024-report-events.sql`, `database/scripts/{024-rollback,10j-backfill-report-events}.sql`, `src/utils/reportEvents.js`, `src/routes/{reports,review,auth}.js`, `src/server.js`, `public/admin.html`, `public/js/{admin-reports,auth,gallery}.js`, `public/index.html`, `scripts/uat/reports.suite.js` | uat:reports 36/36 |
 | **Release 10H — admin role** | ✅ LIVE 2026-11-29 (PR #44 `a55deaa`; prod 023 + 2 admin rows first; smoke:prod 17/17); ⏳ Arun www check | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql`, `src/middleware/auth.js`, `src/routes/{admin,auth,listings,review}.js`, `public/js/gallery.js`, `public/review.html`, `scripts/uat/admin-role.suite.js`, `CLAUDE.md` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
 | **Release 10D + 10D.1** | ✅ LIVE 2026-11-29 (PR #42 `248a109`, PR #43 `5fe0b8b`; smoke:prod 17/17) | `src/utils/priceRange.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{pricefilter,config,core,map,listings,controls,auth}.js`, `public/css/app.css` | Better Stack on /health/db |
@@ -1814,6 +1821,16 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+database/migrations/024-report-events.sql — 2026-12-03 (10J): report_events, report_settings, listing_view_daily, report_summary(); increment_listing_view + daily total.
+database/scripts/024-rollback.sql, 10j-backfill-report-events.sql — 2026-12-03 (10J): rollback (refuses with data unless forced); idempotent backfill (approvals + signups, area list = bangaloreAreas.js).
+src/utils/reportEvents.js — 2026-12-03 (10J): recordListingApproved / recordSignup (upsert ignoreDuplicates, never throws, no PII).
+src/routes/reports.js — 2026-12-03 (10J): GET /api/admin/reports, PUT /settings (date validation, by_week Mon–Sun); mounted in src/server.js.
+src/routes/review.js, src/routes/auth.js — 2026-12-03 (10J): log first approval / finished /register.
+public/admin.html + public/js/admin-reports.js — 2026-12-03 (10J): 📈 Marketing Reports section, print stylesheet.
+public/index.html, public/js/{auth,gallery}.js — 2026-12-03 (10J): 📋 Review listings menu item for admins (?v=10j).
+scripts/uat/reports.suite.js (+ package.json uat:reports) — 2026-12-03: 36 checks; scripts/uat/review-queue.suite.js cleanup removes its report_events.
+docs/technical/beta-test-2026-12-plan.md, docs/technical/backlog.md — 2026-12-03: beta triage + plan; user-lookup report; map cursor decision.
+docs/screenshots/10J/ — 2026-12-03: before/after admin + profile menu (1280/390), marketing range + print view.
 docs/technical/backlog.md — 2026-11-29 (evening): 10J marketing reports next (decisions); CSP reminder; per-day views approved (10I).
 src/middleware/auth.js — 2026-11-29 (10H): ADMIN_EMAILS/isAdminEmail removed; staffFor() + isActiveAdmin() (staff_members role, cached per request); requireAdmin async; requireReviewer reads role.
 src/routes/admin.js — 2026-11-29 (10H): /handover/* Transfer routes + helpers removed (~200 lines).
@@ -2582,6 +2599,8 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-03, Nagesh) Agency email:** paid-promotion timing line removed; Nagesh sends it himself after agreeing To/CC with Arun.
+- **(2026-12-03, Nagesh) Beta plan for Arun** shared as a Docs page + a standalone HTML file for WhatsApp (decisions still taken on the page).
 - **(2026-12-03, Nagesh) 10J:** signup = finished /register (Terms accepted), not auth account creation; area = Bangalore bucket label stored at approval; 3 pre-queue prod listings left out; "Review listings" (admins, /review?from=admin) added to 10J (Arun).
 - **(2026-12-03, Nagesh) Admin user-lookup report** (name / last-4 phone, partial email+phone) = separate release after 10J, needs Rule 1 write-up + Arun privacy check (backlog §2).
 - **(2026-12-03, Nagesh) Map cursor:** open hand with black border at rest, closed hand with black border while dragging → Release 10K.
@@ -3088,6 +3107,14 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-03 18:06):**
+1. Nagesh: www check (Admin → Marketing Reports incl. Print/PDF; Review listings in the menu, Arun too); Admin → Feedback on www for 3 Dec entries (B11).
+2. Nagesh + Arun: agree To/CC and send the agency email; share the Docs page / HTML; decide S1 + D1–D8 + order.
+3. Nagesh: set campaign start on www when the agency confirms the date.
+4. James: Release 10K — branch from main (+ docs/context-10j-live), reproduce pass on UAT (½ day), then S1 fix, B10, B5, B14, B4, B22, "Under review" wording, map cursor (bordered open/closed hand), ER_02, ER_18 + confirmed items.
+5. Later: 10E + V1 (limits to agree) → 10I → 10F → 10G; admin user-lookup report (write-up + Arun privacy check). 🔔 CSP reminder stays.
+
 
 **⬅ NOW (2026-12-03):**
 1. Nagesh: read-only prod check — `select kind, count(*) ... from report_events group by kind` → James.
