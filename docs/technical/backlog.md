@@ -83,7 +83,9 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   Source (NOT in git, has tester names): `C:\dev\mapit\Digital marketing\Crowd test result\` (mapit.xlsx + Claude AI
   review PDF: 22 bugs B1–B22, validation package V1, decisions D1–D8, enhancements ER_xx). James checked it against
   the code on 2026-12-03:
-  - The PDF assumes "email OTP sign-in"; MapIt uses email+password, Google and phone OTP.
+  - **Full categories + proposed order: `docs/technical/beta-test-2026-12-plan.md`** (2026-12-03, for Nagesh + Arun).
+  - Sign-in: email code (OTP) is one of four ways (password, email code, Google, phone); the PDF was right.
+  - B1 ("refresh logs me out") = the "Who's using MapIt?" picker shown on every load; same decision as B2.
   - **B2 confirmed by code:** `logout()` (public/js/auth.js) deliberately keeps the session in `mapit_sessions`
     for the "Who's using MapIt?" picker, so after Sign out anyone on that browser can re-enter the account without a
     password. Fine on a family phone, risky on shared/office/college laptops. Decision needed (James suggests: Sign out
