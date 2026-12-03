@@ -79,6 +79,15 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - **Views:** sellers see the exact count from 1; buyers see it only from 10 views.
 
 ## 2. Ideas waiting for a decision
+- 💡 **Admin user-lookup report** (Nagesh 2026-12-03, kept OUT of 10J because 10J is counts only, no personal data):
+  admin-only page; filter by sign-up date range, or search by name, or by the last 4 digits of the phone number;
+  list shows name, partial email (e.g. `na****@gmail.com`) and partial phone (e.g. `******1234`).
+  Needs (James's Rule 1 write-up first): masking done on the SERVER (full email/phone never sent to the
+  browser); admin-only route (isActiveAdmin); results capped and paged; every lookup audit-logged (who
+  searched, when, filter type, no search text); no CSV/PDF export of the list; name search min 3 letters;
+  last-4 phone search is weak alone (many matches) → show at most 50. Arun to confirm the privacy-policy
+  wording covers admin access to user details. Suggested slot: own release after 10J (~1 day, no migration
+  except the audit table). Not built until Nagesh + Arun approve.
 - 💡 **Alert on a mistaken review decision**: (A) seller "Ask for a second look" button → admin email;
   (B) daily admin digest with one-tap reopen; (C) random spot-check of approvals; (D) rule checks
   before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
