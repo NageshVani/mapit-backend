@@ -66,11 +66,12 @@ async function initApp(){
   // live in the page. The real gate is requireAdmin on every admin route.
   // Hidden until the answer arrives; an answer for a previous account
   // (fast account switch) is ignored.
-  const adminItem = document.getElementById('adminMenuItem');
-  adminItem.classList.add('hide');
+  // Release 10J (Arun): "Review listings" follows the same admin answer.
+  const adminItems = ['adminMenuItem', 'reviewMenuItem'].map(id => document.getElementById(id));
+  adminItems.forEach(el => el.classList.add('hide'));
   const _adminCheckFor = ST.user?.id;
   apiGet('/api/auth/me')
-    .then(d => { if(ST.user?.id === _adminCheckFor) adminItem.classList.toggle('hide', !d?.is_admin); })
+    .then(d => { if(ST.user?.id === _adminCheckFor) adminItems.forEach(el => el.classList.toggle('hide', !d?.is_admin)); })
     .catch(() => {});
 
   // Clear any stale pin state before loading fresh data for this user
@@ -290,6 +291,7 @@ async function continueAs(userId){
   document.getElementById('whoamiScreen').classList.add('hide');
   // Immediately hide admin items so they never bleed from a previous user's session
   document.getElementById('adminMenuItem').classList.add('hide');
+  document.getElementById('reviewMenuItem').classList.add('hide');
   const stored = getMultiSessions()[userId];
   if(!stored?.session){
     document.getElementById('splashScreen').classList.add('hide');
