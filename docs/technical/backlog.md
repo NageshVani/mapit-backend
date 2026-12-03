@@ -100,6 +100,9 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   PROPOSED (James): finish 10J → new **Release 10K "beta P1 fixes"**: reproduce every P1 on UAT first (½ day), then fix
   B2, B1, B5, B10, B11, B12, B19/B20, V1 (+B13/B14 if reproduced); hold paid marketing until 10K is live; then decide
   D1–D8 and the order vs 10I/10E/10F/10G. Ask the agency for a phone round after 10K. Awaiting Nagesh + Arun.
+  - 🧹 (Nagesh, 10J uat check 2026-12-03) Map cursor: Leaflet's default open hand ("grab") over the map → normal
+    arrow pointer at rest, closed hand only while dragging; pins/clusters keep the click hand. CSS only in
+    app.css (`.leaflet-grab` / `.leaflet-dragging`) + ?v= bump. ~15 min → with 10K unless Nagesh wants it in 10J.
 - 💡 **Admin user-lookup report** (Nagesh 2026-12-03, kept OUT of 10J because 10J is counts only, no personal data):
   admin-only page; filter by sign-up date range, or search by name, or by the last 4 digits of the phone number;
   list shows name, partial email (e.g. `na****@gmail.com`) and partial phone (e.g. `******1234`).
