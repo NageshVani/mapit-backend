@@ -338,6 +338,9 @@ const reviewRows = async id =>
     fail++; console.error('ERROR', e.message);
   } finally {
     if (created.listings.length) await supabaseAdmin.from('listings').delete().in('id', created.listings);
+    // 10J: report_events has no FK (counts must survive deletion), so test
+    // approvals do not cascade away — remove them explicitly.
+    if (created.listings.length) await supabaseAdmin.from('report_events').delete().in('subject_id', created.listings);
     if (created.auditIds?.length) await supabaseAdmin.from('audit_log').delete().in('id', created.auditIds);
     if (created.invites?.length) {
       await supabaseAdmin.from('audit_log').delete().like('event_type', 'review_invite_%').in('metadata->>invite_id', created.invites);

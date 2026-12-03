@@ -50,6 +50,7 @@ const userRoutes         = require('./routes/users');
 const uploadRoutes       = require('./routes/uploads');
 const grievanceRoutes    = require('./routes/grievances');
 const adminRoutes        = require('./routes/admin');
+const reportRoutes       = require('./routes/reports');
 const reviewRoutes       = require('./routes/review');
 const { errorHandler } = require('./middleware/errorHandler');
 const { LISTING_EXPIRY_ENABLED } = require('./config/listingRules');
@@ -254,6 +255,7 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api/users',         userRoutes);
 app.use('/api/uploads',       uploadRoutes);
 app.use('/api/grievances',    grievanceRoutes);
+app.use('/api/admin/reports', reportRoutes);   // Release 10J marketing reports
 app.use('/api/admin',         adminRoutes);
 app.use('/api/review',        reviewRoutes);   // Session 9L review queue
 
