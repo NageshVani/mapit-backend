@@ -14,6 +14,7 @@ const { createError } = require('../middleware/errorHandler');
 const { logAuditEvent } = require('../utils/auditLog');
 const { sendWhatsAppOtp, normalizeIndianMobile, maskPhone } = require('../utils/whatsappOtp');
 const { needsPhoneVerification } = require('../utils/phoneGate');
+const { recordSignup } = require('../utils/reportEvents');
 
 const router = express.Router();
 
@@ -538,6 +539,8 @@ router.post('/register', requireAuth, async (req, res, next) => {
 
     // Fire-and-forget: IT Rules 2021 compliance record (migration 014).
     logAuditEvent('signup', req, req.user.id);
+    // 10J marketing reports: counted once per person; never blocks register.
+    await recordSignup(req.user.id);
 
     // Mark legacy invite code as used if provided
     if (invite_code) {

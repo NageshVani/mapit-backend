@@ -32,6 +32,7 @@ const { notifySellerListingLive, notifySellerListingReviewed, siteUrl } = requir
 const { newExpiry } = require('../config/listingRules');
 const { REVIEW_REASONS, GROUP_HEADINGS, REVIEW_NOTE_MAX } = require('../config/reviewReasons');
 const { waitUntil } = require('@vercel/functions');
+const { recordListingApproved } = require('../utils/reportEvents');
 
 const router = express.Router();
 
@@ -230,6 +231,8 @@ router.post('/:id/approve', requireAuth, requireReviewer, validId, async (req, r
     if (!listing) return next(createError(CHANGED_MSG, 409));
 
     await recordReview({ listing_id: listing.id, reviewer_id: req.user.id, decision: 'approved' });
+    // 10J marketing reports: first approval only; never blocks the decision.
+    await recordListingApproved(listing);
     // Fire-and-forget seller email; waitUntil keeps Vercel alive for it.
     waitUntil(notifySellerListingLive(listing));
     res.json({ ok: true, message: 'Approved. The listing is live.' });

@@ -204,6 +204,53 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--card2);border:1px solid var(--border2);padding:9px 20px;border-radius:24px;font-size:12px;font-weight:600;color:var(--text);z-index:9999;transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 16px rgba(0,0,0,.14);white-space:nowrap;pointer-events:none;}
 #toast.show{transform:translateX(-50%) translateY(0);}
 
+/* ── MARKETING REPORTS (Release 10J) ── */
+.mr-controls{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--deep);display:flex;flex-direction:column;gap:10px;}
+.mr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mr-modes{display:flex;gap:5px;}
+.mr-label{font-size:11.5px;color:var(--muted2);font-weight:600;display:flex;align-items:center;gap:6px;}
+.mr-date{width:auto;padding:5px 8px;}
+.mr-btn{padding:5px 10px;border:1px solid var(--border2);border-radius:6px;background:var(--panel);cursor:pointer;font-size:11px;color:var(--muted2);font-family:'Outfit',sans-serif;}
+.mr-btn:hover{border-color:var(--orange);color:var(--orange);}
+.mr-campaign{padding-top:10px;border-top:1px dashed var(--border2);}
+.mr-print{margin-left:auto;padding:6px 14px;background:var(--text);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;}
+.mr-head{padding:16px 16px 4px;}
+.mr-title{font-size:17px;font-weight:800;}
+.mr-title em{font-style:normal;color:var(--orange);}
+.mr-sub{font-size:12px;color:var(--muted2);margin-top:4px;line-height:1.6;}
+.mr-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:12px 16px 16px;}
+.mr-tile{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px;}
+.mr-tile-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.mr-tile-num{font-size:28px;font-weight:800;margin:4px 0 6px;}
+.mr-tile-line{font-size:11.5px;color:var(--muted2);line-height:1.6;}
+.mr-up{color:var(--green);font-weight:700;}
+.mr-down{color:var(--red);font-weight:700;}
+.mr-block{padding:4px 16px 16px;border-top:1px solid var(--border);break-inside:avoid;}
+.mr-block-title{font-size:12.5px;font-weight:700;margin:14px 0 8px;}
+.mr-table{width:100%;border-collapse:collapse;font-size:12px;}
+.mr-table th{text-align:left;padding:7px 10px;color:var(--muted);font-weight:600;font-size:11px;border-bottom:1px solid var(--border2);}
+.mr-table td{padding:7px 10px;border-bottom:1px solid var(--border);}
+.mr-table td.n,.mr-table th.n{text-align:right;font-variant-numeric:tabular-nums;}
+.mr-table tr.mr-cat td{font-weight:700;background:var(--deep);}
+.mr-table td:first-child{white-space:nowrap;}
+.mr-table td.mr-sub-cell{padding-left:26px;color:var(--muted2);}
+.mr-na{color:var(--muted);font-style:italic;}
+.mr-empty{font-size:12px;color:var(--muted);padding:6px 0;}
+.mr-notes{margin:0 16px 16px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);font-size:11.5px;color:var(--muted2);line-height:1.6;}
+.mr-notes li{margin-left:16px;}
+.mr-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;}
+@media (max-width:760px){ .mr-cols{grid-template-columns:1fr;} .mr-print{margin-left:0;} }
+@media print{
+  @page{size:A4;margin:12mm;}
+  html,body{background:#fff;}
+  .adm-header,.adm-nav,.no-print,#env-watermark,#toast{display:none !important;}
+  .adm-layout{display:block;padding:0;max-width:none;}
+  .adm-box{box-shadow:none;border:0;border-radius:0;overflow:visible;}
+  .mr-tile,.mr-notes,.mr-table tr.mr-cat td{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .mr-tiles{grid-template-columns:repeat(4,1fr);}
+  .mr-cols{grid-template-columns:1fr 1fr;}
+}
+
 /* Must stay last: a utility class needs to win every display-property tie
    regardless of what else in this stylesheet also sets display on the
    same element (equal specificity resolves by source order, not intent). */
@@ -237,6 +284,7 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
   <div class="adm-layout">
     <nav class="adm-nav" aria-label="Admin sections">
       <button class="adm-nav-item on" id="admTabOverview" onclick="switchAdmSection('overview')"><span class="adm-nav-ico">📊</span><span class="adm-nav-label">Overview</span></button>
+      <button class="adm-nav-item" id="admTabMarketing" onclick="switchAdmSection('marketing')"><span class="adm-nav-ico">📈</span><span class="adm-nav-label">Marketing Reports</span></button>
       <button class="adm-nav-item" id="admTabReports" onclick="switchAdmSection('reports')"><span class="adm-nav-ico">🚩</span><span class="adm-nav-label">Reported Listings</span><span class="adm-nav-count" id="admCountReports"></span></button>
       <button class="adm-nav-item" id="admTabFeedback" onclick="switchAdmSection('feedback')"><span class="adm-nav-ico">💬</span><span class="adm-nav-label">Feedback</span><span class="adm-nav-count" id="admCountFeedback"></span></button>
       <button class="adm-nav-item" id="admTabGrievances" onclick="switchAdmSection('grievances')"><span class="adm-nav-ico">⚖️</span><span class="adm-nav-label">Grievances</span><span class="adm-nav-count" id="admCountGrievances"></span></button>
@@ -267,6 +315,36 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
             <div style="padding:20px;text-align:center;color:var(--muted);">Loading…</div>
           </div>
         </div>
+      </div>
+
+      <!-- Release 10J — marketing reports (counts only, no personal data).
+           Logic in /js/admin-reports.js. Print / PDF = the browser's print. -->
+      <div id="admSectionMarketing" class="adm-section hide">
+        <div class="mr-controls no-print">
+          <div class="mr-row">
+            <div class="mr-modes" role="group" aria-label="Period type">
+              <button class="fbv-filter on" id="mrModeWeek" onclick="mrSetMode('week')">Week (Mon–Sun)</button>
+              <button class="fbv-filter" id="mrModeRange" onclick="mrSetMode('range')">Date range</button>
+            </div>
+          </div>
+          <div class="mr-row" id="mrWeekRow">
+            <button class="mr-btn" onclick="mrShiftWeek(-1)" aria-label="Previous week">◀</button>
+            <label class="mr-label">Any day in the week <input type="date" class="grv-input mr-date" id="mrWeekDay" onchange="mrLoad()"></label>
+            <button class="mr-btn" onclick="mrShiftWeek(1)" aria-label="Next week">▶</button>
+          </div>
+          <div class="mr-row hide" id="mrRangeRow">
+            <label class="mr-label">From <input type="date" class="grv-input mr-date" id="mrFrom"></label>
+            <label class="mr-label">To <input type="date" class="grv-input mr-date" id="mrTo"></label>
+            <button class="admin-approve-btn" onclick="mrLoad()">Show</button>
+          </div>
+          <div class="mr-row mr-campaign">
+            <label class="mr-label">Campaign start <input type="date" class="grv-input mr-date" id="mrCampaign"></label>
+            <button class="admin-approve-btn" onclick="mrSaveCampaign()">Save</button>
+            <button class="admin-reject-btn" onclick="mrClearCampaign()">Clear</button>
+            <button class="mr-print" onclick="mrPrint()">🖨 Print / PDF</button>
+          </div>
+        </div>
+        <div id="mrReport"><div style="padding:30px;text-align:center;color:var(--muted);">Loading…</div></div>
       </div>
 
       <div id="admSectionReports" class="adm-section hide">
@@ -445,6 +523,9 @@ function showDashboard(){
 // ═══════════════════════════════════════════════
 function switchAdmSection(section){
   document.getElementById('admTabOverview').classList.toggle('on', section==='overview');
+  document.getElementById('admTabMarketing').classList.toggle('on', section==='marketing');
+  document.getElementById('admSectionMarketing').classList.toggle('hide', section!=='marketing');
+  if(section==='marketing') mrOpen();
   document.getElementById('admTabReports').classList.toggle('on', section==='reports');
   document.getElementById('admTabFeedback').classList.toggle('on', section==='feedback');
   document.getElementById('admTabGrievances').classList.toggle('on', section==='grievances');
@@ -1109,6 +1190,7 @@ async function bulkDeleteCleanup(){
 // ═══════════════════════════════════════════════
 checkAdminAccess();
 </script>
+<script src="/js/admin-reports.js?v=10j"></script>
 <script src="/env-badge.js" defer></script>
 </body>
 </html>

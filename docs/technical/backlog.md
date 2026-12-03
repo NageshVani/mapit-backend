@@ -41,7 +41,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
    Order: DECIDED 2026-11-21 (Nagesh + Arun) — 10D is NEXT after 10C, before 10E–10G.
    DESIGN DECIDED 2026-11-23 (Nagesh): one scale per chip, preset bands + Custom min/max (bands in CONTEXT.md Decisions). Confirmed: server-side min/max (before the 50 cap); hidden on "All", cleared on chip change.
 5a2. 🔜 **Release 10H, admin role** (APPROVED 2026-11-29, next): role 'admin' in staff_members (migration 023), one release, SQL-managed admins, Transfer route removed. Then **Release 10I, count each viewer once per day** (approved 2026-11-29; privacy-policy note for Arun first).
-5a3. 💡 **Marketing reports** (Nagesh 2026-11-29, for the digital marketing agency): registered users by week + custom from/to dates; new listings by day / week / custom from/to dates (existing: Weekly Signups last 8 weeks, Listings by Area). Counts only, no personal data. Open: slot, CSV download, who views them (admin only vs agency login), week start + timezone, which listings count.
+5a3. 🔜 **Release 10J, marketing reports** (NEXT, before 10I — Nagesh 2026-11-29; stable counts via a permanent table) (Nagesh 2026-11-29, for the digital marketing agency): registered users by week + custom from/to dates; new listings by day / week / custom from/to dates (existing: Weekly Signups last 8 weeks, Listings by Area). Counts only, no personal data. DECIDED (Nagesh 2026-11-29): Admin page only (Nagesh/Arun), PDF export by date range + by week, approved listings only (first approval per listing). DECIDED (Nagesh 2026-11-29 evening): stable counts (report_events table, migration 024); NEXT before 10I; contents = campaign start date, new approved listings (category → sub-category, top locations), new registered users, Sold on MapIt, views in the period (daily totals from the release date, option A). Agency channels not built unless asked.
 5b. 🔜 **Release 10E, real-estate posting form tweaks** (Nagesh + Arun observations, 2026-11-21). Frontend only, no migration:
    - **Commercial area → one "Area (sq ft)" field, for BOTH commercial types:** Office Space (today Carpet +
      Super Built-up) and Commercial Building (today Plot + Constructed). Keep an existing field id where
@@ -79,6 +79,41 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - **Views:** sellers see the exact count from 1; buyers see it only from 10 views.
 
 ## 2. Ideas waiting for a decision
+- 🔥 **Crowd beta test results (2026-12-03)**: 30 student testers via the marketing agency's training partner, desktop only.
+  Source (NOT in git, has tester names): `C:\dev\mapit\Digital marketing\Crowd test result\` (mapit.xlsx + Claude AI
+  review PDF: 22 bugs B1–B22, validation package V1, decisions D1–D8, enhancements ER_xx). James checked it against
+  the code on 2026-12-03:
+  - **Full categories + proposed order: `docs/technical/beta-test-2026-12-plan.md`** (2026-12-03, for Nagesh + Arun).
+  - Sign-in: email code (OTP) is one of four ways (password, email code, Google, phone); the PDF was right.
+  - B1 ("refresh logs me out") = the "Who's using MapIt?" picker shown on every load; same decision as B2.
+  - **B2 confirmed by code:** `logout()` (public/js/auth.js) deliberately keeps the session in `mapit_sessions`
+    for the "Who's using MapIt?" picker, so after Sign out anyone on that browser can re-enter the account without a
+    password. Fine on a family phone, risky on shared/office/college laptops. Decision needed (James suggests: Sign out
+    = forget on this device; a separate "Switch user" keeps it). Security → first in the fix release.
+  - ER_04: sellers already get an email on a buyer's FIRST message (notifySeller.js); missing = replies to buyers and
+    later messages. Smaller than the PDF suggests.
+  - B13 (Builder Flat not visible): probably the tester's own listing still pending review (by design); reproduce first.
+  - B11 (feedback not sent): goes through POST /api/users/feedback/submit (service role), not client RLS; check logs.
+  - B17 (circle drifts): radius already uses L.circle in metres (map.js); needs the video.
+  - B5 (Back leaves MapIt): real; only the photo viewer uses history today.
+  - Overlaps: V1 floor rules ↔ 10E floor dropdown; B6 (5 km after refresh) ↔ 10F whole-city default; ER_21 ↔ 10G.
+  PROPOSED (James): finish 10J → new **Release 10K "beta P1 fixes"**: reproduce every P1 on UAT first (½ day), then fix
+  B2, B1, B5, B10, B11, B12, B19/B20, V1 (+B13/B14 if reproduced); hold paid marketing until 10K is live; then decide
+  D1–D8 and the order vs 10I/10E/10F/10G. Ask the agency for a phone round after 10K. Awaiting Nagesh + Arun.
+  - 🧹 **10K (DECIDED Nagesh 2026-12-03):** map cursor = **open hand with a black border** at rest and a **closed
+    hand with a black border** while dragging (the familiar drag icons); pins/clusters keep the click hand. Check
+    first what Chrome/Edge on Windows show today for Leaflet's `.leaflet-grab` / `.leaflet-dragging`; if not the
+    bordered hands, use two small SVG cursors (data URI, hotspot set, `grab`/`grabbing` as fallback). CSS only in
+    app.css + ?v= bump. ~30 min.
+- 💡 **Admin user-lookup report** (Nagesh 2026-12-03, kept OUT of 10J because 10J is counts only, no personal data):
+  admin-only page; filter by sign-up date range, or search by name, or by the last 4 digits of the phone number;
+  list shows name, partial email (e.g. `na****@gmail.com`) and partial phone (e.g. `******1234`).
+  Needs (James's Rule 1 write-up first): masking done on the SERVER (full email/phone never sent to the
+  browser); admin-only route (isActiveAdmin); results capped and paged; every lookup audit-logged (who
+  searched, when, filter type, no search text); no CSV/PDF export of the list; name search min 3 letters;
+  last-4 phone search is weak alone (many matches) → show at most 50. Arun to confirm the privacy-policy
+  wording covers admin access to user details. Suggested slot: own release after 10J (~1 day, no migration
+  except the audit table). Not built until Nagesh + Arun approve.
 - 💡 **Alert on a mistaken review decision**: (A) seller "Ask for a second look" button → admin email;
   (B) daily admin digest with one-tap reopen; (C) random spot-check of approvals; (D) rule checks
   before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.

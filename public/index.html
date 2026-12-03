@@ -546,6 +546,8 @@
         <span id="inboxBadge" style="display:none;background:var(--orange);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;"></span>
       </div>
       <a class="uav-item hide" id="adminMenuItem" href="/admin" style="text-decoration:none;">🔐 Admin</a>
+      <!-- Release 10J (Arun): admins only; ?from=admin = no second sign-in on /review -->
+      <a class="uav-item hide" id="reviewMenuItem" href="/review?from=admin" style="text-decoration:none;">📋 Review listings</a>
       <a class="uav-item" href="/terms" target="_blank" rel="noopener" style="text-decoration:none;">📄 Terms of Service</a>
       <button class="uav-signout" onclick="logout()">⎋ Sign Out &amp; Switch User</button>
     </div>
@@ -738,14 +740,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=10d2"></script>
 <script src="/js/core.js?v=10d"></script>
-<script src="/js/auth.js?v=10d1"></script>
+<script src="/js/auth.js?v=10j"></script>
 <script src="/js/map.js?v=10d1"></script>
 <script src="/js/listings.js?v=10d"></script>
 <script src="/js/chat.js?v=split1"></script>
 <script src="/js/post.js?v=10a3"></script>
 <script src="/js/controls.js?v=10d"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
-<script src="/js/gallery.js?v=10h"></script>
+<script src="/js/gallery.js?v=10j"></script>
 <script src="/js/account.js?v=10c"></script>
 <script src="/js/main.js?v=split1"></script>
 <script src="/env-badge.js" defer></script>

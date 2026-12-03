@@ -10,7 +10,9 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-11-29 15:08 (UAE), checkpoint (**Release 10H (admin role) on uat: code `9e7784c`, localhost click-test PASSED, uat:admin 19/19 on localhost + uat deployment, uat:review 64/64; UAT has 023 + 2 admin rows; prod vs UAT inventory differs only by the 023 role rule. ⏳ Nagesh uat check → PROD 023 + seed + check + inventory (explicit go) → PR.**)
+- **Last updated:** 2026-12-03 (UAE), checkpoint (**Release 10J (marketing reports + "Review listings" admin menu item) built, uat check PASSED (Nagesh), PROD 024 + backfill run by Nagesh, prod inventory = UAT (server_version note only). Next: prod backfill read-only check → PR uat → main → smoke:prod. Crowd beta test triaged → proposed Release 10K.**)
+- **Last updated (previous):** 2026-11-29 18:20 (UAE), END OF DAY checkpoint (**Release 10H (admin role) LIVE (PR #44 `a55deaa`, smoke:prod 17/17, Nagesh www check passed, Arun pending). Release 10J (marketing reports) designed + all decisions made; build starts tomorrow (2026-11-30) with migration 024. Order: 10J → 10I → 10E → 10F → 10G. Report for Arun (releases since 10B) published.**)
+- **Last updated (previous):** 2026-11-29 15:08 (UAE), checkpoint (**Release 10H (admin role) on uat: code `9e7784c`, localhost click-test PASSED, uat:admin 19/19 on localhost + uat deployment, uat:review 64/64; UAT has 023 + 2 admin rows; prod vs UAT inventory differs only by the 023 role rule. ⏳ Nagesh uat check → PROD 023 + seed + check + inventory (explicit go) → PR.**)
 - **Last updated (previous):** 2026-11-29 14:09 (UAE), checkpoint (**Releases 10D (price filter: slider + quick picks + /health/db) and 10D.1 (grey map fix) LIVE, smoke:prod 17/17, Better Stack on /health/db. Release 10H (admin role) started on `feat/release-10h-admin-role`: SQL written (85d0780); ⏳ Nagesh runs 023 + seed on UAT; James builds the code. Order: 10H → 10I views once/day → 10E → 10F → 10G; marketing reports in backlog (questions open).**)
 - **Last updated (previous):** 2026-11-23 (UAE, night), end of day (**10D design write-up given; Nagesh decided 10D price scales + bands and 10G option A (details in Decisions). 10F colour = orange + white. New uat Shareable Link for Arun made. Tomorrow: confirm the 2 open 10D points → branch `feat/release-10d-price-filter` from main.**)
 - **Last updated (previous):** 2026-11-21 14:28 (UAE), checkpoint, Nagesh on a break (**Release 10C LIVE: PR #41 merged (`beaddd5`), www serves 10c/10c2, smoke:prod 16/16. Backlog: 10D price filter NEXT, then 10E form tweaks / 10F map defaults / 10G map-area list (branch `docs/backlog-10d-10g`: `e6bb3f5` + 10F cluster screenshots `4bcfbd1`, not pushed). On return: 10D design write-up.**)
@@ -164,6 +166,13 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-03) — Release 10J ready for production PR.** Branch `feat/release-10j-marketing-reports` (from main + docs-10h-live commits); uat = `90dd7b9` (+ later docs commits). Built: migration 024 (report_events, report_settings, listing_view_daily, report_summary(); increment_listing_view also adds the daily total) + 024-rollback + 10j-backfill; event logging (first approval in review.js, finished /register in auth.js; src/utils/reportEvents.js); report API src/routes/reports.js (/api/admin/reports, /settings); Admin 📈 Marketing Reports (public/admin.html + public/js/admin-reports.js, print/PDF); "📋 Review listings" back in the admin profile menu (Arun; /review?from=admin). Tests: uat:reports 36/36 localhost + uat deployment; uat:review 64/64; uat:admin 19/19. Nagesh: localhost click-test PASS, uat check PASS. PROD: 024 + backfill run by Nagesh 2026-12-03; inventory schema-prod-2026-12-03.json = schema-uat-2026-12-03.json ✅. ⏳ prod read-only event count → PR → smoke:prod. Crowd beta test (agency) triaged: docs/technical/beta-test-2026-12-plan.md + page for Arun https://claude.ai/artifact/4EVhNTdq5GWhqCqteYAujh — proposed Release 10K next.
+
+
+**NOW (2026-11-29 18:20, end of day) — Tomorrow: build Release 10J (marketing reports), design fully decided.** Start: branch `feat/release-10j-marketing-reports` from main (bring `docs/context-10h-live` docs commits along) → migration 024 (report_events: signup + first listing_approved, no FK, no PII; report_settings: campaign start date; daily view totals via increment_listing_view) + rollback + backfill (first approvals from listing_reviews for listings that still exist; signups from existing accounts) → Nagesh runs on UAT → logging in review approve + registration (never blocks the action) → report API + Admin "Reports" section (date range or week Mon–Sun IST, campaign start input, PDF via browser print) → uat:reports suite → click-test → uat → prod DB first → PR. Estimate ~2 days.
+
+**NOW (2026-11-29) — Release 10H (admin role) LIVE.** PR #44 opened by James, merged by Nagesh (`a55deaa`, 13:36 UTC) → Vercel success → smoke:prod **17/17** → www serves gallery.js `?v=10h`; no admin emails in /, gallery.js, /review or /admin; /api/admin/handover/listings = 404 (route gone), admin routes 401 without login. ✅ Nagesh on www (2026-11-29): Admin menu + /admin open; /review Team shows both as admin without buttons. ⏳ Arun: same check on www. **Next: Release 10I — count each viewer once per day** (James's Rule 1 write-up first; privacy-policy note for Arun). This checkpoint is on branch `docs/context-10h-live` (goes to main with the next release).
 
 **NOW (2026-11-29 15:08) — Release 10H (admin role) on uat, awaiting Nagesh's uat check, then PROD DB first.** Branch `feat/release-10h-admin-role` (`70b2e69`), uat = `5a645f7`. Done: 023 + seed on UAT (2 admin rows), code `9e7784c` (staffFor/isActiveAdmin, all email checks replaced, gallery.js asks is_admin, Team page admins read-only, Transfer routes + uat:transfer removed, CLAUDE.md Rule 9), uat:admin 19/19 (localhost + uat), uat:review 64/64, localhost click-test PASS, no admin emails served on uat. Next: Nagesh uat check (Admin menu, /review Team, Back to MapIt) → PROD: 023 → 10h-seed-admins.sql (emails typed in SQL Editor only, Arun WITH the dot) → read-only check 2 rows → prod inventory must equal UAT → PR uat → main → smoke:prod → both sign in to /admin + /review on www.
 
@@ -731,6 +740,11 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-03) Release 10J built + uat PASSED:** 024 on UAT (+ backfill: 3 approvals, 5 signups) → logging `c359599` → API + uat:reports `e8c709a` → Admin Marketing Reports `605c501` → Review listings menu `90dd7b9`. Screenshots docs/screenshots/10J/ (before/after-admin-overview, after-marketing-range 1280/390, after-marketing-week-print-794, before/after-profile-menu 1280/390). PROD 024 + backfill by Nagesh; inventories match.
+- ✅ **(2026-12-03) Crowd beta test triaged** (30 student testers, 71 defect + 27 enhancement rows; source C:devmapitDigital marketingCrowd test result, not in git — tester names). Plan: docs/technical/beta-test-2026-12-plan.md; Docs page for Arun (Decision dropdowns).
+- ✅ **(2026-11-29) 10H prod DB:** 023 + seed by Nagesh (2 admin rows), prod inventory R1 = UAT; uat check PASSED; **PR #44 merged (`a55deaa`) — 10H LIVE**, smoke:prod 17/17, no admin emails served, Transfer route 404; Nagesh www check passed (Admin menu, /admin, Review Team).
+- ✅ **(2026-11-29) Report for Arun — releases since 10B (10C, 10D, 10D.1, 10H + coming next):** https://claude.ai/artifact/5UcrXpUrDrpkc4jq46KPeb (private until Nagesh shares).
+- ✅ **(2026-11-29) Release 10J (marketing reports) designed;** all decisions made (contents, stable table, views option A, users included, priority next).
 - ✅ **(2026-11-29) 10H on UAT DB:** 023 run; seed first failed (Arun email typed without the dot, script rolled back), re-run OK → 2 admin rows. Emails had been saved in the seed file → placeholders restored by James (never committed).
 - ✅ **(2026-11-29 14:45) Schema inventories prod + UAT** (`C:\dev\mapit\json files\schema-{prod,uat}-2026-11-29.json`, raw JSON): only difference = staff_members_role_check (023 on UAT only).
 - ✅ **(2026-11-29) 10H code** `9e7784c`: admin = staff_members role; Transfer routes removed; uat:admin 19/19, uat:review 64/64; CLAUDE.md Rule 9 + Quick Reference; architecture.md.
@@ -1572,7 +1586,8 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **Release 10H — admin role** | 🔧 ON UAT (`5a645f7`): click-test PASS, uat:admin 19/19, uat:review 64/64; ⏳ Nagesh uat check → prod 023 + seed → PR | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql`, `src/middleware/auth.js`, `src/routes/{admin,auth,listings,review}.js`, `public/js/gallery.js`, `public/review.html`, `scripts/uat/admin-role.suite.js`, `CLAUDE.md` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
+| **Release 10J — marketing reports** | ✅ uat PASSED 2026-12-03; PROD 024 + backfill done; ⏳ PR | `database/migrations/024-report-events.sql`, `database/scripts/{024-rollback,10j-backfill-report-events}.sql`, `src/utils/reportEvents.js`, `src/routes/{reports,review,auth}.js`, `src/server.js`, `public/admin.html`, `public/js/{admin-reports,auth,gallery}.js`, `public/index.html`, `scripts/uat/reports.suite.js` | uat:reports 36/36 |
+| **Release 10H — admin role** | ✅ LIVE 2026-11-29 (PR #44 `a55deaa`; prod 023 + 2 admin rows first; smoke:prod 17/17); ⏳ Arun www check | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql`, `src/middleware/auth.js`, `src/routes/{admin,auth,listings,review}.js`, `public/js/gallery.js`, `public/review.html`, `scripts/uat/admin-role.suite.js`, `CLAUDE.md` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
 | **Release 10D + 10D.1** | ✅ LIVE 2026-11-29 (PR #42 `248a109`, PR #43 `5fe0b8b`; smoke:prod 17/17) | `src/utils/priceRange.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{pricefilter,config,core,map,listings,controls,auth}.js`, `public/css/app.css` | Better Stack on /health/db |
 | **Release 10I — count each viewer once per day** | 🔜 approved 2026-11-29, after 10H | — | migration; privacy-policy note for Arun first |
 | **Marketing reports** | 💡 backlog 2026-11-29 | — | questions open (who views, which listings, priority) |
@@ -1796,6 +1811,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+docs/technical/backlog.md — 2026-11-29 (evening): 10J marketing reports next (decisions); CSP reminder; per-day views approved (10I).
 src/middleware/auth.js — 2026-11-29 (10H): ADMIN_EMAILS/isAdminEmail removed; staffFor() + isActiveAdmin() (staff_members role, cached per request); requireAdmin async; requireReviewer reads role.
 src/routes/admin.js — 2026-11-29 (10H): /handover/* Transfer routes + helpers removed (~200 lines).
 src/routes/{auth,listings,review}.js — 2026-11-29 (10H): is_admin / admin delete / review me + access-request use the role; team POST refuses admin rows.
@@ -2283,6 +2299,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⚠️ (2026-12-03) B2 shared-device sign-out (beta test):** "Sign Out & Switch User" keeps the account in mapit_sessions (auth.js logout()), so anyone on that browser can re-enter without a password; refresh shows "Who's using MapIt?" (read as logged out, B1). By design but risky on shared laptops → decision S1 (Nagesh + Arun), first item of 10K.
+- **ℹ️ (2026-12-03) 10J views:** counted from the day 024 ran on prod (views_recorded_from); the beta-test day's views on prod are not recorded. Report notes say so.
+- **ℹ️ (2026-12-03) 3 prod listings live on 28 Oct without a review row** (before the review queue) are not in report_events (decision: leave out; report note says so). UAT: 32 seed listings same.
+- **ℹ️ (2026-12-03) report_events has no FK:** test suites that approve listings or call /register must delete their own events (uat:review cleanup updated).
+- **ℹ️ (2026-11-29) 10J data history:** listing approvals before 10J are only recoverable for listings that still exist (listing_reviews cascades on delete); view totals start at the 10J release date — report must say so on screen + PDF.
+- **ℹ️ (2026-11-29) Branch `docs/context-10h-live` (CONTEXT + backlog commits) not on main** — goes with the 10J PR.
 - **ℹ️ (2026-11-29) 10H seed lesson:** type emails exactly (Arun's has a dot) and never save them into 10h-seed-admins.sql; the script rolls back fully on any missing account.
 - **ℹ️ (2026-11-29) scripts/uat/review-queue.suite.js still names an admin login email** (test sign-in only) → backlog clean-up (UAT_ADMIN_EMAIL in .env).
 - **⚠️ (2026-11-29) 10H lockout risk:** once 10H code is live, admins exist only as staff_members rows — prod 023 + seed + read-only check (2 admin rows) MUST be done before the merge; recovery = SQL insert or Vercel Instant Rollback. Never run 023-rollback after rows exist (it refuses).
@@ -2557,6 +2579,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-03, Nagesh) 10J:** signup = finished /register (Terms accepted), not auth account creation; area = Bangalore bucket label stored at approval; 3 pre-queue prod listings left out; "Review listings" (admins, /review?from=admin) added to 10J (Arun).
+- **(2026-12-03, Nagesh) Admin user-lookup report** (name / last-4 phone, partial email+phone) = separate release after 10J, needs Rule 1 write-up + Arun privacy check (backlog §2).
+- **(2026-12-03, Nagesh) Map cursor:** open hand with black border at rest, closed hand with black border while dragging → Release 10K.
+- **(2026-11-29, Nagesh) 10J contents:** campaign start date input; period = date range or week (Mon–Sun IST); new approved listings (main: total + vs previous period + since campaign start; category → sub-category; top locations; by day/week); outcomes: Sold on MapIt (listing_close_reasons sold_on_mapit) + total listing views in the period; PDF via browser print. Agency channels: not built (only if the agency asks). **Views = option A:** daily view totals counted from the 10J release (increment_listing_view also bumps a per-day total; earlier dates shown as "not recorded"). Migration 024: report_events (first approval per listing, no FK, no PII) + report_settings (campaign start) + daily view totals; backfill from listing_reviews for listings that still exist. Decision 2 (Nagesh, same evening): YES — also show NEW REGISTERED USERS (count per day/week, logged as signup events in report_events so account deletions never change past numbers).
+- **(2026-11-29, Nagesh) Marketing reports = NEXT release (Release 10J), before 10I.** Stable counts via a permanent table (3-month progress reporting from the date the digital marketing campaign starts). Order now: 10J → 10I → 10E → 10F → 10G. Report contents: James suggested, awaiting Nagesh's pick.
+- **(2026-11-29, Nagesh) Marketing reports:** opened by Nagesh or Arun on the Admin page (no agency login); PDF export by date range and by week; count ONLY approved listings. Found: listing_reviews rows cascade-delete with the listing, so counts read from today's tables would DROP for past weeks when listings are deleted → stable-count option (approval log without cascade, migration) proposed; open: stable vs simple, and slot in the queue.
 - **(2026-11-29, James) 10H implementation:** staff row read once per request and cached on req; requireAdmin returns 500 on a DB error (never falls through); Admin menu fetched in initApp in the background (works for every sign-in path) and ignores answers for a previous account; Team POST refuses admin rows server-side (400).
 - **(2026-11-29, Nagesh) Release 10H = admin role, design approved as recommended:** ONE release (role check replaces the emails; prod rows + read-only check BEFORE merge as the safety net); admins managed by SQL only (Review team page shows admins read-only); unused Transfer route (/api/admin/handover/*) + uat:transfer removed in 10H. **Order: 10H → 10I (count each viewer once per day) → 10E → 10F → 10G.** Marketing reports (signups by week/custom range, listings by day/week/custom range for the digital marketing agency) → backlog, slot + questions open.
 - **(2026-11-29, Nagesh) YES to per-day view counting** (own release; order after the admin role to confirm). **Stricter CSP: still a reminder** (Nagesh corrected the same minute).
@@ -3057,6 +3085,20 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-03):**
+1. Nagesh: read-only prod check — `select kind, count(*) ... from report_events group by kind` → James.
+2. James: PR uat → main (Nagesh/Arun merge) → `npm run smoke:prod` → www: admin.html + admin-reports.js ?v=10j, auth.js/gallery.js ?v=10j; Nagesh sets the campaign start on www when the agency starts.
+3. Nagesh + Arun: beta plan decisions (S1 sign-out first, D1–D8, order 10K → 10E+V1 → 10I → 10F → 10G); Admin → Feedback on www for 3 Dec entries (B11).
+4. Then Release 10K (beta fixes + map cursor). 🔔 CSP reminder stays.
+
+
+**⬅ NOW (2026-11-29 18:20, END OF DAY — tomorrow start with /resume):**
+1. James: branch `feat/release-10j-marketing-reports` from main (+ docs-branch commits) → write migration 024 + rollback + backfill → Nagesh runs on UAT (project picker!) → schema inventory.
+2. James: event logging (approve + signup), report API (period, previous period, since campaign start, category → sub-category, top locations, Sold on MapIt, views), Admin Reports section + PDF print view, uat:reports suite.
+3. Nagesh: localhost click-test → uat → prod DB 024 first (explicit go) → PR → smoke:prod.
+4. Then 10I (count each viewer once per day; Arun privacy-policy check) → 10E → 10F → 10G.
+5. ⏳ Arun: www admin check (Admin menu, /admin, /review Team). Nagesh: share the Arun report page + tell Arun the 10D/10H/10J decisions. 🔔 CSP reminder stays.
 
 **⬅ NOW (2026-11-29 15:08 checkpoint):**
 1. ✅ (2026-11-29) Nagesh: uat check PASSED, all points (Admin menu appears; /admin opens; /review Team shows Nagesh + Arun as admin without buttons; Back to MapIt from Admin skips Who's-using).
