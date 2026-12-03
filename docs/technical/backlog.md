@@ -79,6 +79,25 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - **Views:** sellers see the exact count from 1; buyers see it only from 10 views.
 
 ## 2. Ideas waiting for a decision
+- 🔥 **Crowd beta test results (2026-12-03)**: 30 student testers via the marketing agency's training partner, desktop only.
+  Source (NOT in git, has tester names): `C:\dev\mapit\Digital marketing\Crowd test result\` (mapit.xlsx + Claude AI
+  review PDF: 22 bugs B1–B22, validation package V1, decisions D1–D8, enhancements ER_xx). James checked it against
+  the code on 2026-12-03:
+  - The PDF assumes "email OTP sign-in"; MapIt uses email+password, Google and phone OTP.
+  - **B2 confirmed by code:** `logout()` (public/js/auth.js) deliberately keeps the session in `mapit_sessions`
+    for the "Who's using MapIt?" picker, so after Sign out anyone on that browser can re-enter the account without a
+    password. Fine on a family phone, risky on shared/office/college laptops. Decision needed (James suggests: Sign out
+    = forget on this device; a separate "Switch user" keeps it). Security → first in the fix release.
+  - ER_04: sellers already get an email on a buyer's FIRST message (notifySeller.js); missing = replies to buyers and
+    later messages. Smaller than the PDF suggests.
+  - B13 (Builder Flat not visible): probably the tester's own listing still pending review (by design); reproduce first.
+  - B11 (feedback not sent): goes through POST /api/users/feedback/submit (service role), not client RLS; check logs.
+  - B17 (circle drifts): radius already uses L.circle in metres (map.js); needs the video.
+  - B5 (Back leaves MapIt): real; only the photo viewer uses history today.
+  - Overlaps: V1 floor rules ↔ 10E floor dropdown; B6 (5 km after refresh) ↔ 10F whole-city default; ER_21 ↔ 10G.
+  PROPOSED (James): finish 10J → new **Release 10K "beta P1 fixes"**: reproduce every P1 on UAT first (½ day), then fix
+  B2, B1, B5, B10, B11, B12, B19/B20, V1 (+B13/B14 if reproduced); hold paid marketing until 10K is live; then decide
+  D1–D8 and the order vs 10I/10E/10F/10G. Ask the agency for a phone round after 10K. Awaiting Nagesh + Arun.
 - 💡 **Admin user-lookup report** (Nagesh 2026-12-03, kept OUT of 10J because 10J is counts only, no personal data):
   admin-only page; filter by sign-up date range, or search by name, or by the last 4 digits of the phone number;
   list shows name, partial email (e.g. `na****@gmail.com`) and partial phone (e.g. `******1234`).
