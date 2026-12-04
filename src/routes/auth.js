@@ -658,9 +658,34 @@ router.post('/refresh', refreshLimiter, async (req, res, next) => {
 });
 
 // ── Logout ────────────────────────────────────────────────────
-// POST /api/auth/logout — no auth required; token may already be expired
-router.post('/logout', async (req, res) => {
-  try { await supabase.auth.signOut(); } catch (_) {}
+// POST /api/auth/logout — no auth required; token may already be expired.
+// Release 10K (S1, beta B2): revoke THIS session on Supabase (scope 'local':
+// other devices of the same user stay signed in). Before 10K this called
+// signOut() on the server's own client, which never touched the user's
+// session, so a saved refresh token kept working after "Sign out".
+// The access token may have expired (picker ✕ on an old account): then the
+// optional body.refresh_token is swapped for a fresh one first, so the
+// revoke still works. Always answers 200: signing out must never fail.
+router.post('/logout', refreshLimiter, async (req, res) => {
+  try {
+    const auth = req.headers.authorization || '';
+    const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    let revoked = false;
+    if (jwt) {
+      const { error } = await supabaseAdmin.auth.admin.signOut(jwt, 'local');
+      revoked = !error;
+    }
+    const rt = req.body?.refresh_token;
+    if (!revoked && typeof rt === 'string' && rt && rt.length <= 512) {
+      const client = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data } = await client.auth.refreshSession({ refresh_token: rt });
+      if (data?.session?.access_token) {
+        await supabaseAdmin.auth.admin.signOut(data.session.access_token, 'local');
+      }
+    }
+  } catch (_) {}
   res.json({ success: true });
 });
 

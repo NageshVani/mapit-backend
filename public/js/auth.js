@@ -721,12 +721,25 @@ async function _closeAuthModal(){
   await initApp();
 }
 
-// ── Sign Out ──────────────────────────────────────────────────────
-async function logout(){
-  const name = ST.createdFor || ST.profile?.full_name || 'User';
+// ── Sign Out / Switch user (Release 10K, S1 decided 2026-12-04) ─────
+// Sign out   = end the session on the server AND forget the account on this
+//              device (beta B2: before 10K it stayed in the picker and anyone
+//              could re-enter without a password).
+// Switch user = keep the account remembered (family phone) and show the
+//              "Who's using MapIt?" picker.
+async function logout(){ return endSession(true); }
+async function switchUser(){ return endSession(false); }
+async function endSession(forget){
+  document.getElementById('uavMenu').classList.remove('open');
+  const name = ST.profile?.nickname || ST.createdFor || ST.profile?.full_name || 'User';
   const uid  = ST.user?.id;
-  if(uid && ST.session) saveToMultiSessions(uid, { session: ST.session });
-  try { await apiPost('/api/auth/logout', {}); } catch(_){}
+  if(forget){
+    await revokeSessionOnServer(ST.session);
+    if(uid) forgetMultiSession(uid);
+  } else if(uid && ST.session){
+    saveToMultiSessions(uid, { session: ST.session });
+  }
+  setActiveUid('');
   localStorage.removeItem('mapit_invite');
   localStorage.removeItem('mapit_created_for');
   document.getElementById('adminMenuItem').classList.add('hide');
@@ -735,8 +748,8 @@ async function logout(){
   ST.inviteCode = ''; ST.createdFor = ''; ST.authProvider = null;
   ST.userPins = []; ST.activePin = null;
   ST.listings = []; ST.savedIds = new Set();
-  toast(`👋 ${name} signed out.`);
-  setTimeout(()=>location.reload(), 1800);
+  toast(forget ? `👋 ${name} signed out.` : '🔁 Switching user…');
+  setTimeout(()=>location.reload(), forget ? 1800 : 600);
 }
 
 function showLoadingSplash(){

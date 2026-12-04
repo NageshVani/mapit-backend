@@ -15,7 +15,8 @@
     "security:client-check": "node -r dotenv/config scripts/security/client-access-check.js",
     "uat:price": "node -r dotenv/config scripts/uat/price-filter.suite.js",
     "uat:admin": "node -r dotenv/config scripts/uat/admin-role.suite.js",
-    "uat:reports": "node -r dotenv/config scripts/uat/reports.suite.js"
+    "uat:reports": "node -r dotenv/config scripts/uat/reports.suite.js",
+    "uat:signout": "node -r dotenv/config scripts/uat/signout.suite.js"
   },
   "dependencies": {
     "@sentry/node": "^10.66.0",

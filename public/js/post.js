@@ -775,6 +775,7 @@ async function submitListing(){
       for(const p of _newPhotos.slice(0, MAX_PHOTOS - keptPhotoCount)) fd.append('photos', await shrinkPhoto(p.file));
       btn.textContent = 'Uploading photos…';
       try {
+        await ensureFreshSession();   // 10K: direct fetch, so renew the token first
         const up = await fetch(`${API_URL}/api/uploads/listing/${listingId}`,{
           method:'POST',
           headers:{ Authorization:`Bearer ${ST.session?.access_token}` },

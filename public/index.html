@@ -549,7 +549,9 @@
       <!-- Release 10J (Arun): admins only; ?from=admin = no second sign-in on /review -->
       <a class="uav-item hide" id="reviewMenuItem" href="/review?from=admin" style="text-decoration:none;">📋 Review listings</a>
       <a class="uav-item" href="/terms" target="_blank" rel="noopener" style="text-decoration:none;">📄 Terms of Service</a>
-      <button class="uav-signout" onclick="logout()">⎋ Sign Out &amp; Switch User</button>
+      <!-- Release 10K (S1): Switch user keeps the account on this device; Sign out forgets it -->
+      <button class="uav-item" onclick="switchUser()" style="width:100%;text-align:left;border:none;background:none;font-family:inherit;">🔁 Switch user</button>
+      <button class="uav-signout" onclick="logout()">⎋ Sign out</button>
     </div>
   </div>
 </header>
@@ -739,15 +741,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=10d2"></script>
-<script src="/js/core.js?v=10d"></script>
-<script src="/js/auth.js?v=10j"></script>
+<script src="/js/core.js?v=10k"></script>
+<script src="/js/auth.js?v=10k"></script>
 <script src="/js/map.js?v=10d1"></script>
 <script src="/js/listings.js?v=10d"></script>
 <script src="/js/chat.js?v=split1"></script>
-<script src="/js/post.js?v=10a3"></script>
+<script src="/js/post.js?v=10k"></script>
 <script src="/js/controls.js?v=10d"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
-<script src="/js/gallery.js?v=10j"></script>
+<script src="/js/gallery.js?v=10k"></script>
 <script src="/js/account.js?v=10c"></script>
 <script src="/js/main.js?v=split1"></script>
 <script src="/env-badge.js" defer></script>
