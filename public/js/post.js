@@ -792,10 +792,10 @@ async function submitListing(){
       : photoFailed
       ? '⚠️ Listing saved, but some photo changes failed. Open Edit to check its photos (each must be under 5 MB).'
       : ST.editingId
-        ? '🔄 Listing updated and re-submitted for review.'
-        : '🚀 Listing submitted! It will be reviewed and go live within 4 hours.';
+        ? `🔄 Listing updated. It is under review again, usually live within ${REVIEW_HOURS} hours. Others can't see the changes until it's approved.`
+        : `🚀 Listing submitted! It is under review, usually live within ${REVIEW_HOURS} hours. Others can't see it until it's approved.`;
     closePostModal();
-    toast(msg);
+    toast(msg, photoReason || photoFailed ? 3200 : 7000);   // 10K (B13): time to read it
     // Reset form
     ['postTitle','postDesc'].forEach(id=>document.getElementById(id).value='');
     resetPostPhotos();

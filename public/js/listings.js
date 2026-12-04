@@ -120,7 +120,8 @@ async function renderMyAds(el){
         const shownStatus = expired ? 'expired' : l.status;
         const review = reviewOutcome(l);
         const expiryHtml = (()=>{
-          if(l.status==='pending') return `<div class="fav-dist" style="color:var(--muted);">${expiryOn ? 'Live for 30 days once approved' : 'Goes live once approved'}</div>`;
+          // 10K (beta B13): say plainly that others cannot see it yet
+          if(l.status==='pending') return `<div class="fav-dist" style="color:var(--muted);">Usually live within ${REVIEW_HOURS} hours. Others can't see it until it's approved${expiryOn ? ', then it stays live for 30 days' : ''}.</div>`;
           if(l.status!=='active' || days===null) return '';
           if(expired) return `<div class="fav-dist" style="color:var(--red);">⚠️ Hidden from the map · Renew to show it again</div>`;
           if(days <= 5) return `<div class="fav-dist" style="color:var(--orange);">⚠️ Expires in ${days}d</div>`;
@@ -138,7 +139,7 @@ async function renderMyAds(el){
             ${review
               ? `<div class="fav-dist" style="color:${review.color};font-weight:600;">● ${review.label}</div>
                  ${review.reason ? `<div class="rev-reason${review.kind==='reject'?' no':''}">${escHtml(review.reason)}</div>` : ''}`
-              : `<div class="fav-dist" style="color:${STATUS_COLOR[shownStatus]||'var(--muted)'};">● ${shownStatus.charAt(0).toUpperCase()+shownStatus.slice(1)}</div>`}
+              : `<div class="fav-dist" style="color:${STATUS_COLOR[shownStatus]||'var(--muted)'};">${shownStatus==='pending' ? '⏳ Under review' : '● ' + shownStatus.charAt(0).toUpperCase()+shownStatus.slice(1)}</div>`}
             ${expiryHtml}
           </div>
           ${l.views_count >= 1 ? `<div class="my-views" title="Views by other people (your own views are not counted)">${viewsText(l, true)}</div>` : ''}

@@ -471,3 +471,7 @@ function getInitials(name){
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+// Release 10K (Nagesh + Arun 2026-12-04): what sellers are promised after Post / Edit.
+// Keep in step with public/index.html (welcome step 2 + post form note),
+// public/user-guide.html, src/routes/listings.js and src/utils/notifyListings.js.
+const REVIEW_HOURS = 12;

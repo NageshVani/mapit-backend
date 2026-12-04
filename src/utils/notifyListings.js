@@ -117,7 +117,7 @@ async function sendListingAlert(listing, kind, { verdict, reason, before } = {})
       </table>
       ${description ? `<blockquote style="margin:12px 0;padding:8px 12px;border-left:3px solid #f06030;color:#444;">${description}</blockquote>` : ''}
       <p style="margin:16px 0;"><a href="${adminUrl()}" style="background:#f06030;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;">Open admin to review</a></p>
-      <p style="color:#888;font-size:12px;">Sent to listings@mapit.co.in — reply in Streams ("approved ✓") so the other person knows it's handled. Sellers are promised review within 4 hours.</p>
+      <p style="color:#888;font-size:12px;">Sent to listings@mapit.co.in — reply in Streams ("approved ✓") so the other person knows it's handled. Sellers are promised review within 12 hours (Release 10K).</p>
     `,
   });
 }

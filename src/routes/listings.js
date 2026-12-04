@@ -745,7 +745,7 @@ router.post('/', requireAuth, async (req, res, next) => {
     // Fire-and-forget: IT Rules 2021 compliance record (migration 014).
     logAuditEvent('listing_created', req, req.user.id, { listing_id: listing.id });
 
-    res.status(201).json({ listing, message: 'Listing submitted for review. It will go live within 4 hours.' });
+    res.status(201).json({ listing, message: 'Listing submitted for review. It usually goes live within 12 hours.' });
   } catch (err) { next(err); }
 });
 

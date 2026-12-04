@@ -342,9 +342,9 @@ function switchTab(tab){
   drawMarkers();
   renderSidebar();
 }
-function toast(msg){
+function toast(msg, ms = 3200){   // 10K: longer messages may stay longer
   const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),3200);
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),ms);
 }
 
 // Escape user-typed text before putting it into innerHTML.
