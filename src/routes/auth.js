@@ -134,7 +134,7 @@ router.post('/signup', otpLimiter, async (req, res, next) => {
       if (!regErr && registered === true) {
         return res.status(409).json({
           code: 'email_registered',
-          error: 'This email is already registered. Please sign in with your password, or use "Forgot password?". If you signed up with Google, use "Continue with Google".',
+          error: 'This email is already registered. Please sign in with your password, or use "Forgot password?". If you signed up with Google, tap the Google icon at the top.',
         });
       }
     } catch (_) {}

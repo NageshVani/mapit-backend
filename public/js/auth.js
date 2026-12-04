@@ -37,7 +37,12 @@ function _updateModalBrand(){
 }
 
 function showErr(id, msg){ const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
-function hideErr(id){ document.getElementById(id).style.display='none'; }
+function hideErr(id){ const el=document.getElementById(id); el.style.display='none'; delete el.dataset.kind; }
+// 10K B3 (Nagesh): editing the email clears the "already registered" line
+// (only that one; other errors stay until they are fixed)
+function _clearEmailTakenErr(){
+  if(document.getElementById('authError').dataset.kind === 'email_registered') hideErr('authError');
+}
 
 // ── Email + Password auth ────────────────────────────────────────
 let AUTH_MODE = 'signin';
@@ -46,11 +51,15 @@ function switchAuthTab(mode){
   AUTH_MODE = mode;
   document.getElementById('tab-signin').classList.toggle('active', mode==='signin');
   document.getElementById('tab-register').classList.toggle('active', mode==='register');
-  document.getElementById('authBtnLabel').textContent = mode==='signin' ? 'Sign In' : 'Create Account';
+  // The label is missing while the button shows its spinner (submitAuth) —
+  // 10K B3 crashed here; submitAuth's finally rebuilds the label anyway
+  const lbl = document.getElementById('authBtnLabel');
+  if(lbl) lbl.textContent = mode==='signin' ? 'Sign In' : 'Create Account';
   document.getElementById('confirmPwdGroup').style.display   = mode==='register' ? 'block' : 'none';
   document.getElementById('registerNameFields').style.display = mode==='register' ? 'block' : 'none';
   document.getElementById('registerMandatoryNote').style.display = mode==='register' ? 'block' : 'none';
   document.getElementById('registerGuideLink').style.display = mode==='register' ? 'block' : 'none';
+  document.getElementById('googleQuickLbl').textContent = mode==='register' ? 'Quick sign-up:' : 'Quick sign-in:';
   document.getElementById('forgotPwdRow').style.display = mode==='signin' ? 'block' : 'none';
   document.getElementById('authPassword').autocomplete = mode==='signin' ? 'current-password' : 'new-password';
   hideErr('authError');
@@ -198,14 +207,17 @@ async function submitAuth(){
     }
   } catch(e){
     let msg = e.message || 'Sign in failed. Please try again.';
-    // 10K, beta B3: email already has an account → Sign In tab, email kept
+    // 10K, beta B3: email already has an account → a pop-up with one Close
+    // button; the form stays on Create Account with everything kept, so the
+    // person can fix a mistyped email or switch to Sign In themselves
+    // (Nagesh click-test 2026-12-04). The long form is scrolled down at the
+    // button, so the error line at the top alone was missed.
     if(AUTH_MODE==='register' && e.code === 'email_registered'){
-      switchAuthTab('signin');
-      document.getElementById('authPassword').value = '';
-      document.getElementById('authPasswordConfirm').value = '';
-      ST._pendingFullName = ST._pendingNickname = ST._pendingPassword = '';
       showErr('authError', msg);
-      document.getElementById('authPassword').focus();
+      document.getElementById('authError').dataset.kind = 'email_registered';
+      document.querySelector('#authModal .modal-box')?.scrollTo({ top: 0 });
+      await mapitDialog({ title: 'Email already registered', message: msg, okText: 'Close', cancelText: null });
+      document.getElementById('authEmail').focus();
       return;
     }
     if(AUTH_MODE==='register' && msg.toLowerCase().includes('credentials')){
@@ -220,15 +232,14 @@ async function submitAuth(){
 
 async function signInWithGoogle(){
   const btn = document.getElementById('googleBtn');
-  btn.disabled = true; btn.innerHTML = '<div class="loading-spin"></div> Connecting…';
+  btn.disabled = true; btn.style.opacity = '.5';   // 10K: icon button keeps its logo while connecting
   try {
     const redirectTo = encodeURIComponent(window.location.origin);
     const { url } = await apiGet('/api/auth/google?redirectTo=' + redirectTo);
     window.location.href = url;
   } catch(e){
     toast('Google sign-in unavailable. Please try email.');
-    btn.disabled = false;
-    btn.innerHTML = '<span style="font-size:17px;font-weight:700;line-height:1;font-family:Georgia,serif;">G</span> Continue with Google';
+    btn.disabled = false; btn.style.opacity = '';
   }
 }
 

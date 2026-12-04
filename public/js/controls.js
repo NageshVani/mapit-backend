@@ -395,7 +395,11 @@ function mapitDialog({ title, message = '', input = null, select = null, okText 
   // Required choice → OK starts disabled; _dlgSelectChanged() enables it.
   // Reset on EVERY open so a later plain dialog never inherits a disabled OK.
   ok.disabled = !!(select && select.required);
-  document.getElementById('mapitDlgCancel').textContent = cancelText;
+  // cancelText: null = a message with one button only (10K). Reset on EVERY
+  // open so the next confirm dialog gets its Cancel back.
+  const cancel = document.getElementById('mapitDlgCancel');
+  cancel.textContent = cancelText || '';
+  cancel.style.display = cancelText === null ? 'none' : '';
   document.getElementById('mapitDlg').classList.remove('hide');
   setTimeout(() => (input ? inp : select ? sel : ok).focus(), 30);
   return new Promise(res => { _dlgResolve = res; });
