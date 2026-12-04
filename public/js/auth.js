@@ -136,12 +136,26 @@ function togglePwd(){
 
 // Enter in any sign-in / create-account field presses the main button (Nagesh UAT,
 // 2026-11-15). One listener on the box (event delegation); a disabled button stays disabled.
+// Release 10K, beta B4: the code boxes and the other steps press THEIR step's
+// button. Explicit table (not "first button in the step"): the home-location
+// search box keeps its own Enter, and a new step never gets an Enter by accident.
+const ENTER_BUTTON = {
+  otpInput:             'verifyOtpBtn',       // email code → Verify & Sign In
+  emailInput:           'sendOtpBtn',         // email OTP → Send Login Code
+  phoneVerifyInput:     'sendPhoneOtpBtn',    // phone → Send WhatsApp Code
+  phoneOtpInput:        'verifyPhoneOtpBtn',  // WhatsApp code → Verify Phone
+  nameInput:            'profileContinueBtn', // profile (disabled until Terms ticked)
+  profileNicknameInput: 'profileContinueBtn',
+};
 document.getElementById('authModal').addEventListener('keydown', e => {
   if(e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
   const pwd = document.getElementById('authPassword');
   if(e.target.id === 'authEmail' && !pwd.value){ e.preventDefault(); pwd.focus(); return; }   // email first, then password
-  const btn = document.getElementById('authSubmitBtn');
-  if(btn.disabled || btn.offsetParent === null) return;
+  const inAuthStep = !!e.target.closest('#step-auth');
+  const btnId = inAuthStep ? 'authSubmitBtn' : ENTER_BUTTON[e.target.id];
+  if(!btnId) return;                       // e.g. the home-location search box
+  const btn = document.getElementById(btnId);
+  if(!btn || btn.disabled || btn.offsetParent === null) return;
   e.preventDefault();
   btn.click();
 });
@@ -437,6 +451,10 @@ async function saveProfile(){
   if(!full_name){ toast('Please enter your name.'); return; }
   if(!nickname){ toast('Please enter a nickname — it will appear as your display name.'); return; }
   if(!tosOk){ toast('Please agree to the Terms of Service to continue.'); return; }
+  // 10K (B4 review): Enter now reaches this step too — one /register at a time
+  const btn = document.getElementById('profileContinueBtn');
+  if(btn.dataset.busy) return;
+  btn.dataset.busy = '1'; btn.disabled = true;
   try {
     const data = await apiPost('/api/auth/register', {
       full_name, nickname,
@@ -450,6 +468,7 @@ async function saveProfile(){
     if(uid) saveToMultiSessions(uid, { session: ST.session, name: full_name, nickname, initials: getInitials(nickname), email: ST.user?.email });
     openPhoneVerify('signup');
   } catch(e){ toast('Could not save profile: ' + e.message); }
+  finally { delete btn.dataset.busy; updateProfileContinueState(); }
 }
 
 // ── Phone OTP verification (Session 9C — WhatsApp via MSG91) ─────────────
