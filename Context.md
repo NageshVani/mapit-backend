@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-03 18:06 (UAE), checkpoint (**Release 10J LIVE (PR #45 `5fa5360`, smoke:prod 17/17). Beta plan shared as Docs page + WhatsApp HTML; agency reply drafted in Gmail (no recipients yet, Nagesh sends). Waiting: Nagesh www check, Nagesh + Arun decisions (S1 first) → Release 10K.**)
+- **Last updated:** 2026-12-04 17:20 (UAE), END OF DAY checkpoint (**Release 10K in progress on `feat/release-10k-beta-fixes` (local, NOT pushed, 9 commits): S1, B3 (+ migration 025 on UAT), B4, B5, category reset/disable done + click-tested; #10 "Under review 12 hours" committed `75663ce`, ⏳ Nagesh click-test PLACEHOLDER. B8 not reproduced (likely B5). Tomorrow: #10 click-test → B22 → B11 → D7 → ER_02 → ER_18 → ER_14 → B14.**)
+- **Last updated (previous):** 2026-12-03 18:06 (UAE), checkpoint (**Release 10J LIVE (PR #45 `5fa5360`, smoke:prod 17/17). Beta plan shared as Docs page + WhatsApp HTML; agency reply drafted in Gmail (no recipients yet, Nagesh sends). Waiting: Nagesh www check, Nagesh + Arun decisions (S1 first) → Release 10K.**)
 - **Last updated (previous):** 2026-12-03 (UAE), checkpoint (**Release 10J LIVE: PR #45 merged by Nagesh (`5fa5360`), smoke:prod 17/17, www serves admin-reports.js/auth.js/gallery.js ?v=10j identical to main, /api/admin/reports + /settings 401 without login. Prod report_events after backfill: 8 listing_approved (16 Nov–3 Dec), 52 signup (23 Oct–3 Dec). Next: Nagesh www check + campaign start when the agency starts; beta plan decisions → Release 10K.**)
 - **Last updated (previous):** 2026-12-03 (UAE), checkpoint (**Release 10J (marketing reports + "Review listings" admin menu item) built, uat check PASSED (Nagesh), PROD 024 + backfill run by Nagesh, prod inventory = UAT (server_version note only). Next: prod backfill read-only check → PR uat → main → smoke:prod. Crowd beta test triaged → proposed Release 10K.**)
 - **Last updated (previous):** 2026-11-29 18:20 (UAE), END OF DAY checkpoint (**Release 10H (admin role) LIVE (PR #44 `a55deaa`, smoke:prod 17/17, Nagesh www check passed, Arun pending). Release 10J (marketing reports) designed + all decisions made; build starts tomorrow (2026-11-30) with migration 024. Order: 10J → 10I → 10E → 10F → 10G. Report for Arun (releases since 10B) published.**)
@@ -168,6 +169,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-04 17:20, END OF DAY) — Release 10K (beta fixes, account + small fixes) in progress** on `feat/release-10k-beta-fixes` (from main + docs/context-10j-live; upstream unset; NOT pushed). Decisions from Nagesh + Arun's sheet recorded in docs/technical/beta-test-2026-12-plan.md (`8bf4955`). Done + click-tested: S1, B3, B4, B5, #5/#6 category reset + disabled filters. #10 "Under review, 12 hours" committed, ⏳ **click-test placeholder** (Nagesh, first thing tomorrow). Remaining 10K: B22, B11, D7, ER_02, ER_18, ER_14, B14. Migration 025 on UAT only → prod BEFORE the 10K PR.
 
 **NOW (2026-12-03 18:06) — 10J live; waiting on decisions before Release 10K.** Nagesh: www check of Marketing Reports + Review listings; set campaign start once the agency confirms the date (asked in the email). Nagesh + Arun: decide S1 (Sign out forgets the account vs keeps it) and D1–D8 on the Docs page, agree the order 10K → 10E+V1 → 10I → 10F → 10G. Then James starts 10K with the half-day reproduce pass. Branch `docs/context-10j-live` holds the CONTEXT commits (goes to main with 10K).
 
@@ -746,6 +749,14 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-04) 10J www check PASSED (Nagesh):** Marketing Reports, Review listings menu, Admin → Feedback (3 Dec entries).
+- ✅ **(2026-12-04) Beta decisions recorded** from Nagesh + Arun's sheet ("Crowd test Arun and Nags Comments.xlsx", Digital marketing\Crowd test result, not in git) → beta plan `8bf4955`; S1 = 30 days; 10K/10L split; review promise 12 h; B22 hide empty.
+- ✅ **(2026-12-04) 10K S1** `771b81e`: logout revokes this device's Supabase session (scope local; refresh-token fallback); refresh keeps the tab's user (sessionStorage mapit_active_uid); menu Sign out (forgets) + 🔁 Switch user (keeps); saved accounts forgotten after 30 days unused; picker ✕ revokes; page renews tokens before the 1-h expiry + retries once on 401. `npm run uat:signout` 11/11 → 16/16 with B3; uat:admin 19/19. Nagesh click-test PASS.
+- ✅ **(2026-12-04) 10K B3** `e545fcf` + `7e8d2e3`: migration 025 email_registered() (server-only) RUN ON UAT by Nagesh (check true/false); /signup → 409 email_registered; one-button pop-up, stays on Create Account, editing email clears the line; Google = round icon under the tabs (bottom button removed); guide link below the button. Screenshots `7597b79` docs/screenshots/10K/b3-*. Nagesh click-test PASS.
+- ✅ **(2026-12-04) 10K B4** `1477013`: Enter presses each step's button (code boxes, email OTP, phone, profile); saveProfile double-submit guard. Nagesh click-test PASS.
+- ✅ **(2026-12-04) 10K B5** `1170c4c`: new public/js/back.js — one guard history entry; Back closes the topmost thing (photo, pop-up, post form asks Leave/Keep editing, windows, phone check, menu, chat, listing, Saved/My tab); root → "Press Back again to leave MapIt". Nagesh click-test PASS.
+- ✅ **(2026-12-04) 10K #5/#6** `eced848`: Saved / My Listings reset category to All and grey out category/sub-category/price rows; no sub-category = "All Types" highlighted. Nagesh click-test PASS.
+- ✅ **(2026-12-04) 10K #10 built** `75663ce`: 4 → 12 hours everywhere (welcome, post form, toasts 7 s, User Guide, API, admin email); My Listings "⏳ Under review". ⏳ click-test placeholder.
 - ✅ **(2026-12-03) Release 10J LIVE:** PR #45 merged by Nagesh (`5fa5360`); smoke:prod 17/17 (first run one transient "fetch failed"); www serves admin-reports.js/auth.js/gallery.js ?v=10j identical to main; /api/admin/reports + /settings 401 without login. Prod report_events: 8 listing_approved (16 Nov–3 Dec), 52 signup (23 Oct–3 Dec).
 - ✅ **(2026-12-03) Beta plan shared:** Claude Docs page https://claude.ai/artifact/4EVhNTdq5GWhqCqteYAujh (Decision dropdowns, private until Nagesh shares) + WhatsApp HTML `C:devmapitDigital marketingCrowd test resultMapIt-beta-test-plan-2026-12-03.html` (not in git; adds 10J live + map cursor row).
 - ✅ **(2026-12-03) Agency reply drafted** in Nagesh's Gmail (subject "MapIt crowd beta test: thank you, and what we are changing"): what helped, what we change, ideas under discussion, phone round + retest, sheet format, asks for campaign start date. No To/CC yet.
@@ -1595,7 +1606,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **Release 10K — beta fixes** | ⏳ waiting for S1 + order decision (Nagesh + Arun) | — (planned: public/js/auth.js + gallery.js sign-out/picker, chat.js, history/Back, pins edit, app.css cursor) | Starts with ½-day reproduce pass; plan in docs/technical/beta-test-2026-12-plan.md |
+| **Release 10K — beta fixes** | ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
 | **Release 10J — marketing reports** | ✅ LIVE 2026-12-03 (PR #45 `5fa5360`; prod 024 + backfill first; smoke:prod 17/17) | `database/migrations/024-report-events.sql`, `database/scripts/{024-rollback,10j-backfill-report-events}.sql`, `src/utils/reportEvents.js`, `src/routes/{reports,review,auth}.js`, `src/server.js`, `public/admin.html`, `public/js/{admin-reports,auth,gallery}.js`, `public/index.html`, `scripts/uat/reports.suite.js` | uat:reports 36/36 |
 | **Release 10H — admin role** | ✅ LIVE 2026-11-29 (PR #44 `a55deaa`; prod 023 + 2 admin rows first; smoke:prod 17/17); ⏳ Arun www check | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql`, `src/middleware/auth.js`, `src/routes/{admin,auth,listings,review}.js`, `public/js/gallery.js`, `public/review.html`, `scripts/uat/admin-role.suite.js`, `CLAUDE.md` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
 | **Release 10D + 10D.1** | ✅ LIVE 2026-11-29 (PR #42 `248a109`, PR #43 `5fe0b8b`; smoke:prod 17/17) | `src/utils/priceRange.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{pricefilter,config,core,map,listings,controls,auth}.js`, `public/css/app.css` | Better Stack on /health/db |
@@ -1821,6 +1832,17 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+database/migrations/025-email-registered.sql + database/scripts/025-rollback.sql — 2026-12-04 (10K B3): email_registered(email) server-only; run on UAT only.
+src/routes/auth.js — 2026-12-04 (10K): /logout revokes session (scope local, refresh-token fallback, refreshLimiter); /signup 409 email_registered.
+public/js/core.js — 2026-12-04 (10K S1): 30-day forget, active uid per tab, renewSession/ensureFreshSession, revokeSessionOnServer; api() renews + retries once on 401, errors carry .code.
+public/js/auth.js — 2026-12-04 (10K): Sign out vs Switch user; B3 pop-up; Enter table (B4); saveProfile guard; switchAuthTab null-safe label; Google icon.
+public/js/gallery.js — 2026-12-04 (10K): refresh continues as active uid; continueAs renews token; armBackGuard; photo viewer history entry retired.
+public/js/back.js — 2026-12-04 (10K B5): NEW, Back-button guard + backCloseTop().
+public/js/controls.js — 2026-12-04 (10K): mapitDialog cancelText null = one button; switchTab resets category + disables filters; setSub All Types; toast(msg, ms).
+public/js/listings.js, post.js, config.js — 2026-12-04 (10K): All Types highlight; REVIEW_HOURS 12; Under review badge + toasts; ensureFreshSession before photo upload.
+public/index.html, public/css/app.css, public/user-guide.html — 2026-12-04 (10K): menu Switch user, Google icon row, guide link moved, back.js tag, ?v=10k* tags, 12-hour texts, disabled filter styles.
+scripts/uat/signout.suite.js + package.json — 2026-12-04 (10K): `npm run uat:signout` (16 checks, UAT only).
+docs/screenshots/10K/ — 2026-12-04: b3 before (www) / after (localhost), phone 390x844.
 database/migrations/024-report-events.sql — 2026-12-03 (10J): report_events, report_settings, listing_view_daily, report_summary(); increment_listing_view + daily total.
 database/scripts/024-rollback.sql, 10j-backfill-report-events.sql — 2026-12-03 (10J): rollback (refuses with data unless forced); idempotent backfill (approvals + signups, area list = bangaloreAreas.js).
 src/utils/reportEvents.js — 2026-12-03 (10J): recordListingApproved / recordSignup (upsert ignoreDuplicates, never throws, no PII).
@@ -2319,6 +2341,13 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⚠️ (2026-12-04) Migration 025 on UAT only** — run on PROD (Nagesh, explicit go) BEFORE the 10K PR merges, then schema inventory both. Code falls back safely if missing.
+- **⚠️ (2026-12-04) Found + fixed in 10K S1:** prod /api/auth/logout never revoked the user's session (B2 real), and the page never renewed tokens (calls failed after 1 h — may explain B7 "My Listings unstable"). Live until 10K ships.
+- **ℹ️ (2026-12-04) B8 not reproduced** (desktop + phone headless, nickname save + clicks): no navigation. Likely a back gesture → covered by B5. Nagesh to check recording mp_83.
+- **ℹ️ (2026-12-04) B3 accepted trade-off:** /signup now reveals whether an email has an account (rate limited 10/h per IP via otpLimiter).
+- **ℹ️ (2026-12-04) CLAUDE.md "11 plain scripts" is out of date** (now 13: + pricefilter.js, back.js) — update in the 10K docs commit.
+- **ℹ️ (2026-12-04) Real phone Back (Android) / iPhone swipe** can only be checked on uat.mapit.co.in after 10K is merged to uat.
+- **ℹ️ (2026-12-04) Local dev:** Python writes on Windows → CRLF warnings on commit (git normalises, diffs clean). Probe scripts in scratchpad delete their own UAT accounts; cleanup-probes.js removes leftovers.
 - **⚠️ (2026-12-03) B2 shared-device sign-out (beta test):** "Sign Out & Switch User" keeps the account in mapit_sessions (auth.js logout()), so anyone on that browser can re-enter without a password; refresh shows "Who's using MapIt?" (read as logged out, B1). By design but risky on shared laptops → decision S1 (Nagesh + Arun), first item of 10K.
 - **ℹ️ (2026-12-03) 10J views:** counted from the day 024 ran on prod (views_recorded_from); the beta-test day's views on prod are not recorded. Report notes say so.
 - **ℹ️ (2026-12-03) 3 prod listings live on 28 Oct without a review row** (before the review queue) are not in report_events (decision: leave out; report note says so). UAT: 32 seed listings same.
@@ -2599,6 +2628,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-04, Nagesh + Arun) Sheet decisions:** S1 = forget after **30 days unused** (1 h rejected: re-login friction + paid OTP SMS); 10K/10L split; review promise **12 hours**; B22 empty fields hidden, min 1 if typed; cursor no change; B10 waits for chat window; D1/D2/D8/ER_04 → 10L; V1 with 10E; ER_11/20/28 not required.
+- **(2026-12-04, James) S1 design:** one active account per tab (sessionStorage) so refresh skips the picker; logout revokes on Supabase (scope local); token renewal adopts another tab's newer token first (refresh-token rotation reuse would revoke the session).
+- **(2026-12-04, James) B3:** DB function (migration 025) instead of paging all auth users on a public route; "registered" = profile.agreed_tos_at set (same as 10J signup).
+- **(2026-12-04, Nagesh) B3 UI:** pop-up with Close only; stay on Create Account; editing email clears the line; Google as round icon under the tabs on both tabs, bottom Google button removed; user-guide link below the Create Account button.
+- **(2026-12-04, James) B5:** single guard history entry + close-topmost (not one entry per window); post form asks Leave / Keep editing on Back.
+- **(2026-12-04, Nagesh) Saved / My Listings:** category resets to All and category/sub-category/price rows are disabled there.
 - **(2026-12-03, Nagesh) Agency email:** paid-promotion timing line removed; Nagesh sends it himself after agreeing To/CC with Arun.
 - **(2026-12-03, Nagesh) Beta plan for Arun** shared as a Docs page + a standalone HTML file for WhatsApp (decisions still taken on the page).
 - **(2026-12-03, Nagesh) 10J:** signup = finished /register (Terms accepted), not auth account creation; area = Bangalore bucket label stored at approval; 3 pre-queue prod listings left out; "Review listings" (admins, /review?from=admin) added to 10J (Arun).
@@ -3107,6 +3142,13 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-04 17:20, END OF DAY — tomorrow start with /resume):**
+1. ⏳ **PLACEHOLDER — Nagesh click-test #10** ("Under review, 12 hours"): post → 7-s toast; My Listings ⏳ Under review + 12-h line; edit → "under review again" toast; post form note; welcome step 2. Start local server first (`node -r dotenv/config src/server.js`).
+2. James: #8 B22 (hide empty optional fields, min 1) → #9 B11 (feedback 10–2000 + counter) → #11 D7 (Enter sends chat) → #12 ER_02 → #13 ER_18 → #14 ER_14 (confirm first) → #7 B14 (edit saved pin location).
+3. Nagesh: recreate B7/B9/B12/B19/B20/B21 + MP_35/23/75 from recordings; check mp_83 for B8.
+4. Then: CLAUDE.md script count + docs; push branch → merge into uat → uat:signout on uat deployment + phone Back check → PROD 025 (explicit go) + inventory → PR uat → main → smoke:prod.
+5. Then 10L (D1, D2, D8, ER_04) → 10E + V1 → 10I → 10F → 10G. 🔔 CSP reminder stays.
 
 **⬅ NOW (2026-12-03 18:06):**
 1. Nagesh: www check (Admin → Marketing Reports incl. Print/PDF; Review listings in the menu, Arun too); Admin → Feedback on www for 3 Dec entries (B11).
