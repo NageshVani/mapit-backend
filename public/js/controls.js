@@ -119,7 +119,8 @@ function setCat(id){
   renderCats(); loadListings();
 }
 function setSub(s){
-  ST.sub=(ST.sub===s?null:s);
+  // 10K (Nagesh + Arun): "All Types" = no sub-category filter (ST.sub null)
+  ST.sub=(s==='All Types' || ST.sub===s) ? null : s;
   ST.selId=null;
   renderCats(); loadListings();
 }
@@ -310,6 +311,13 @@ function setViewMode(mode, persist=true){
 }
 
 function switchTab(tab){
+  // 10K (Nagesh + Arun): Saved / My Listings always open on category "All",
+  // so an earlier chip (e.g. Vehicles) never hides some of your listings
+  if(tab !== 'browse' && ST.chip !== 'all'){
+    ST.chip='all'; ST.cat='all'; ST.txn=null; ST.sub=null;
+    ST.price = null; _priceMenuOpen = false;   // price scale belongs to the chip (10D)
+    renderCats(); loadListings();
+  }
   ST.tab=tab;
   ST.selId=null; // clear stale selection so a previously-viewed listing can't leak into another tab's detail view
   _detailFromMap = false;
@@ -318,6 +326,9 @@ function switchTab(tab){
   document.getElementById('tab-mine').classList.toggle('on',tab==='mine');
   // Proximity radius and search mode only apply to the Listings browse tab
   document.querySelector('.rad-box').classList.toggle('disabled', tab !== 'browse');
+  // 10K (Nagesh): category, sub-category and price only filter the Listings tab;
+  // on Saved / My Listings they are greyed out so nobody thinks they filter there
+  ['catRow','subRow','priceRow'].forEach(id => document.getElementById(id)?.classList.toggle('disabled', tab !== 'browse'));
   const smBox = document.getElementById('searchModeBox');
   if(smBox) smBox.classList.toggle('disabled', tab !== 'browse');
   // Clear keyword state when leaving browse tab (no draw yet — drawMarkers below handles it)

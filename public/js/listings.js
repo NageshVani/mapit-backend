@@ -186,7 +186,8 @@ function renderCats(){
   const cat = CATS.find(c=>c.id===ST.cat)||CATS[0];
   const sr = document.getElementById('subRow');
   if(cat.subs.length){
-    sr.innerHTML = cat.subs.map(s=>`<span class="spill ${ST.sub===s?'on':''}" onclick="setSub('${s}')">${s}</span>`).join('');
+    // 10K: no sub-category chosen = "All Types" highlighted
+    sr.innerHTML = cat.subs.map(s=>`<span class="spill ${(ST.sub===s || (!ST.sub && s==='All Types'))?'on':''}" onclick="setSub('${s}')">${s}</span>`).join('');
     sr.style.display = 'flex';
   } else {
     sr.innerHTML=''; sr.style.display='none';
