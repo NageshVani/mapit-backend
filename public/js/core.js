@@ -266,7 +266,11 @@ async function api(path, options = {}, _retried = false){
     forceSuspendedSignOut();
     throw new Error(data.error || 'Your account has been suspended.');
   }
-  if(!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if(!res.ok){
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.status = res.status; err.code = data.code || '';   // 10K: callers can react to a code
+    throw err;
+  }
   return data;
 }
 

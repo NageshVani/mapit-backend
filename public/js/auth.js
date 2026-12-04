@@ -198,6 +198,16 @@ async function submitAuth(){
     }
   } catch(e){
     let msg = e.message || 'Sign in failed. Please try again.';
+    // 10K, beta B3: email already has an account → Sign In tab, email kept
+    if(AUTH_MODE==='register' && e.code === 'email_registered'){
+      switchAuthTab('signin');
+      document.getElementById('authPassword').value = '';
+      document.getElementById('authPasswordConfirm').value = '';
+      ST._pendingFullName = ST._pendingNickname = ST._pendingPassword = '';
+      showErr('authError', msg);
+      document.getElementById('authPassword').focus();
+      return;
+    }
     if(AUTH_MODE==='register' && msg.toLowerCase().includes('credentials')){
       msg = 'An account with this email already exists. Try signing in, or use email OTP.';
     }

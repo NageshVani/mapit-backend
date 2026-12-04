@@ -123,6 +123,22 @@ router.post('/signup', otpLimiter, async (req, res, next) => {
     }
     const cleanEmail = email.trim().toLowerCase();
 
+    // Release 10K, beta B3 (Nagesh + Arun 2026-12-04): an email that already
+    // has a finished MapIt account gets a clear answer instead of a code.
+    // email_registered() = migration 025 (server-only). If the check fails
+    // (025 not run yet, DB hiccup) sign-up carries on exactly as before.
+    // Note: this tells a caller whether an email has an account (accepted
+    // trade-off for clarity; the route is rate limited by otpLimiter).
+    try {
+      const { data: registered, error: regErr } = await supabaseAdmin.rpc('email_registered', { p_email: cleanEmail });
+      if (!regErr && registered === true) {
+        return res.status(409).json({
+          code: 'email_registered',
+          error: 'This email is already registered. Please sign in with your password, or use "Forgot password?". If you signed up with Google, use "Continue with Google".',
+        });
+      }
+    } catch (_) {}
+
     // Works uniformly for brand-new AND existing emails — Supabase just
     // sends a code either way, never errors on "already exists". An existing
     // account's real password is never touched by this call.

@@ -6,7 +6,8 @@
 // Supabase (beta B2: before 10K the saved refresh token kept working), that
 // it only ends THIS device's session (scope 'local'), that an expired access
 // token can still be revoked with the refresh token, and that a token renewal
-// (POST /api/auth/refresh) works. Creates one throwaway @example.com account
+// (POST /api/auth/refresh) works, and (B3, needs migration 025) that sign-up
+// with an already-registered email answers 409. Creates one throwaway @example.com account
 // and deletes it at the end. No PII logged.
 // ============================================================
 const crypto = require('crypto');
@@ -82,6 +83,24 @@ async function call(method, path, { token, body } = {}) {
     check('logout with nothing → 200', r.status === 200, `HTTP ${r.status}`);
     r = await call('POST', '/api/auth/logout', { body: { refresh_token: 'x'.repeat(600) } });
     check('logout with oversized refresh token → 200, ignored', r.status === 200, `HTTP ${r.status}`);
+
+    // 7. B3 (needs migration 025 on UAT): sign-up with an email that already
+    //    has a finished account → 409 + code, and NO code email is sent.
+    //    (The "new email" path is not called here: it would email @example.com.)
+    let rr = await supabaseAdmin.rpc('email_registered', { p_email: email });
+    check('025: abandoned sign-up (no Terms yet) is NOT registered', !rr.error && rr.data === false, rr.error?.message || `→ ${rr.data}`);
+    await supabaseAdmin.from('profiles').update({ agreed_tos_at: new Date().toISOString() }).eq('id', userId);
+    rr = await supabaseAdmin.rpc('email_registered', { p_email: '  ' + email.toUpperCase() + ' ' });
+    check('025: finished account IS registered (case/space-insensitive)', !rr.error && rr.data === true, rr.error?.message || `→ ${rr.data}`);
+    r = await call('POST', '/api/auth/signup', { body: { email: email.toUpperCase(), password: 'Another!Pass9' } });
+    check('B3: /signup with a registered email → 409 email_registered', r.status === 409 && r.data.code === 'email_registered', `HTTP ${r.status} ${r.data.code || ''}`);
+    check('B3: message says "already registered"', /already registered/i.test(r.data.error || ''));
+    const anonCall = await fetch(`${process.env.SUPABASE_URL}/rest/v1/rpc/email_registered`, {
+      method: 'POST',
+      headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_email: email }),
+    });
+    check('025: browser (anon key) cannot call email_registered', anonCall.status === 401 || anonCall.status === 403 || anonCall.status === 404, `HTTP ${anonCall.status}`);
   } catch (e) {
     check('suite ran without crashing', false, e.message);
   } finally {
