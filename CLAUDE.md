@@ -40,9 +40,11 @@ Developers:
 The main page lives ONLY in public/ (MapIt_MVP_v1.html is gone; the Two-File Rule ended):
   public/index.html   ← HTML only
   public/css/app.css  ← all styles
-  public/js/*.js      ← 11 plain scripts, loaded IN ORDER by index.html:
+  public/js/*.js      ← 13 plain scripts, loaded IN ORDER by index.html:
                         config → core → auth → map → listings → chat → post →
-                        controls → gallery → account → main (init() stays last)
+                        controls → pricefilter → gallery → account → back →
+                        main (init() stays last)
+                        (admin-reports.js is loaded by admin.html only)
   - Functions stay global (inline onclick=). Never use type="module" — it breaks every onclick.
   - Code that runs while a file loads must not call anything from a LATER file.
   - New feature → new js file, script tag in the right place in index.html.

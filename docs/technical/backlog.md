@@ -117,23 +117,19 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 💡 **Alert on a mistaken review decision**: (A) seller "Ask for a second look" button → admin email;
   (B) daily admin digest with one-tap reopen; (C) random spot-check of approvals; (D) rule checks
   before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
-- 🔜 **Admin role in `staff_members`** to replace the two hard-coded admin emails (backend
-  `src/middleware/auth.js` + `public/js/gallery.js`). APPROVED 2026-11-29 (Nagesh: "go ahead with
-  removing hard-coded emails"). Own release, migration 023 (widen `staff_members_role_check` to
-  include 'admin'), ~1.5–2 days. Slot vs 10D still to confirm.
+- ✅ **Admin role in `staff_members`**: shipped in Release 10H (migration 023, isActiveAdmin in
+  src/middleware/auth.js; hard-coded emails removed). Marked done 2026-12-05.
 - 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
   ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
-- 💡 **DB-aware `/health`**: today it does not call Supabase, so the uptime monitor misses DB outages.
-  ~2 hours. Details given to Nagesh 2026-11-29; decision pending.
+- ✅ **DB-aware `/health`**: shipped in Release 10D as `/health/db` (src/server.js). Marked done 2026-12-05.
 - 💡 **Native mobile app**: wait for real user response after go-live.
 - 💡 **New market (USA)**: only after a decision based on response in India.
 - 💡 Out of scope until agreed: trust badges, seller public profiles, paid boosts / Razorpay,
   side-by-side comparison, full FAQ / Help page, mass SMS/WhatsApp notifications.
 
 ## 3. Small fixes (🧹)
-- 🧹 **MapIt never renews its sign-in token** (about 1 hour), so after an hour "Who's using MapIt?" and
-  "Back to MapIt" from Admin ask for the password again. Fix: renew with the refresh token in ONE place
-  (and keep /review's borrowed session read-only). Found 2026-11-15 in 10A.
+- ✅ **MapIt never renews its sign-in token**: fixed in Release 10K S1 (`771b81e`, token renewal +
+  logout revokes this device's session). Live once 10K ships. Marked done 2026-12-05.
 - 🧹 Multer errors (file over 5 MB, more than 5 files) return 500. Add error-mapping middleware that returns a friendly 400.
 - 🧹 `compare-schema-inventory.js` reports a false "match" on wrapped input. Make it auto-unwrap, and fail if `tables` is missing.
 - 🧹 Remove the unused `uuid` dependency (the last moderate `npm audit` finding).
