@@ -128,28 +128,35 @@ async function renderMyAds(el){
           return `<div class="fav-dist" style="color:var(--muted);">Expires in ${days}d</div>`;
         })();
         const ttlArg = jsArg(l.title);
+        // 10K click-test (Nagesh 2026-12-05): status sits under the picture (bigger icon),
+        // so the "usually live" line moves up; buttons spread out, Del left, Edit right.
+        const st = review
+          ? { ico:'●', lbl:review.label, color:review.color }
+          : { ico: shownStatus==='pending' ? '⏳' : '●',
+              lbl: shownStatus==='pending' ? 'Under review' : shownStatus.charAt(0).toUpperCase()+shownStatus.slice(1),
+              color: STATUS_COLOR[shownStatus]||'var(--muted)' };
         return `
         <div class="fav-card my-card" onclick="selListing('${l.id}',true)">
-          <div class="fav-thumb" style="background:linear-gradient(135deg,var(--card),var(--card2))">
-            ${l.cover_photo?`<img src="${escHtml(l.cover_photo)}" alt="" loading="lazy" decoding="async"/>`:`<span>${listingEmoji(l)}</span>`}
+          <div class="my-left">
+            <div class="fav-thumb" style="background:linear-gradient(135deg,var(--card),var(--card2))">
+              ${l.cover_photo?`<img src="${escHtml(l.cover_photo)}" alt="" loading="lazy" decoding="async"/>`:`<span>${listingEmoji(l)}</span>`}
+            </div>
+            <div class="my-status" style="color:${st.color};"><span class="my-status-ico">${st.ico}</span><span class="my-status-lbl">${escHtml(st.lbl)}</span></div>
           </div>
           <div class="fav-info">
             <div class="fav-ttl">${escHtml(l.title)}</div>
             <div class="fav-price">${priceText(l)}</div>
-            ${review
-              ? `<div class="fav-dist" style="color:${review.color};font-weight:600;">● ${review.label}</div>
-                 ${review.reason ? `<div class="rev-reason${review.kind==='reject'?' no':''}">${escHtml(review.reason)}</div>` : ''}`
-              : `<div class="fav-dist" style="color:${STATUS_COLOR[shownStatus]||'var(--muted)'};">${shownStatus==='pending' ? '⏳ Under review' : '● ' + shownStatus.charAt(0).toUpperCase()+shownStatus.slice(1)}</div>`}
+            ${review && review.reason ? `<div class="rev-reason${review.kind==='reject'?' no':''}">${escHtml(review.reason)}</div>` : ''}
             ${expiryHtml}
           </div>
           ${l.views_count >= 1 ? `<div class="my-views" title="Views by other people (your own views are not counted)">${viewsText(l, true)}</div>` : ''}
           <div class="my-actions">
+            <button class="del-btn" onclick="event.stopPropagation();deleteListing('${l.id}',${ttlArg})">🗑️ Del</button>
             ${canRenew?`<button class="renew-btn" onclick="event.stopPropagation();renewListing('${l.id}')">🔄 Renew</button>`:''}
+            ${(l.status==='active'||l.status==='pending')?`<button class="sold-btn" onclick="event.stopPropagation();markAsSold('${l.id}',${ttlArg})">✅ Sold</button>`:''}
             ${review
               ? `<button class="edit-btn resubmit" onclick="event.stopPropagation();editListing('${l.id}')">✏️ Edit &amp; resubmit</button>`
               : `<button class="edit-btn" onclick="event.stopPropagation();editListing('${l.id}')">✏️ Edit</button>`}
-            ${(l.status==='active'||l.status==='pending')?`<button class="sold-btn" onclick="event.stopPropagation();markAsSold('${l.id}',${ttlArg})">✅ Sold</button>`:''}
-            <button class="del-btn" onclick="event.stopPropagation();deleteListing('${l.id}',${ttlArg})">🗑️ Del</button>
           </div>
         </div>`;
       }).join('');

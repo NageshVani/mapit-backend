@@ -103,7 +103,7 @@ refresh token stayed valid, so B2 was real. Fixed in 10K.
 | Item | Decision |
 |---|---|
 | B13 | Not a bug (listing not yet approved). Covered by the "Under review" wording |
-| "Under review" | Toast after post/edit + My Listings badge: "Under review, usually live within **12 hours**. Others can't see it until it's approved." |
+| "Under review" | Toast after post/edit + My Listings badge: "Under review, usually live within **12 hours**. Others can't see it until it's approved." **Changed 2026-12-05 (Nagesh + Arun): back to 4 hours; 12 h too slow.** |
 | B11 | Show "min 10, max 2000 characters" + live counter on Share Feedback |
 | B3 | Sign-up with an email that already exists: clear "This email is already registered" message |
 | B8 | Fix the nickname-save click handler |

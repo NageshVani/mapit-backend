@@ -43,7 +43,7 @@ is built (CLAUDE.md Rule 3).
 
 **Main finding.** The posting confusion is the biggest theme. Most of it is already answered by two earlier plans:
 
-- The **"Under review, usually live within 12 hours"** wording (10K #10, built).
+- The **"Under review, usually live within 4 hours"** wording (10K #10, built).
 - The **posting wizard** (brief of 8 Nov, all 4 questions answered 14 Nov). It has 5 short screens, per-screen "Next"
   checks, a full preview before "Submit for review" and a "Sent for review" screen.
 

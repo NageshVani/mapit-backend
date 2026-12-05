@@ -755,6 +755,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-05) #10 click-test (Nagesh):** 7, 8, 11, 12 PASS; changes asked → 4 hours everywhere + My Listings card layout. Built; before shot `docs/screenshots/10K/10-before-my-listings.png`; ⏳ Nagesh re-test + after shot.
 - ✅ **(2026-12-05 17:25) Beta coverage check** `f45e842`: all tester rows (mapit.xlsx + agency PDF; N+A sheet as reference only) mapped vs backlog, CONTEXT decisions, wizard brief, chat pop-up → `docs/technical/beta-coverage-2026-12.md`; docs/index.html entry.
 - ✅ **(2026-12-05) CLAUDE.md Rule 3 extended** (Nagesh): judge each feedback comment (genuine vs misunderstanding), check earlier plans, flag clashes, show the mapping before coding. Also saved in James's memory.
 - ✅ **(2026-12-05) Shareable HTML for Arun** `ac2de5a`: `docs/technical/beta-coverage-2026-12.html` (standalone, phone + print friendly, no code names, no tester PII; section 3 = 4 clash questions).
@@ -2650,6 +2651,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-05, Nagesh + Arun) Review promise back to 4 hours** (12 h from 4 Dec dropped: too slow). REVIEW_HOURS = 4; all fixed texts reverted. Toasts keep 7 s. **My Listings card (click-test #10):** status icon + label under the picture (18 px icon), "usually live" line moves up, buttons spread out: Del left · (Renew) · Sold · Edit right.
 - **(2026-12-05, Nagesh) Beta comments are checked before any build (CLAUDE.md Rule 3, new lines):** some students misunderstood posting → review → approval and filled Post a listing haphazardly; many points may be covered by plans made before 3 Dec. Each comment is judged (genuine vs misunderstanding) and mapped against earlier plans first; clashes with earlier decisions go to Nagesh + Arun. Nagesh + Arun's comments sheet is **reference only** (testers raised genuine issues too). Result: `docs/technical/beta-coverage-2026-12.md`. Clashes found: ER_18 free text ↔ 10C codes-only; D8 email ↔ existing in-app toast; D7 ↔ chat already sends on Enter (mp_84 = "I'm interested" note); ER_17/30 ↔ F16 (no current-location button). Rest of 10K on hold until Nagesh reviews the page.
 - **(2026-12-05, Nagesh) Release order to be re-planned:** Nagesh reviews all open items (pre-beta + beta) and re-orders; James then re-arranges by ease of building and priority (production is live). James suggested: chat pop-up as its own release (**10M**) right after 10K, before 10L; ₹ ₹ admin fix (10 min) into 10K. Not decided yet.
 - **(2026-12-04, Nagesh + Arun) Sheet decisions:** S1 = forget after **30 days unused** (1 h rejected: re-login friction + paid OTP SMS); 10K/10L split; review promise **12 hours**; B22 empty fields hidden, min 1 if typed; cursor no change; B10 waits for chat window; D1/D2/D8/ER_04 → 10L; V1 with 10E; ER_11/20/28 not required.
