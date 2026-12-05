@@ -119,6 +119,13 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
 - ✅ **Admin role in `staff_members`**: shipped in Release 10H (migration 023, isActiveAdmin in
   src/middleware/auth.js; hard-coded emails removed). Marked done 2026-12-05.
+- ⏳ **[PLACEHOLDER] Feedback change log** (Nagesh 2026-12-05, decide later): record every change
+  made from feedback (Supabase `feedback` table, beta sheets, agency), with the judgement (done /
+  planned earlier / misunderstanding / genuine new / clash), the earlier decision it was checked
+  against, and the release + commit, so later feedback is checked against these too. Options:
+  A (recommended) `docs/technical/feedback-log.md` in git, IDs FB-YYYY-NNN, no PII, + one Rule 3
+  line; B new DB table linked to `feedback` + Admin UI (migration, own release); C = A now, an
+  optional `release`/`resolution_note` column later. Interim: set `feedback.status` = resolved in Admin.
 - 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
   ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
 - ✅ **DB-aware `/health`**: shipped in Release 10D as `/health/db` (src/server.js). Marked done 2026-12-05.
