@@ -15,6 +15,7 @@
 #   2026-11-15 (frontend split): Two-File Rule → "Frontend Files" rule; Stack + Quick Reference updated
 #   MOVED:   one-off SQL fixes, manual dashboard actions, out-of-scope projects
 #            → docs/technical/backlog.md
+#   2026-12-05 (Nagesh): Rule 3 — check feedback against earlier plans before building
 
 ## Project Overview
 MapIt is a location-first buy-and-sell marketplace for India (and USA).
@@ -67,6 +68,15 @@ At the start of any session:
 During the session:
   - Do not add scope beyond the release plan
   - New issues outside scope → add to docs/technical/backlog.md, then continue
+Feedback from testers, the agency or users (incl. the 3 Dec 2026 crowd beta test):
+  - Never build straight from a comment. First judge each one: genuine issue, or a
+    misunderstanding of how MapIt works (e.g. the review queue, OTP sign-in)?
+  - Before any build, search backlog.md, CONTEXT.md decisions and the design briefs:
+    was this topic already discussed or planned (e.g. posting wizard, chat pop-up
+    window, 10E + V1, 10F, 10G, 9H, 9I)? If yes, build it there, not as a one-off fix.
+  - If a new decision goes against an earlier one, flag the clash to Nagesh + Arun first.
+  - Show Nagesh the mapping (done / planned earlier / misunderstanding / genuine new /
+    clash) before writing code. Beta 2026-12: docs/technical/beta-coverage-2026-12.md
 
 ## Rule 4 — CONTEXT.md is the Source of Truth
 Keep CONTEXT.md (tracked by git as `Context.md`) updated throughout. It must contain:
