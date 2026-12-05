@@ -249,11 +249,12 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .fav-price{font-size:14.5px;font-weight:700;color:var(--orange);margin-bottom:2px;}
 .fav-dist{font-size:11.5px;color:var(--muted);}
 /* My Listings card (Release 10B): views top-right, action buttons in one row below */
-.my-card{flex-wrap:wrap;}
-.my-views{flex-shrink:0;align-self:flex-start;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
-.my-actions{flex-basis:100%;padding-left:74px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;} /* 10K: under the text (74px = .my-left 64 + card gap 10), Del left, Edit right */
+.my-card{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-rows:min-content 1fr;grid-template-areas:"left info views" "left actions actions";column-gap:10px;row-gap:8px;} /* 10K: buttons right under the text, picture + status on the left */
+.my-card .fav-info{grid-area:info;}
+.my-views{grid-area:views;align-self:flex-start;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.my-actions{grid-area:actions;align-self:start;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;} /* 10K: under the text, Del left, Edit right */
 /* 10K click-test: status under the picture, bigger icon (My Listings) */
-.my-left{flex-shrink:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.my-left{grid-area:left;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;}
 .my-status{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2;}
 .my-status-ico{font-size:26px;line-height:1;}
 .my-status-lbl{font-size:12px;font-weight:600;overflow-wrap:anywhere;}
