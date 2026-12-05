@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-05 17:25 (UAE), checkpoint (**Beta coverage check done: every crowd-test comment mapped vs earlier plans (docs/technical/beta-coverage-2026-12.md + .html for Arun); new CLAUDE.md Rule 3 feedback check; 4 clashes (ER_18, D8, D7, ER_17/30) await Nagesh + Arun; rest of 10K ON HOLD. Commits `f45e842`, `ac2de5a` (local, not pushed).**)
+- **Last updated:** 2026-12-05 18:26 (UAE), checkpoint (**#10 click-test PASSED after Nagesh's changes: review promise back to 4 hours; My Listings card = grid (status icon + label under the picture, buttons right under the text: Del · Sold · Edit). Commits `47636d8`, `5155ac4`, `e8eb25d`. Rest of 10K still ON HOLD pending the coverage review + 4 clashes.**)
+- **Last updated (previous):** 2026-12-05 17:25 (UAE), checkpoint (**Beta coverage check done: every crowd-test comment mapped vs earlier plans (docs/technical/beta-coverage-2026-12.md + .html for Arun); new CLAUDE.md Rule 3 feedback check; 4 clashes (ER_18, D8, D7, ER_17/30) await Nagesh + Arun; rest of 10K ON HOLD. Commits `f45e842`, `ac2de5a` (local, not pushed).**)
 - **Last updated (previous):** 2026-12-05 12:05 (UAE), checkpoint (**Planning only: full open-item list by release + pre-beta plans (chat pop-up has no slot); Nagesh re-orders, James then reviews for dependencies/risk/effort. 10K branch unchanged; #10 click-test pending.**)
 - **Last updated (previous):** 2026-12-04 17:20 (UAE), END OF DAY checkpoint (**Release 10K in progress on `feat/release-10k-beta-fixes` (local, NOT pushed, 9 commits): S1, B3 (+ migration 025 on UAT), B4, B5, category reset/disable done + click-tested; #10 "Under review 12 hours" committed `75663ce`, ⏳ Nagesh click-test PLACEHOLDER. B8 not reproduced (likely B5). Tomorrow: #10 click-test → B22 → B11 → D7 → ER_02 → ER_18 → ER_14 → B14.**)
 - **Last updated (previous):** 2026-12-03 18:06 (UAE), checkpoint (**Release 10J LIVE (PR #45 `5fa5360`, smoke:prod 17/17). Beta plan shared as Docs page + WhatsApp HTML; agency reply drafted in Gmail (no recipients yet, Nagesh sends). Waiting: Nagesh www check, Nagesh + Arun decisions (S1 first) → Release 10K.**)
@@ -171,6 +172,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-05 18:26) — #10 done (click-tested); waiting on Nagesh + Arun for the beta coverage review** (4 clashes: ER_18, D8, D7, ER_17/30; trimmed 10K remainder B14, B11, ER_02, B22 display; order chat pop-up 10M → wizard + 10E + V1 → 10L). Re-send the updated HTML (4 hours) to Arun if already shared.
 
 **NOW (2026-12-05 17:25) — Nagesh + Arun review the beta coverage check before any more 10K work.** `docs/technical/beta-coverage-2026-12.html` (shareable, for Arun) maps every crowd-test comment to done / planned earlier / misunderstanding / genuine new / clash / reproduce. They answer the 4 clashes (ER_18 free text, D8 report email, D7 Enter sends, ER_17/30 current-location button) and agree the trimmed 10K (B14, B11 counter, ER_02, B22 display) + order (chat pop-up 10M, wizard + 10E + V1 block, 10L). #10 click-test still pending.
 
@@ -755,6 +758,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-05) #10 click-test PASSED (Nagesh)** after 3 rounds: `47636d8` 4 hours everywhere (REVIEW_HOURS=4, welcome, post note, User Guide, API, admin email) + status under picture + buttons Del→Edit; `5155ac4` buttons under the text, icon 26 px, label 12 px; `e8eb25d` card as CSS grid (no gap above buttons). app.css ?v=10k5, config.js ?v=10k2, listings.js ?v=10k3.
 - ✅ **(2026-12-05) #10 click-test (Nagesh):** 7, 8, 11, 12 PASS; changes asked → 4 hours everywhere + My Listings card layout. Built; before shot `docs/screenshots/10K/10-before-my-listings.png`; ⏳ Nagesh re-test + after shot.
 - ✅ **(2026-12-05 17:25) Beta coverage check** `f45e842`: all tester rows (mapit.xlsx + agency PDF; N+A sheet as reference only) mapped vs backlog, CONTEXT decisions, wizard brief, chat pop-up → `docs/technical/beta-coverage-2026-12.md`; docs/index.html entry.
 - ✅ **(2026-12-05) CLAUDE.md Rule 3 extended** (Nagesh): judge each feedback comment (genuine vs misunderstanding), check earlier plans, flag clashes, show the mapping before coding. Also saved in James's memory.
@@ -1617,7 +1621,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **Release 10K — beta fixes** | ⏸ ON HOLD 2026-12-05 pending coverage review (proposed remainder: B14, B11, ER_02, B22 display; D7/ER_18 clash; ER_14 reproduce) · was ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
+| **Release 10K — beta fixes** | ⏸ ON HOLD 2026-12-05 pending coverage review · #10 ✅ click-tested (4 h + card layout) (proposed remainder: B14, B11, ER_02, B22 display; D7/ER_18 clash; ER_14 reproduce) · was ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
 | **Beta coverage check (2026-12-05)** | ✅ Built; ⏳ Nagesh + Arun review + answer 4 clashes | `docs/technical/beta-coverage-2026-12.md/.html`, CLAUDE.md, docs/index.html | Commits `f45e842`, `ac2de5a`; 10K remainder ON HOLD until reviewed |
 | **Release order re-plan (2026-12-05)** | ⏳ Waiting on Nagesh + Arun (now driven by the coverage check) | Context.md | James then checks dependencies/prod risk/effort and proposes the final order |
 | **Release 10J — marketing reports** | ✅ LIVE 2026-12-03 (PR #45 `5fa5360`; prod 024 + backfill first; smoke:prod 17/17) | `database/migrations/024-report-events.sql`, `database/scripts/{024-rollback,10j-backfill-report-events}.sql`, `src/utils/reportEvents.js`, `src/routes/{reports,review,auth}.js`, `src/server.js`, `public/admin.html`, `public/js/{admin-reports,auth,gallery}.js`, `public/index.html`, `scripts/uat/reports.suite.js` | uat:reports 36/36 |
@@ -1845,6 +1849,11 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+public/js/config.js — 2026-12-05 (10K #10): REVIEW_HOURS 12 → 4.
+public/js/listings.js — 2026-12-05 (10K #10): My Listings card: .my-left (picture + status icon/label), reason/expiry line under price, buttons Del · Renew · Sold · Edit.
+public/css/app.css — 2026-12-05 (10K #10): .my-card grid (left | info | views / left | actions), .my-left/.my-status*, .my-actions space-between.
+public/index.html, public/user-guide.html, src/routes/listings.js, src/utils/notifyListings.js — 2026-12-05: 12 → 4 hours; ?v bumps.
+docs/screenshots/10K/10-before-my-listings.png — 2026-12-05: before shot (Nagesh); after shot not taken (click-test PASS given in chat).
 docs/technical/beta-coverage-2026-12.md — 2026-12-05: NEW, beta comments vs earlier plans (verdict per row, clashes, plan changes).
 docs/technical/beta-coverage-2026-12.html — 2026-12-05: NEW, shareable HTML version for Arun.
 CLAUDE.md — 2026-12-05: Rule 3 feedback-check lines + version note.
@@ -2359,6 +2368,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-05) #10 "after" screenshot not saved** (Rule 13) — take one of My Listings at 100% on uat after the 10K merge → docs/screenshots/10K/10-after-my-listings.png.
 - **⚠️ (2026-12-05) 4 clashes between 4 Dec beta decisions and earlier decisions/code** — ER_18 free text ↔ 10C codes-only (PII, needs migration); D8 email ↔ existing "Report submitted" toast; D7 ↔ chat input already sends on Enter (mp_84 = "I'm interested" textarea); ER_17/30 ↔ F16 (Arun removed "Use My Current Location", Jul). Nagesh + Arun to answer.
 - **ℹ️ (2026-12-05) Beta source files hold tester names/emails** (`C:\dev\mapit\Digital marketing\Crowd test result\`) — never copy into git; docs use row IDs only.
 - **ℹ️ (2026-12-05) Chat pop-up window (Batch 3, design agreed 2026-10-24) has NO release slot** — B10 (chat below the listing) and ER_29 depend on it; slot in the re-order.
@@ -3168,6 +3178,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-05 18:26):**
+1. ⏳ Nagesh + Arun: review `docs/technical/beta-coverage-2026-12.html` (re-send: now says 4 hours); answer the 4 clashes (section 3) + agree section 4.
+2. ⏳ Nagesh: recreate B7/B8/B9/B12/B19/B20, ER_14 (www), MP_35/Mp_23/mp_75 from recordings.
+3. James: re-plan + build the rest of 10K from the answers (proposed B14, B11 counter, ER_02, B22 display) → release steps (CLAUDE.md 11→13 scripts + stale backlog lines, push, uat + #10 after-shot, PROD 025 explicit go, PR, smoke:prod).
+4. Then the agreed order (proposed chat pop-up 10M → wizard + 10E + V1 → 10L). 🔔 CSP reminder stays.
 
 **⬅ NOW (2026-12-05 17:25):**
 1. ⏳ Nagesh: share `docs/technical/beta-coverage-2026-12.html` with Arun; both answer the 4 clashes (section 3) and agree the plan changes (section 4).
