@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-05 12:05 (UAE), checkpoint (**Planning only: full open-item list by release + pre-beta plans (chat pop-up has no slot); Nagesh re-orders, James then reviews for dependencies/risk/effort. 10K branch unchanged; #10 click-test pending.**)
+- **Last updated:** 2026-12-05 17:25 (UAE), checkpoint (**Beta coverage check done: every crowd-test comment mapped vs earlier plans (docs/technical/beta-coverage-2026-12.md + .html for Arun); new CLAUDE.md Rule 3 feedback check; 4 clashes (ER_18, D8, D7, ER_17/30) await Nagesh + Arun; rest of 10K ON HOLD. Commits `f45e842`, `ac2de5a` (local, not pushed).**)
+- **Last updated (previous):** 2026-12-05 12:05 (UAE), checkpoint (**Planning only: full open-item list by release + pre-beta plans (chat pop-up has no slot); Nagesh re-orders, James then reviews for dependencies/risk/effort. 10K branch unchanged; #10 click-test pending.**)
 - **Last updated (previous):** 2026-12-04 17:20 (UAE), END OF DAY checkpoint (**Release 10K in progress on `feat/release-10k-beta-fixes` (local, NOT pushed, 9 commits): S1, B3 (+ migration 025 on UAT), B4, B5, category reset/disable done + click-tested; #10 "Under review 12 hours" committed `75663ce`, ⏳ Nagesh click-test PLACEHOLDER. B8 not reproduced (likely B5). Tomorrow: #10 click-test → B22 → B11 → D7 → ER_02 → ER_18 → ER_14 → B14.**)
 - **Last updated (previous):** 2026-12-03 18:06 (UAE), checkpoint (**Release 10J LIVE (PR #45 `5fa5360`, smoke:prod 17/17). Beta plan shared as Docs page + WhatsApp HTML; agency reply drafted in Gmail (no recipients yet, Nagesh sends). Waiting: Nagesh www check, Nagesh + Arun decisions (S1 first) → Release 10K.**)
 - **Last updated (previous):** 2026-12-03 (UAE), checkpoint (**Release 10J LIVE: PR #45 merged by Nagesh (`5fa5360`), smoke:prod 17/17, www serves admin-reports.js/auth.js/gallery.js ?v=10j identical to main, /api/admin/reports + /settings 401 without login. Prod report_events after backfill: 8 listing_approved (16 Nov–3 Dec), 52 signup (23 Oct–3 Dec). Next: Nagesh www check + campaign start when the agency starts; beta plan decisions → Release 10K.**)
@@ -170,6 +171,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-05 17:25) — Nagesh + Arun review the beta coverage check before any more 10K work.** `docs/technical/beta-coverage-2026-12.html` (shareable, for Arun) maps every crowd-test comment to done / planned earlier / misunderstanding / genuine new / clash / reproduce. They answer the 4 clashes (ER_18 free text, D8 report email, D7 Enter sends, ER_17/30 current-location button) and agree the trimmed 10K (B14, B11 counter, ER_02, B22 display) + order (chat pop-up 10M, wizard + 10E + V1 block, 10L). #10 click-test still pending.
 
 **NOW (2026-12-05 12:05) — Re-planning the release order (no code today yet).** Nagesh is reviewing every open item (Release 10K remainder, 10L, and the pre-beta plans: chat pop-up window, posting wizard, 10E+V1, 10I, 10F, 10G, 9H, 9C.1, 9I, ToS v2.0, small fixes) and will send his order; James then re-arranges for dependencies, prod risk and effort (production is live). 10K branch unchanged (local, not pushed); #10 click-test still pending.
 
@@ -752,6 +755,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-05 17:25) Beta coverage check** `f45e842`: all tester rows (mapit.xlsx + agency PDF; N+A sheet as reference only) mapped vs backlog, CONTEXT decisions, wizard brief, chat pop-up → `docs/technical/beta-coverage-2026-12.md`; docs/index.html entry.
+- ✅ **(2026-12-05) CLAUDE.md Rule 3 extended** (Nagesh): judge each feedback comment (genuine vs misunderstanding), check earlier plans, flag clashes, show the mapping before coding. Also saved in James's memory.
+- ✅ **(2026-12-05) Shareable HTML for Arun** `ac2de5a`: `docs/technical/beta-coverage-2026-12.html` (standalone, phone + print friendly, no code names, no tester PII; section 3 = 4 clash questions).
 - ✅ **(2026-12-04) 10J www check PASSED (Nagesh):** Marketing Reports, Review listings menu, Admin → Feedback (3 Dec entries).
 - ✅ **(2026-12-04) Beta decisions recorded** from Nagesh + Arun's sheet ("Crowd test Arun and Nags Comments.xlsx", Digital marketing\Crowd test result, not in git) → beta plan `8bf4955`; S1 = 30 days; 10K/10L split; review promise 12 h; B22 hide empty.
 - ✅ **(2026-12-04) 10K S1** `771b81e`: logout revokes this device's Supabase session (scope local; refresh-token fallback); refresh keeps the tab's user (sessionStorage mapit_active_uid); menu Sign out (forgets) + 🔁 Switch user (keeps); saved accounts forgotten after 30 days unused; picker ✕ revokes; page renews tokens before the 1-h expiry + retries once on 401. `npm run uat:signout` 11/11 → 16/16 with B3; uat:admin 19/19. Nagesh click-test PASS.
@@ -1610,8 +1616,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **Release 10K — beta fixes** | ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
-| **Release order re-plan (2026-12-05)** | ⏳ Waiting on Nagesh's review of all open items | Context.md | James then checks dependencies/prod risk/effort and proposes the final order |
+| **Release 10K — beta fixes** | ⏸ ON HOLD 2026-12-05 pending coverage review (proposed remainder: B14, B11, ER_02, B22 display; D7/ER_18 clash; ER_14 reproduce) · was ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
+| **Beta coverage check (2026-12-05)** | ✅ Built; ⏳ Nagesh + Arun review + answer 4 clashes | `docs/technical/beta-coverage-2026-12.md/.html`, CLAUDE.md, docs/index.html | Commits `f45e842`, `ac2de5a`; 10K remainder ON HOLD until reviewed |
+| **Release order re-plan (2026-12-05)** | ⏳ Waiting on Nagesh + Arun (now driven by the coverage check) | Context.md | James then checks dependencies/prod risk/effort and proposes the final order |
 | **Release 10J — marketing reports** | ✅ LIVE 2026-12-03 (PR #45 `5fa5360`; prod 024 + backfill first; smoke:prod 17/17) | `database/migrations/024-report-events.sql`, `database/scripts/{024-rollback,10j-backfill-report-events}.sql`, `src/utils/reportEvents.js`, `src/routes/{reports,review,auth}.js`, `src/server.js`, `public/admin.html`, `public/js/{admin-reports,auth,gallery}.js`, `public/index.html`, `scripts/uat/reports.suite.js` | uat:reports 36/36 |
 | **Release 10H — admin role** | ✅ LIVE 2026-11-29 (PR #44 `a55deaa`; prod 023 + 2 admin rows first; smoke:prod 17/17); ⏳ Arun www check | `database/migrations/023-staff-admin-role.sql`, `database/scripts/{023-rollback,10h-seed-admins}.sql`, `src/middleware/auth.js`, `src/routes/{admin,auth,listings,review}.js`, `public/js/gallery.js`, `public/review.html`, `scripts/uat/admin-role.suite.js`, `CLAUDE.md` | One release; SQL-managed admins; Transfer route removed; prod 023 + rows BEFORE merge |
 | **Release 10D + 10D.1** | ✅ LIVE 2026-11-29 (PR #42 `248a109`, PR #43 `5fe0b8b`; smoke:prod 17/17) | `src/utils/priceRange.js`, `src/routes/listings.js`, `src/server.js`, `public/js/{pricefilter,config,core,map,listings,controls,auth}.js`, `public/css/app.css` | Better Stack on /health/db |
@@ -1837,6 +1844,10 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+docs/technical/beta-coverage-2026-12.md — 2026-12-05: NEW, beta comments vs earlier plans (verdict per row, clashes, plan changes).
+docs/technical/beta-coverage-2026-12.html — 2026-12-05: NEW, shareable HTML version for Arun.
+CLAUDE.md — 2026-12-05: Rule 3 feedback-check lines + version note.
+docs/index.html — 2026-12-05: beta-coverage entry (html + md).
 database/migrations/025-email-registered.sql + database/scripts/025-rollback.sql — 2026-12-04 (10K B3): email_registered(email) server-only; run on UAT only.
 src/routes/auth.js — 2026-12-04 (10K): /logout revokes session (scope local, refresh-token fallback, refreshLimiter); /signup 409 email_registered.
 public/js/core.js — 2026-12-04 (10K S1): 30-day forget, active uid per tab, renewSession/ensureFreshSession, revokeSessionOnServer; api() renews + retries once on 401, errors carry .code.
@@ -2347,6 +2358,8 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⚠️ (2026-12-05) 4 clashes between 4 Dec beta decisions and earlier decisions/code** — ER_18 free text ↔ 10C codes-only (PII, needs migration); D8 email ↔ existing "Report submitted" toast; D7 ↔ chat input already sends on Enter (mp_84 = "I'm interested" textarea); ER_17/30 ↔ F16 (Arun removed "Use My Current Location", Jul). Nagesh + Arun to answer.
+- **ℹ️ (2026-12-05) Beta source files hold tester names/emails** (`C:\dev\mapit\Digital marketing\Crowd test result\`) — never copy into git; docs use row IDs only.
 - **ℹ️ (2026-12-05) Chat pop-up window (Batch 3, design agreed 2026-10-24) has NO release slot** — B10 (chat below the listing) and ER_29 depend on it; slot in the re-order.
 - **ℹ️ (2026-12-05) backlog.md is partly stale:** §3 "MapIt never renews its sign-in token" is fixed by 10K S1; §2 "DB-aware /health" shipped in 10D (/health/db). Mark both done in the 10K docs commit.
 - **ℹ️ (2026-12-05) Admin "₹ ₹" price still present** (public/admin.html:749 and :1103) — ~10 min fix, slot TBD.
@@ -3153,6 +3166,13 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-05 17:25):**
+1. ⏳ Nagesh: share `docs/technical/beta-coverage-2026-12.html` with Arun; both answer the 4 clashes (section 3) and agree the plan changes (section 4).
+2. ⏳ Nagesh: click-test #10 ("Under review, 12 hours"; `node -r dotenv/config src/server.js`).
+3. ⏳ Nagesh: recreate B7/B8/B9/B12/B19/B20, ER_14 (on www), MP_35/Mp_23/mp_75 from recordings.
+4. James: re-plan the rest of 10K from the answers (proposed: B14, B11 counter, ER_02, B22 display) → build → release steps (docs incl. CLAUDE.md 11→13 scripts + stale backlog lines, push, uat, PROD 025 explicit go, PR, smoke:prod).
+5. Then the agreed order (proposed: chat pop-up 10M → wizard + 10E + V1 block → 10L with 9H/D1 + D2 with review checks). 🔔 CSP reminder stays.
 
 **⬅ NOW (2026-12-05 12:05 — planning, no code):**
 1. ⏳ **Nagesh: review + re-order** the open items (10K remainder, 10L, chat window, wizard, 10E+V1, 10I, 10F, 10G, 9H, 9C.1, 9I, ToS v2.0, admin user lookup, review-mistake alert, small fixes) — full list given by James 2026-12-05 (sections: feature releases / decisions / small fixes / security-ops / manual).
