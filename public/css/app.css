@@ -251,12 +251,12 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 /* My Listings card (Release 10B): views top-right, action buttons in one row below */
 .my-card{flex-wrap:wrap;}
 .my-views{flex-shrink:0;align-self:flex-start;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
-.my-actions{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;} /* 10K: spread out, Del left, Edit right */
+.my-actions{flex-basis:100%;padding-left:74px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;} /* 10K: under the text (74px = .my-left 64 + card gap 10), Del left, Edit right */
 /* 10K click-test: status under the picture, bigger icon (My Listings) */
 .my-left{flex-shrink:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;}
 .my-status{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2;}
-.my-status-ico{font-size:18px;line-height:1;}
-.my-status-lbl{font-size:11px;font-weight:600;overflow-wrap:anywhere;}
+.my-status-ico{font-size:26px;line-height:1;}
+.my-status-lbl{font-size:12px;font-weight:600;overflow-wrap:anywhere;}
 /* Session 9L — reviewer's reason on a sent-back listing (My Listings) */
 .rev-reason{margin-top:5px;padding:6px 8px;border-radius:7px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);font-size:12px;line-height:1.4;color:var(--text);overflow-wrap:anywhere;}
 .rev-reason.no{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35);}
