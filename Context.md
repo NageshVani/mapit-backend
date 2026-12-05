@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-05 18:26 (UAE), checkpoint (**#10 click-test PASSED after Nagesh's changes: review promise back to 4 hours; My Listings card = grid (status icon + label under the picture, buttons right under the text: Del · Sold · Edit). Commits `47636d8`, `5155ac4`, `e8eb25d`. Rest of 10K still ON HOLD pending the coverage review + 4 clashes.**)
+- **Last updated:** 2026-12-05 19:08 (UAE), checkpoint (**END OF DAY: doc fixes done — CLAUDE.md 13 scripts in load order; backlog marks /health/db, token renewal, admin role done (`dae7bc6`); feedback change log = PLACEHOLDER in backlog §2, decide later (`791f147`); settings.local.json never committed. Rest of 10K still ON HOLD pending the coverage review + 4 clashes.**)
+- **Last updated (previous):** 2026-12-05 18:26 (UAE), checkpoint (**#10 click-test PASSED after Nagesh's changes: review promise back to 4 hours; My Listings card = grid (status icon + label under the picture, buttons right under the text: Del · Sold · Edit). Commits `47636d8`, `5155ac4`, `e8eb25d`. Rest of 10K still ON HOLD pending the coverage review + 4 clashes.**)
 - **Last updated (previous):** 2026-12-05 17:25 (UAE), checkpoint (**Beta coverage check done: every crowd-test comment mapped vs earlier plans (docs/technical/beta-coverage-2026-12.md + .html for Arun); new CLAUDE.md Rule 3 feedback check; 4 clashes (ER_18, D8, D7, ER_17/30) await Nagesh + Arun; rest of 10K ON HOLD. Commits `f45e842`, `ac2de5a` (local, not pushed).**)
 - **Last updated (previous):** 2026-12-05 12:05 (UAE), checkpoint (**Planning only: full open-item list by release + pre-beta plans (chat pop-up has no slot); Nagesh re-orders, James then reviews for dependencies/risk/effort. 10K branch unchanged; #10 click-test pending.**)
 - **Last updated (previous):** 2026-12-04 17:20 (UAE), END OF DAY checkpoint (**Release 10K in progress on `feat/release-10k-beta-fixes` (local, NOT pushed, 9 commits): S1, B3 (+ migration 025 on UAT), B4, B5, category reset/disable done + click-tested; #10 "Under review 12 hours" committed `75663ce`, ⏳ Nagesh click-test PLACEHOLDER. B8 not reproduced (likely B5). Tomorrow: #10 click-test → B22 → B11 → D7 → ER_02 → ER_18 → ER_14 → B14.**)
@@ -172,6 +173,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-05 19:08, END OF DAY) — 10K remainder still waits for Nagesh + Arun's coverage review (4 clashes: ER_18, D8, D7, ER_17/30).** Today's doc fixes done (CLAUDE.md 13 scripts, stale backlog lines). Feedback change log parked as a backlog placeholder. Tomorrow: /resume; non-blocked option = admin "₹ ₹" fix.
 
 **NOW (2026-12-05 18:26) — #10 done (click-tested); waiting on Nagesh + Arun for the beta coverage review** (4 clashes: ER_18, D8, D7, ER_17/30; trimmed 10K remainder B14, B11, ER_02, B22 display; order chat pop-up 10M → wizard + 10E + V1 → 10L). Re-send the updated HTML (4 hours) to Arun if already shared.
 
@@ -758,6 +761,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-05 19:08) Doc fixes** `dae7bc6`: CLAUDE.md frontend rule = 13 scripts in load order (+ pricefilter, back; admin-reports.js only in admin.html); backlog marks DB-aware /health (10D /health/db), token renewal (10K S1) and admin role (10H) done.
+- ✅ **(2026-12-05 19:08) Feedback change log placeholder** `791f147`: backlog §2 entry with options A/B/C (A recommended: docs/technical/feedback-log.md, FB-YYYY-NNN, no PII, Rule 3 line). Decide later.
+- ✅ **(2026-12-05) settings.local.json unstaged**; James memory: never stage/commit it.
 - ✅ **(2026-12-05) #10 click-test PASSED (Nagesh)** after 3 rounds: `47636d8` 4 hours everywhere (REVIEW_HOURS=4, welcome, post note, User Guide, API, admin email) + status under picture + buttons Del→Edit; `5155ac4` buttons under the text, icon 26 px, label 12 px; `e8eb25d` card as CSS grid (no gap above buttons). app.css ?v=10k5, config.js ?v=10k2, listings.js ?v=10k3.
 - ✅ **(2026-12-05) #10 click-test (Nagesh):** 7, 8, 11, 12 PASS; changes asked → 4 hours everywhere + My Listings card layout. Built; before shot `docs/screenshots/10K/10-before-my-listings.png`; ⏳ Nagesh re-test + after shot.
 - ✅ **(2026-12-05 17:25) Beta coverage check** `f45e842`: all tester rows (mapit.xlsx + agency PDF; N+A sheet as reference only) mapped vs backlog, CONTEXT decisions, wizard brief, chat pop-up → `docs/technical/beta-coverage-2026-12.md`; docs/index.html entry.
@@ -1621,6 +1627,7 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Feedback change log (idea 2026-12-05)** | ⏸ PLACEHOLDER — decide later | `docs/technical/backlog.md` §2 | Options A (md log in git, recommended) / B (DB table + Admin UI) / C (A now, column later) |
 | **Release 10K — beta fixes** | ⏸ ON HOLD 2026-12-05 pending coverage review · #10 ✅ click-tested (4 h + card layout) (proposed remainder: B14, B11, ER_02, B22 display; D7/ER_18 clash; ER_14 reproduce) · was ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
 | **Beta coverage check (2026-12-05)** | ✅ Built; ⏳ Nagesh + Arun review + answer 4 clashes | `docs/technical/beta-coverage-2026-12.md/.html`, CLAUDE.md, docs/index.html | Commits `f45e842`, `ac2de5a`; 10K remainder ON HOLD until reviewed |
 | **Release order re-plan (2026-12-05)** | ⏳ Waiting on Nagesh + Arun (now driven by the coverage check) | Context.md | James then checks dependencies/prod risk/effort and proposes the final order |
@@ -1849,6 +1856,8 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+CLAUDE.md — 2026-12-05 (`dae7bc6`): "11 plain scripts" → 13 in load order (config → core → auth → map → listings → chat → post → controls → pricefilter → gallery → account → back → main).
+docs/technical/backlog.md — 2026-12-05 (`dae7bc6`, `791f147`): /health/db, token renewal, admin role marked ✅; new placeholder "Feedback change log" in §2.
 public/js/config.js — 2026-12-05 (10K #10): REVIEW_HOURS 12 → 4.
 public/js/listings.js — 2026-12-05 (10K #10): My Listings card: .my-left (picture + status icon/label), reason/expiry line under price, buttons Del · Renew · Sold · Edit.
 public/css/app.css — 2026-12-05 (10K #10): .my-card grid (left | info | views / left | actions), .my-left/.my-status*, .my-actions space-between.
@@ -2368,6 +2377,8 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-05) `.claude/settings.local.json` is tracked in git** but must never be committed (Nagesh) → shows as modified in git status. Optional later: .gitignore + `git rm --cached` (removes it from the repo / Arun's clone on pull).
+- ✅ RESOLVED 2026-12-05 (`dae7bc6`): "backlog.md partly stale" and "CLAUDE.md 11 scripts out of date" below.
 - **ℹ️ (2026-12-05) #10 "after" screenshot not saved** (Rule 13) — take one of My Listings at 100% on uat after the 10K merge → docs/screenshots/10K/10-after-my-listings.png.
 - **⚠️ (2026-12-05) 4 clashes between 4 Dec beta decisions and earlier decisions/code** — ER_18 free text ↔ 10C codes-only (PII, needs migration); D8 email ↔ existing "Report submitted" toast; D7 ↔ chat input already sends on Enter (mp_84 = "I'm interested" textarea); ER_17/30 ↔ F16 (Arun removed "Use My Current Location", Jul). Nagesh + Arun to answer.
 - **ℹ️ (2026-12-05) Beta source files hold tester names/emails** (`C:\dev\mapit\Digital marketing\Crowd test result\`) — never copy into git; docs use row IDs only.
@@ -2661,6 +2672,8 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-05, Nagesh) Feedback change log = placeholder, decide later.** Need: every feedback-driven change logged (judgement, earlier decision checked, release + commit) so later feedback is checked against it too. Supabase `feedback` table only has status new/reviewed/resolved. James recommends A (markdown log in git: no migration, readable each session, no PII); B (DB table + Admin UI) = own release.
+- **(2026-12-05, Nagesh) `.claude/settings.local.json` stays out of every commit** (personal local permissions); commit with explicit paths.
 - **(2026-12-05, Nagesh + Arun) Review promise back to 4 hours** (12 h from 4 Dec dropped: too slow). REVIEW_HOURS = 4; all fixed texts reverted. Toasts keep 7 s. **My Listings card (click-test #10):** status icon + label under the picture (18 px icon), "usually live" line moves up, buttons spread out: Del left · (Renew) · Sold · Edit right.
 - **(2026-12-05, Nagesh) Beta comments are checked before any build (CLAUDE.md Rule 3, new lines):** some students misunderstood posting → review → approval and filled Post a listing haphazardly; many points may be covered by plans made before 3 Dec. Each comment is judged (genuine vs misunderstanding) and mapped against earlier plans first; clashes with earlier decisions go to Nagesh + Arun. Nagesh + Arun's comments sheet is **reference only** (testers raised genuine issues too). Result: `docs/technical/beta-coverage-2026-12.md`. Clashes found: ER_18 free text ↔ 10C codes-only; D8 email ↔ existing in-app toast; D7 ↔ chat already sends on Enter (mp_84 = "I'm interested" note); ER_17/30 ↔ F16 (no current-location button). Rest of 10K on hold until Nagesh reviews the page.
 - **(2026-12-05, Nagesh) Release order to be re-planned:** Nagesh reviews all open items (pre-beta + beta) and re-orders; James then re-arranges by ease of building and priority (production is live). James suggested: chat pop-up as its own release (**10M**) right after 10K, before 10L; ₹ ₹ admin fix (10 min) into 10K. Not decided yet.
@@ -3178,6 +3191,13 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-05 19:08, END OF DAY — tomorrow start with /resume):**
+1. ⏳ Nagesh + Arun: review `docs/technical/beta-coverage-2026-12.html` (re-send: 4 hours); answer the 4 clashes + agree section 4.
+2. ⏳ Nagesh: recreate B7/B8/B9/B12/B19/B20, ER_14 (www), MP_35/Mp_23/mp_75 from recordings.
+3. James (not blocked): admin "₹ ₹" fix (public/admin.html:749, :1103), if Nagesh agrees to put it in 10K.
+4. James: rest of 10K from the answers (proposed B14, B11 counter, ER_02, B22 display) → release steps (push, uat + #10 after-shot, PROD 025 explicit go, PR, smoke:prod).
+5. Later: decide the feedback change log placeholder (A/B/C). Then the agreed order (chat pop-up 10M → wizard + 10E + V1 → 10L). 🔔 CSP reminder stays.
 
 **⬅ NOW (2026-12-05 18:26):**
 1. ⏳ Nagesh + Arun: review `docs/technical/beta-coverage-2026-12.html` (re-send: now says 4 hours); answer the 4 clashes (section 3) + agree section 4.
