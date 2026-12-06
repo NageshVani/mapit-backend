@@ -3201,6 +3201,11 @@ session-log.html           — Session 7: 6 historical session entries imported;
 
 ## 🔜 Next Steps (Queued)
 
+**⬅ NOW (2026-12-06, after the uat merge) — PLACEHOLDERS (Nagesh: hold):**
+- ⏸ **PLACEHOLDER — 4 clash answers** (ER_18, D8, D7, ER_17/30) from Nagesh + Arun; rest of 10K waits on them.
+- ⏸ **PLACEHOLDER — `npm run uat:signout` on the uat deployment** — HOLD until Nagesh says go. uat = `1848ed6` (10K so far, Vercel success; ⏳ Nagesh checks admin prices, phone Back, sign-out, #10 after-shot on uat).
+- ▶ Current work: review of the lean CLAUDE.md proposal (C:\dev\mapit\MapIt-Claude-config) — review only, no changes in the repo.
+
 **⬅ NOW (2026-12-06 10:44):**
 1. ⏳ Nagesh + Arun: review `docs/technical/beta-coverage-2026-12.html` (re-send: 4 hours); answer the 4 clashes (ER_18, D8, D7, ER_17/30) + agree section 4.
 2. ⏳ Nagesh: recreate B7/B8/B9/B12/B19/B20, ER_14 (www), MP_35/Mp_23/mp_75 from recordings.
