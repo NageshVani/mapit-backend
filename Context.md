@@ -174,6 +174,8 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-06 10:38) — Admin "₹ ₹" fix DONE in 10K** (Nagesh chose option B: same price text as the map). public/admin.html: new `admPriceText()` (mirrors priceText/isRental in core.js — keep in step; "Price on request", "/mo" for rent, legacy "Negotiable" appended); Reports card + Cleanup list use it. Inline script → no ?v= bump. Localhost click-test PASSED (Nagesh). Screenshots `docs/screenshots/10K/admin-price-before-1280.png` (www) + `admin-price-after-1280.png` (localhost). Rest of 10K still waits for the 4 clash answers.
+
 **NOW (2026-12-05 19:08, END OF DAY) — 10K remainder still waits for Nagesh + Arun's coverage review (4 clashes: ER_18, D8, D7, ER_17/30).** Today's doc fixes done (CLAUDE.md 13 scripts, stale backlog lines). Feedback change log parked as a backlog placeholder. Tomorrow: /resume; non-blocked option = admin "₹ ₹" fix.
 
 **NOW (2026-12-05 18:26) — #10 done (click-tested); waiting on Nagesh + Arun for the beta coverage review** (4 clashes: ER_18, D8, D7, ER_17/30; trimmed 10K remainder B14, B11, ER_02, B22 display; order chat pop-up 10M → wizard + 10E + V1 → 10L). Re-send the updated HTML (4 hours) to Arun if already shared.
@@ -2384,7 +2386,7 @@ session-log.html           — Session 7: 6 historical session entries imported;
 - **ℹ️ (2026-12-05) Beta source files hold tester names/emails** (`C:\dev\mapit\Digital marketing\Crowd test result\`) — never copy into git; docs use row IDs only.
 - **ℹ️ (2026-12-05) Chat pop-up window (Batch 3, design agreed 2026-10-24) has NO release slot** — B10 (chat below the listing) and ER_29 depend on it; slot in the re-order.
 - **ℹ️ (2026-12-05) backlog.md is partly stale:** §3 "MapIt never renews its sign-in token" is fixed by 10K S1; §2 "DB-aware /health" shipped in 10D (/health/db). Mark both done in the 10K docs commit.
-- **ℹ️ (2026-12-05) Admin "₹ ₹" price still present** (public/admin.html:749 and :1103) — ~10 min fix, slot TBD.
+- ✅ RESOLVED 2026-12-06 (10K): Admin "₹ ₹" price (public/admin.html Reports + Cleanup) — now `admPriceText()`, same text as the map.
 - **⚠️ (2026-12-04) Migration 025 on UAT only** — run on PROD (Nagesh, explicit go) BEFORE the 10K PR merges, then schema inventory both. Code falls back safely if missing.
 - **⚠️ (2026-12-04) Found + fixed in 10K S1:** prod /api/auth/logout never revoked the user's session (B2 real), and the page never renewed tokens (calls failed after 1 h — may explain B7 "My Listings unstable"). Live until 10K ships.
 - **ℹ️ (2026-12-04) B8 not reproduced** (desktop + phone headless, nickname save + clicks): no navigation. Likely a back gesture → covered by B5. Nagesh to check recording mp_83.

@@ -461,6 +461,19 @@ function fmtPrice(p){
   if(p>=1000)     return `₹${(p/1000).toFixed(0)}K`;
   return `₹${p}`;
 }
+// Release 10K — same price text as the map (priceText/isRental in
+// public/js/core.js; admin.html does not load core.js, so keep the two in step).
+// price_label already holds "₹1.2L" from the post form, so it is never
+// prefixed again; only a legacy extra such as "Negotiable" is appended.
+const ADM_RENT_RE = /per\s*month|\/\s*month|monthly/i;
+function admPriceText(l){
+  if(!l || !(l.price>0)) return 'Price on request';
+  const label = String(l.price_label||'').trim();
+  const rent  = l.category==='re' && (l.details?.transaction_type==='Rent' || ADM_RENT_RE.test(label));
+  let txt = fmtPrice(l.price) + (rent ? '/mo' : '');
+  if(label && !label.startsWith('₹') && !ADM_RENT_RE.test(label)) txt += ' ' + label;
+  return txt;
+}
 
 // ═══════════════════════════════════════════════
 // ACCESS CHECK — reuses the same mapit_sessions (shared-device) store the
@@ -746,7 +759,7 @@ async function loadReportsQueue(){
         ${r.note?`<div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5;">"${escapeHtmlAdm(r.note)}"</div>`:''}
         ${listing ? `<div class="admin-item-meta">
           <span>${escapeHtmlAdm(listing.subcategory||listing.category)}</span>
-          <span>₹ ${escapeHtmlAdm(listing.price_label||fmtPrice(listing.price))}</span>
+          <span>${escapeHtmlAdm(admPriceText(listing))}</span>
           <span>👤 Seller ${escapeHtmlAdm(listing.profiles?.full_name||'Unknown')}</span>
           <span>📍 ${escapeHtmlAdm(listing.address||'No address')}</span>
           <span>● ${escapeHtmlAdm(listing.status)}</span>
@@ -1100,7 +1113,7 @@ function clnItemHtml(l, sub){
         <div class="admin-item-title">${SUBCAT_EMOJI[l.subcategory]||CAT_EMOJI[l.category]||'📦'} ${escapeHtmlAdm(l.title)}</div>
         <div class="admin-item-meta">
           <span>${escapeHtmlAdm(l.subcategory||l.category)}</span>
-          <span>₹ ${escapeHtmlAdm(l.price_label||fmtPrice(l.price))}</span>
+          <span>${escapeHtmlAdm(admPriceText(l))}</span>
           <span>👤 ${escapeHtmlAdm(l.profiles?.full_name||'Unknown')}</span>
           <span style="color:var(--muted);">${sub}</span>
         </div>
