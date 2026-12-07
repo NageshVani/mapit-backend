@@ -204,8 +204,14 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   none on 2/4 Dec), then the existing admin bulk-delete from the www/admin console
   (`POST /api/listings/cleanup/bulk-delete`) → "8 listing(s) deleted", 0 failed. Photos removed from
   Storage, chats/saved/reports cascaded, close reason `admin_cleanup`. Refs: MP-BLR-489GV6, T75V8M,
-  2VGMB8, NM3V47, FQW3BT, AE97AE, XPGQDK, DK23JZ. Open: their `report_events` 'listing_approved' rows
-  (Marketing Report) and the tester accounts (signups) — Nagesh to decide.
+  2VGMB8, NM3V47, FQW3BT, AE97AE, XPGQDK, DK23JZ.
+  Follow-up the same day: `database/scripts/2026-12-07-remove-beta-report-events.sql` run on PROD by
+  Nagesh — 4 'listing_approved' rows deleted (report_events ids 4, 6, 7, 8; the other 4 listings were
+  never approved, so had none), check = 0. Tester accounts KEPT (Nagesh: they may post genuine listings).
+  Daily view totals can't be split per listing → Marketing Reports start date 7 Dec.
+- ⏳ **Supabase auth-email templates: add the MapIt logo header** (2026-12-07, after the brand release
+  went live): manual Supabase dashboard step, steps in `docs/technical/supabase-email-templates.md`,
+  UAT first, then PROD. Owner: Nagesh.
 
 ## History (moved out of CLAUDE.md v4.1, done long ago)
 - `UPDATE invite_codes SET code = trim(code) WHERE code != trim(code);`: prototype clean-up, done.
