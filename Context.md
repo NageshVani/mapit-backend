@@ -10,7 +10,9 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-06 10:44 (UAE), checkpoint (**Admin "₹ ₹" fix DONE in 10K (`529926e`, local, not pushed): option B — `admPriceText()` in admin.html, same price text as the map; localhost click-test PASSED (Nagesh); before/after screenshots saved. Local server stopped. Rest of 10K still ON HOLD pending the 4 clash answers.**)
+- **Last updated:** 2026-12-06 21:29 (UAE), checkpoint (**END OF DAY: NEW PRIORITY (Nagesh) — 'Whole city' as the default search radius, first thing tomorrow (today 5 km: core.js:117 rad:5, index.html:523 label + :528 'on' button). Also: 4 clashes ANSWERED by Nagesh (ER_18 codes only · D8 on-screen only · D7 Enter sends, keep in chat pop-up · ER_17/30 current-location button YES, on the Home location step). 10K remainder approved: B11 (10–2000) → B22 (show only > 0) → B14 (edit name + pin, active-location refresh) ; ER_02 waits for Nagesh's recreation. uat checks PASSED (admin prices, B5, S1) + #10 after-shot saved. No code today.**)
+- **Last updated (previous):** 2026-12-06 12:35 (UAE), checkpoint (**CLAUDE.md v6 INSTALLED: 193 → 47 lines + 6 path-scoped rules + 2 skills + 5 hooks. Nagesh's draft reviewed + fixed (backup C:\dev\mapit\MapIt-Claude-config-original), all 4 hooks proven live, committed `9c07469` on `docs/claude-md-v6` (pushed) → merged into uat `61054a9` (Vercel success) → uat merged into 10K `ee17728` (local, not pushed). Earlier: uat = 10K so far (`1848ed6`). Placeholders: 4 clash answers; uat:signout on hold.**)
+- **Last updated (previous):** 2026-12-06 10:44 (UAE), checkpoint (**Admin "₹ ₹" fix DONE in 10K (`529926e`, local, not pushed): option B — `admPriceText()` in admin.html, same price text as the map; localhost click-test PASSED (Nagesh); before/after screenshots saved. Local server stopped. Rest of 10K still ON HOLD pending the 4 clash answers.**)
 - **Last updated (previous):** 2026-12-05 19:08 (UAE), checkpoint (**END OF DAY: doc fixes done — CLAUDE.md 13 scripts in load order; backlog marks /health/db, token renewal, admin role done (`dae7bc6`); feedback change log = PLACEHOLDER in backlog §2, decide later (`791f147`); settings.local.json never committed. Rest of 10K still ON HOLD pending the coverage review + 4 clashes.**)
 - **Last updated (previous):** 2026-12-05 18:26 (UAE), checkpoint (**#10 click-test PASSED after Nagesh's changes: review promise back to 4 hours; My Listings card = grid (status icon + label under the picture, buttons right under the text: Del · Sold · Edit). Commits `47636d8`, `5155ac4`, `e8eb25d`. Rest of 10K still ON HOLD pending the coverage review + 4 clashes.**)
 - **Last updated (previous):** 2026-12-05 17:25 (UAE), checkpoint (**Beta coverage check done: every crowd-test comment mapped vs earlier plans (docs/technical/beta-coverage-2026-12.md + .html for Arun); new CLAUDE.md Rule 3 feedback check; 4 clashes (ER_18, D8, D7, ER_17/30) await Nagesh + Arun; rest of 10K ON HOLD. Commits `f45e842`, `ac2de5a` (local, not pushed).**)
@@ -174,6 +176,31 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-07, late) — Release 10K BUILD DONE (except ER_02, waits for Nagesh's recreation); release steps started (Nagesh: "start the release steps").** All three click-tested and PASSED by Nagesh on localhost:
+- **B11** `0ab01b8` — feedback 10–2000 characters: hint "At least 10 characters" / "N more characters needed" (trimmed count, same as the server), toast says how many more, box + server max 2000 (server now refuses > 2000; TEXT column, no migration). ?v= app.css 10k7, account.js 10k1. Screenshots `docs/screenshots/10K/b11-feedback-{short,ok}-phone-{before,after}.png`.
+- **B22** `751eb7f` — number details shown only when > 0: `hasDetail()` in config.js used by the listing panel, hover card and auto description; price and Floor Number (0 = ground floor) excluded; number inputs `step="any"` so 0.5 is valid. ?v= config 10k3, map 10k1, listings 10k6, post 10k3. Screenshots `b22-{panel,hovercard}-desktop-{before,after}.png`.
+- **B14** `1e012e7` — ✏️ edits name AND pin in the Add Location panel (edit mode, Save Changes / Cancel edit); moving the ACTIVE location updates header, marker, circle, map, listings (also fixes: rename left the old name in the top bar); PUT /api/pins/:id validates lat/lng like POST; rename pop-up removed; User Guide step "Edit or move one". ?v= app.css 10k8, post 10k4, controls 10k6. Screenshots `b14-pins-phone-{before,after}.png`, `b14-edit-form-phone-after.png`, `b14-map-after-move-phone-after.png`.
+- Release steps: push 10K → merge into uat → `uat:signout` on uat → Nagesh's uat check + Nagesh/Arun sign-off → **PROD migration 025 (Nagesh) BEFORE the PR** + schema inventory compare → PR uat → main → smoke:prod + www check → User Guide shots retake (still "5 km").
+
+**NOW (2026-12-07, evening UAE) — BRAND LOGO RELEASE LIVE ON PRODUCTION (PR #46 merged by Nagesh, `npm run smoke:prod` 17/17 PASS). Back to Release 10K.**
+- What shipped (branch `feat/brand-logo` from main, commits d51de78 + 13b2d66, Option A = separate small release, not 10K): MapIt pin logo beside the wordmark in 10 places: top bar desktop/phone, sign-in pop-up (pin hides on Create Account like the wordmark), loading screen, who's-using picker, User Guide, admin + review (now serif wordmark, Nagesh's decision), empty list (pin replaces 📍), **Post a Listing header "Post a Listing on [pin] MapIt"** (added during Nagesh's click-test; pin replaces 📍 so only one pin shows), and all 4 Resend emails via `withBrandHeader()` in src/utils/email.js (image https://www.mapit.co.in/email-logo.png, verified 200 on www). New files public/mapit-icon.svg (~20 KB), public/email-logo.png (440×142). ?v= app.css brand2, auth/listings brand1.
+- Screenshots: `docs/screenshots/brand/` 01-topbar-{desktop,phone}, 02-signin-phone, 02b-create-account-phone, 03-loading-phone, 04-whoami-phone, 05-guide-phone, 08-admin-desktop, 08-review-desktop, 09-empty-list-phone, 10-post-title-{desktop,phone} — each `-before` / `-after`.
+- Click-tests: localhost PASSED + uat PASSED (Nagesh). Note: localhost/production keep the single "Sign Out & Switch User" button — the split Switch user / Sign out menu is 10K (commit 771b81e), not a bug.
+- Merges back: main → uat (80bf090, no conflicts) and main → feat/release-10k-beta-fixes (4e0325e; ?v= conflicts resolved to app.css 10k6, auth 10k8, listings 10k5; listings.js keeps BOTH the logo empty state and "in the whole city"). uat itself got feat/brand-logo earlier as 29d347e (tags app.css 10k5b2, auth 10k7b1, listings 10k3b1).
+- ⏳ Nagesh: Supabase auth-email templates (signup code, magic link, reset) — prepend the header per docs/technical/supabase-email-templates.md, UAT first, then PROD. Check the logo header in the next real MapIt email.
+- **PROD DB (SQL Editor, run by Nagesh, 2026-12-07): database/scripts/2026-12-07-remove-beta-report-events.sql** — Step 1 preview 4 rows, Step 2 DELETE returned 4 (report_events ids 4, 6, 7, 8 = 'listing_approved' for 4 of the 8 deleted 3-Dec beta listings; the other 4 were never approved, so they had no event), Step 3 check = 0. Daily view totals (listing_view_daily) can't be split per listing → suggestion: Marketing Reports start date 7 Dec.
+- Next (10K): B11 feedback 10–2000 + counter, B22 number only when > 0, B14 edit saved location, ER_02 (waits for Nagesh's recreation), uat:signout (Nagesh's go), PROD migration 025 before the 10K PR. 10K branch not pushed yet.
+
+**NOW (2026-12-07, Nagesh on a break) — Logo: all 9 places APPROVED (Nagesh + Arun, mockups page https://claude.ai/artifact/NgRnjRuVznQCQWRNFqKGJZ).** Next: branch `feat/brand-logo` from main (Option A, separate small release) → build 1–9 (icon SVG shrunk to ~20 KB, email-logo.png 440 px, scratchpad sources: brand-mockups.js / mapit-icon.svg / email-logo.png) → localhost click-test → uat → PR. Open: Admin/Review wordmark serif switch (James recommends yes). ⏳ Nagesh: run database/scripts/2026-12-07-remove-beta-report-events.sql on PROD (preview → delete → check = 0), send counts. Tester accounts KEPT (decision). Beta CSV moved out of the repo.
+
+**NOW (2026-12-07, later) — PROD: 8 crowd-beta test listings (3 Dec IST) DELETED by Nagesh** via the admin bulk-delete from the www/admin console (8 deleted, 0 failed; details + refs in backlog §5). A new real listing appeared on prod today (7 Dec, active), untouched. Open decisions: delete their report_events 'listing_approved' rows (James recommends yes) and the tester accounts? Logo mockups page for Nagesh + Arun: https://claude.ai/artifact/NgRnjRuVznQCQWRNFqKGJZ (9 places, Option A = separate branding release from main, branch `feat/brand-logo` after sign-off). Beta CSV with tester nicknames sits in docs/other/ — never commit; Nagesh to move it.
+
+**NOW (2026-12-07) — 10K Whole-city default radius DONE (localhost click-test PASSED, Nagesh); next: logo/brand review (new priority, Nagesh: digital marketing started on Instagram today).** Changes: core.js `rad:WHOLE_CITY_KM`; index.html chip label "whole city" + 'on' tick moved; gallery.js frames the map on the radius right after initMap (no animation); controls.js loadAndRenderPins uses fitMapToRadius instead of fixed zoom 14; listings.js header "in the whole city" (was hard-coded "Bangalore"). ?v= core 10k3, listings 10k4, controls 10k5, gallery 10k3. Screenshots `docs/screenshots/10K/whole-city-{before,after}-{desktop-1280,phone-390}.png` (UAT: 9 listings at 5 km → 33 whole city). Backlog §3: 50-listing cap, remember radius, User Guide shots. Logo files: `C:\dev\mapit\Logo design\Claude design` (MapIt-Logo.svg, MapIt-Logo-Horizontal.svg, MapIt-Icon.svg + 4000px PNGs white/transparent, Flyer PDF).
+
+**NOW (2026-12-06 21:29, END OF DAY) — Tomorrow: build the rest of Release 10K, starting with the NEW PRIORITY item: 'Whole city' as the default radius (Nagesh).** Clashes settled (see Decisions). Order: Whole-city default (James's Rule 1 write-up first) → B11 feedback 10–2000 + counter (client + server max) → B22 show a number detail only when > 0 (listing panel + hover card; price excluded) → B14 Edit saved location (name + pin, reusing the Add Location panel; moving the ACTIVE location must move marker/circle/map and reload listings). ER_02 waits for Nagesh's recreation. Then `uat:signout` on the uat deployment (Nagesh: go after these are done) → PROD 025 → PR.
+
+**NOW (2026-12-06 12:35) — CLAUDE.md v6 installed (on uat + the 10K branch); 10K remainder still waits for the 4 clash answers.** v6 = lean CLAUDE.md (production essentials) + `.claude/rules/` (load only when matching files are opened) + skills feedback-triage / prod-release + hooks that block rule-breaking actions. Reaches main with the next uat → main PR (Nagesh/Arun sign-off). `uat:signout` on the uat deployment = HOLD until Nagesh says go.
 
 **NOW (2026-12-06 10:44) — 10K remainder waits for Nagesh + Arun's answers on the 4 clashes (ER_18, D8, D7, ER_17/30).** Admin "₹ ₹" fix committed `529926e` (local, branch not pushed); local server stopped. Nothing else unblocked in 10K.
 
@@ -766,6 +793,13 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-06 evening) Nagesh on uat (Shareable Link): admin prices, phone Back (B5), sign-out (S1) all PASS; #10 after-shot saved in `docs/screenshots/10K/`.**
+- ✅ **(2026-12-06) 4 clashes answered by Nagesh** (Decisions) + backlog §2 updated (current-location button, chat pop-up Enter rule, verification-skill placeholder, "decided, no change" line).
+- ✅ **(2026-12-06 12:35) CLAUDE.md v6 installed.** Nagesh's Claude.ai draft (C:\dev\mapit\MapIt-Claude-config) reviewed against the repo: 11 of 17 files fixed (DB essentials + all npm scripts into CLAUDE.md, admin/geo rule globs, admin.html ?v=, 2 skill lines, settings.json command form, guard-bash chained-checkout bypass + false alarms, PII check on values, Stop hook admin-reports.js). Note: `docs/technical/claude-md-v6-review-2026-12-06.md`; old rule → new home: `docs/technical/claude-md-v6-migration.md`.
+- ✅ **(2026-12-06) v6 hooks proven live:** non-conventional commit, `checkout main && merge`, UPDATE without WHERE in a .sql file — all blocked; Stop hook caught admin-reports.js without a ?v= bump in admin.html. Rule files loaded on their own when matching files were opened.
+- ✅ **(2026-12-06) v6 branch flow:** `docs/claude-md-v6` from main → `9c07469` (pushed) → merged into uat `61054a9` (CLAUDE.md conflict resolved with v6; uat's 13-script list + 5 Dec feedback rule already in rules/frontend.md + feedback-triage skill; only the 18 v6 files changed; Vercel success) → uat merged into 10K `ee17728` (no conflicts).
+- ✅ **(2026-12-06) 10K branch pushed** + fast-forwarded into uat (`1848ed6`, Vercel success; uat site is behind Vercel login → Nagesh checks).
+- ✅ **(2026-12-06) Placeholders** `cd8ef58`: 4 clash answers; uat:signout on hold.
 - ✅ **(2026-12-06 10:44) Admin "₹ ₹" price fix** `529926e` (10K): `admPriceText()` in public/admin.html (mirrors core.js priceText/isRental: "Price on request", "/mo" for rent, legacy "Negotiable" appended); Reports card + Cleanup list use it. Node test of 6 sample prices OK; Nagesh localhost click-test PASSED; screenshots `docs/screenshots/10K/admin-price-{before,after}-1280.png` (renamed from -128). Server stopped after.
 - ✅ **(2026-12-05 19:08) Doc fixes** `dae7bc6`: CLAUDE.md frontend rule = 13 scripts in load order (+ pricefilter, back; admin-reports.js only in admin.html); backlog marks DB-aware /health (10D /health/db), token renewal (10K S1) and admin role (10H) done.
 - ✅ **(2026-12-05 19:08) Feedback change log placeholder** `791f147`: backlog §2 entry with options A/B/C (A recommended: docs/technical/feedback-log.md, FB-YYYY-NNN, no PII, Rule 3 line). Decide later.
@@ -1633,8 +1667,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **CLAUDE.md v6 (lean CLAUDE.md + rules + skills + hooks)** | ✅ On uat + 10K branch; ⏳ main with the next uat → main PR | CLAUDE.md, .claude/{settings.json,rules/,hooks/,skills/feedback-triage,skills/prod-release}, .gitignore, docs/technical/claude-md-v6-*.md | `9c07469` → uat `61054a9` → 10K `ee17728` (local) |
 | **Feedback change log (idea 2026-12-05)** | ⏸ PLACEHOLDER — decide later | `docs/technical/backlog.md` §2 | Options A (md log in git, recommended) / B (DB table + Admin UI) / C (A now, column later) |
-| **Release 10K — beta fixes** | ⏸ ON HOLD 2026-12-05 pending coverage review · admin "₹ ₹" ✅ 2026-12-06 (`529926e`, click-tested) · #10 ✅ click-tested (4 h + card layout) (proposed remainder: B14, B11, ER_02, B22 display; D7/ER_18 clash; ER_14 reproduce) · was ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
+| **Release 10K — beta fixes** | ▶ UNBLOCKED 2026-12-06 21:25: clashes answered; to build Whole-city default radius (PRIORITY, added 21:29) → B11 → B22 → B14, ER_02 after Nagesh's recreation · was ⏸ ON HOLD 2026-12-05 pending coverage review · admin "₹ ₹" ✅ 2026-12-06 (`529926e`, click-tested) · #10 ✅ click-tested (4 h + card layout) (proposed remainder: B14, B11, ER_02, B22 display; D7/ER_18 clash; ER_14 reproduce) · was ⏳ IN PROGRESS (2026-12-04): S1, B3, B4, B5, #5/#6 ✅ click-tested; #10 committed, ⏳ click-test placeholder; B22, B11, D7, ER_02, ER_18, ER_14, B14 to do | `src/routes/auth.js`, `src/routes/listings.js`, `src/utils/notifyListings.js`, `public/js/{core,auth,gallery,post,controls,listings,config,back}.js`, `public/index.html`, `public/css/app.css`, `public/user-guide.html`, `database/migrations/025-email-registered.sql`, `scripts/uat/signout.suite.js` | Branch local, NOT pushed. 025 on UAT only. Plan + decisions in docs/technical/beta-test-2026-12-plan.md |
 | **Beta coverage check (2026-12-05)** | ✅ Built; ⏳ Nagesh + Arun review + answer 4 clashes | `docs/technical/beta-coverage-2026-12.md/.html`, CLAUDE.md, docs/index.html | Commits `f45e842`, `ac2de5a`; 10K remainder ON HOLD until reviewed |
 | **Release order re-plan (2026-12-05)** | ⏳ Waiting on Nagesh + Arun (now driven by the coverage check) | Context.md | James then checks dependencies/prod risk/effort and proposes the final order |
 | **Release 10J — marketing reports** | ✅ LIVE 2026-12-03 (PR #45 `5fa5360`; prod 024 + backfill first; smoke:prod 17/17) | `database/migrations/024-report-events.sql`, `database/scripts/{024-rollback,10j-backfill-report-events}.sql`, `src/utils/reportEvents.js`, `src/routes/{reports,review,auth}.js`, `src/server.js`, `public/admin.html`, `public/js/{admin-reports,auth,gallery}.js`, `public/index.html`, `scripts/uat/reports.suite.js` | uat:reports 36/36 |
@@ -1862,6 +1897,12 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+CLAUDE.md — 2026-12-06 (`9c07469`): v6, 193 → 47 lines (production essentials); old rule numbers mapped in docs/technical/claude-md-v6-migration.md.
+.claude/rules/*.md — 2026-12-06: NEW frontend, backend, database, admin, listings-geo, context-docs (paths: frontmatter, load on matching files).
+.claude/hooks/*.js + .claude/settings.json — 2026-12-06: NEW guard-bash (git flow, commits, prod DB, SQL WHERE, uat:9c 1/h), guard-edit (service key, module, CORS *, ADMIN_EMAILS, PII logs, migrations), stop-checks (?v=, .env.example, CONTEXT for migrations), session-start.
+.claude/skills/feedback-triage, prod-release — 2026-12-06: NEW skills.
+.gitignore — 2026-12-06: + CLAUDE.local.md, .claude/state/. CLAUDE.local.md (Windows tip) is local only.
+docs/technical/claude-md-v6-review-2026-12-06.md — 2026-12-06: per-file change + reason, 24 test cases, live proof.
 public/admin.html — 2026-12-06 (`529926e`, 10K): new `admPriceText()` + `ADM_RENT_RE` next to fmtPrice; Reports card + Cleanup list no longer prefix "₹ ".
 docs/screenshots/10K/admin-price-before-1280.png, admin-price-after-1280.png — 2026-12-06: Rule 13 shots (before = www, after = localhost).
 CLAUDE.md — 2026-12-05 (`dae7bc6`): "11 plain scripts" → 13 in load order (config → core → auth → map → listings → chat → post → controls → pricefilter → gallery → account → back → main).
@@ -2385,6 +2426,10 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-06) Old docs/comments still say "Rule 8", "Rule 9 (CLAUDE.md)"** (~30 files: smoke/UAT script comments, UAT reports) — left as history; claude-md-v6-migration.md maps old rule → new home.
+- **ℹ️ (2026-12-06) v6 hook limits:** Edit/Write guard doesn't see files written through Bash (Python/sed); prod-DB guard only sees commands naming the prod ref. Rule "Nagesh runs prod SQL" still the real guard.
+- **⏳ (2026-12-06) `.claude/settings.local.json` untracking** (git rm --cached deletes it from Arun's clone on pull) — Nagesh + Arun decision; until then never staged.
+- **ℹ️ (2026-12-06) Branches:** 10K local `ee17728` ahead of origin (not pushed); `docs/claude-md-v6` pushed (can be deleted after main has v6). Backup of the original draft: C:\dev\mapit\MapIt-Claude-config-original.
 - **ℹ️ (2026-12-05) `.claude/settings.local.json` is tracked in git** but must never be committed (Nagesh) → shows as modified in git status. Optional later: .gitignore + `git rm --cached` (removes it from the repo / Arun's clone on pull).
 - ✅ RESOLVED 2026-12-05 (`dae7bc6`): "backlog.md partly stale" and "CLAUDE.md 11 scripts out of date" below.
 - **ℹ️ (2026-12-05) #10 "after" screenshot not saved** (Rule 13) — take one of My Listings at 100% on uat after the 10K merge → docs/screenshots/10K/10-after-my-listings.png.
@@ -2680,6 +2725,18 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-06 21:29, Nagesh) PRIORITY: 'Whole city' becomes the default search radius** (today 5 km). Goes into 10K, first item tomorrow. To settle in James's write-up: new visitors only or also a radius a user already chose (is it remembered anywhere?), Explore mode, the 50-listing cap on GET /api/listings (whole city = 65 km may hit it sooner: which 50 are shown?), map framing (fitMapToRadius ~25 km box), load time on phones.
+- **(2026-12-06, Nagesh) ER_18:** "Other" when deleting stays reason codes only, no free text (keeps the 21 Nov / 10C no-PII decision).
+- **(2026-12-06, Nagesh) D8:** report confirmation stays on screen ("🚩 Report submitted…"), no email for now.
+- **(2026-12-06, Nagesh) D7:** Enter sends is correct (chat box already does it); the chat pop-up window (10M) keeps Enter sends. "I'm interested" note unchanged in 10K.
+- **(2026-12-06, Nagesh, after the digital team) ER_17/30:** bring back a "Use my current location" button, on the Home location step at sign-up (reverses the July removal). Slot to agree; backlog §2.
+- **(2026-12-06, Nagesh) B11:** feedback 10–2000 characters (was 10–500 in the box, no server max). James: server max 2000 too (column is TEXT, no migration). Q answered: NO automatic email to the sender today — only the on-screen toast; admin "Send Reply" goes to the user's in-app Inbox, not email.
+- **(2026-12-06, Nagesh) B22:** show a number detail only when the seller entered a number above zero; NO "minimum 1" rule (dropped from 10E + V1 too: a building can be 0.5 years old). James to confirm scope tomorrow: all optional number fields except price (recommended) vs age fields only; also check the age box accepts 0.5 (number input step).
+- **(2026-12-06, Nagesh) B14:** ✏️ becomes Edit → Add Location panel in edit mode (name + pin pre-filled; drag / search / coordinates; Save). Moving the ACTIVE location must update marker, circle, map and listings explicitly. Server PUT /api/pins/:id gets the same lat/lng range check as POST.
+- **(2026-12-06, Nagesh) ER_02:** Nagesh recreates first (sheet: My Saved Locations search list, "map not clear after selecting"). Code already closes the list on a pick; suspects = late search results reopening it, phone keyboard left open, no outside-tap close.
+- **(2026-12-06, Nagesh) Verification skill:** proposal understood; rethink at the next real test run (backlog placeholder).
+- **(2026-12-06, Nagesh) CLAUDE.md v6 adopted:** CLAUDE.md holds production essentials only; path-specific conventions in `.claude/rules/` (load only when matching files open); feedback triage + prod release as skills; hard rules enforced by hooks (block, not remember). No imports. DB essentials kept in CLAUDE.md too, because SQL given in chat never opens database/.
+- **(2026-12-06, Nagesh) v6 path:** own branch from main → uat → 10K branch; main via the next uat → main PR. CLAUDE.md conflicts resolved with v6.
 - **(2026-12-06, Nagesh) Admin "₹ ₹" fix goes into 10K, option B:** admin shows the same price text as the map (local copy of core.js priceText, keep in step) instead of only deleting the extra "₹ " (A would show "₹0" and lose the amount for legacy "Negotiable" labels).
 - **(2026-12-05, Nagesh) Feedback change log = placeholder, decide later.** Need: every feedback-driven change logged (judgement, earlier decision checked, release + commit) so later feedback is checked against it too. Supabase `feedback` table only has status new/reviewed/resolved. James recommends A (markdown log in git: no migration, readable each session, no PII); B (DB table + Admin UI) = own release.
 - **(2026-12-05, Nagesh) `.claude/settings.local.json` stays out of every commit** (personal local permissions); commit with explicit paths.
@@ -3200,6 +3257,28 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-06 21:29, END OF DAY — tomorrow start with /resume):**
+0. 🔴 PRIORITY — James: 'Whole city' as the default radius (core.js:117 `rad:5` → WHOLE_CITY_KM, index.html radLbl + 'on' button). Rule 1 write-up first (50-listing cap, remembered radius, Explore, map framing) → Nagesh OK → build → before/after screenshots → click-test.
+1. James: B11 (index.html box 2000 + hint, account.js counter "N more needed", users.js max 2000) → commit → Nagesh click-test.
+2. James: B22 (listings.js panel + map.js hover card: number shown only when > 0, price excluded; confirm scope; check 0.5 accepted) → commit → click-test.
+3. James: B14 (controls.js Edit + post.js add-pin panel edit mode + pins.js lat/lng check; active-location refresh) → commit → click-test. Before/after screenshots in `docs/screenshots/10K/`, ?v= bumps.
+4. ⏳ Nagesh: recreate ER_02 + B7, B8, B9, B12, B19, B20, ER_14 (www), MP_35, Mp_23, mp_75 → James fixes what is confirmed.
+5. Then: push → uat → `npm run uat:signout` on the uat deployment (Nagesh's go) → PROD 025 (explicit go) → PR uat → main → smoke:prod.
+6. Later: slot for the current-location button (backlog §2); chat pop-up 10M; settings.local.json untracking; feedback change log A/B/C.
+
+**⬅ NOW (2026-12-06 12:35):**
+1. ⏸ PLACEHOLDER — Nagesh + Arun: 4 clash answers (ER_18, D8, D7, ER_17/30) + agree beta-coverage section 4; rest of 10K waits.
+2. ⏸ PLACEHOLDER — `npm run uat:signout` on the uat deployment: HOLD until Nagesh says go.
+3. ⏳ Nagesh on uat (Shareable Link): admin prices once, phone Back (B5), sign-out (S1), #10 after-shot → docs/screenshots/10K/10-after-my-listings.png.
+4. ⏳ Nagesh: recreate B7/B8/B9/B12/B19/B20, ER_14 (www), MP_35/Mp_23/mp_75 from recordings.
+5. James: push the 10K branch (`ee17728` + this checkpoint) when Nagesh asks.
+6. Later: rest of 10K → PROD 025 (explicit go) → PR uat → main (brings v6 to main) → smoke:prod. Nagesh + Arun: settings.local.json untracking; feedback change log A/B/C.
+
+**⬅ NOW (2026-12-06, after the uat merge) — PLACEHOLDERS (Nagesh: hold):**
+- ⏸ **PLACEHOLDER — 4 clash answers** (ER_18, D8, D7, ER_17/30) from Nagesh + Arun; rest of 10K waits on them.
+- ⏸ **PLACEHOLDER — `npm run uat:signout` on the uat deployment** — HOLD until Nagesh says go. uat = `1848ed6` (10K so far, Vercel success; ⏳ Nagesh checks admin prices, phone Back, sign-out, #10 after-shot on uat).
+- ▶ Current work: review of the lean CLAUDE.md proposal (C:\dev\mapit\MapIt-Claude-config) — review only, no changes in the repo.
 
 **⬅ NOW (2026-12-06 10:44):**
 1. ⏳ Nagesh + Arun: review `docs/technical/beta-coverage-2026-12.html` (re-send: 4 hours); answer the 4 clashes (ER_18, D8, D7, ER_17/30) + agree section 4.

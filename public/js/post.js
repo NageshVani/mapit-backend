@@ -426,7 +426,7 @@ function renderDynamicFields(){
       const inp = f.type === 'select'
         ? `<select class="form-input form-select" id="pf_${f.id}">${f.required?`<option value="" disabled selected>— Select —</option>`:''}${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`
         : f.type === 'year' ? yearInputHtml(f)
-        : `<input class="form-input" id="pf_${f.id}" type="${f.type === 'number' ? 'number' : 'text'}" min="${f.type==='number'?'0':''}"${f.placeholder?` placeholder="${f.placeholder}"`:''}${f.default!=null?` value="${f.default}"`:''}/>`;
+        : `<input class="form-input" id="pf_${f.id}" type="${f.type === 'number' ? 'number' : 'text'}" min="${f.type==='number'?'0':''}"${f.type==='number'?' step="any"':''}${f.placeholder?` placeholder="${f.placeholder}"`:''}${f.default!=null?` value="${f.default}"`:''}/>`;
       const words = f.id === 'total_price' ? `<div class="price-words" id="pfw_total_price"></div>`
         : f.type === 'year' ? `<div class="year-note" id="pfn_${f.id}"></div>` : '';
       return `<div class="form-group"><label class="form-label">${f.label}${f.required?' <span style="color:var(--red);">*</span>':''}</label>${inp}${words}</div>`;
@@ -502,9 +502,12 @@ function updatePriceWords(){
 
 let _addPinMap = null, _addPinMarker = null, _addPinCoords = null;
 
-function initAddPinMap(){
+// B14 (10K, beta): editPin = a saved location to edit (name + pin pre-filled,
+// same panel as Add). Without it the panel is back to "Add New Location".
+function initAddPinMap(editPin){
   if(_addPinMap){ _addPinMap.remove(); _addPinMap = null; _addPinMarker = null; }
   _addPinCoords = null;
+  _setPinEditMode(editPin || null);
   document.getElementById('addPinAddr').textContent = '';
   document.getElementById('addPinHint').textContent = '👆 Tap anywhere on the map to drop a pin';
   document.getElementById('addPinSearchIn').value = '';
@@ -514,9 +517,9 @@ function initAddPinMap(){
   document.getElementById('addPinCoordsHint').textContent = 'Tip: open Google Maps, long-press your location and copy the coordinates shown.';
   _addPinSearchResults = [];
   const saveBtn = document.getElementById('savePinBtn'); if(saveBtn) saveBtn.disabled = true;
-  const center = ST.activePin ? [ST.activePin.lat, ST.activePin.lng] : [12.9716, 77.5946];
+  const center = editPin ? [editPin.lat, editPin.lng] : ST.activePin ? [ST.activePin.lat, ST.activePin.lng] : [12.9716, 77.5946];
   setTimeout(()=>{
-    _addPinMap = L.map('addPinMap', { zoomControl: true, attributionControl: false }).setView(center, 13);
+    _addPinMap = L.map('addPinMap', { zoomControl: true, attributionControl: false }).setView(center, editPin ? 15 : 13);
     const _addPinTiles = L.tileLayer(mapboxTileUrl(),{tileSize:512,zoomOffset:-1,maxZoom:20}).addTo(_addPinMap);
     runtimeCfgPromise.then(()=>_addPinTiles.setUrl(mapboxTileUrl()));
     _addPinMap.on('click', async e=>{
@@ -526,8 +529,28 @@ function initAddPinMap(){
     _addPinMap.invalidateSize();
     _applyRegionBounds(_addPinMap);
     _pingMapLoad('addpin');
+    if(editPin){
+      _placeAddPin(editPin.lat, editPin.lng);
+      document.getElementById('addPinHint').textContent = '✅ Drag the pin, tap the map, search or paste coordinates to move it';
+    }
   }, 120);
 }
+
+let _editPinId = null;
+function _setPinEditMode(pin){
+  _editPinId = pin ? pin.id : null;
+  document.getElementById('addPinTitle').textContent = pin ? `Edit "${pin.label}"` : 'Add New Location';
+  document.getElementById('newPinLabel').value = pin ? pin.label : '';
+  document.getElementById('savePinBtn').textContent = pin ? '💾 Save Changes' : '📍 Save Location';
+  document.getElementById('cancelPinEditBtn').classList.toggle('hide', !pin);
+}
+function editPin(id){
+  const pin = ST.userPins.find(p=>p.id===id);
+  if(!pin) return;
+  initAddPinMap(pin);
+  document.querySelector('#pinsModal .add-pin-form').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function cancelPinEdit(){ initAddPinMap(); }
 
 // Shared by map-click, marker-drag, and typed-GPS-coordinate entry — one pin,
 // three ways to place it, same pattern as the home-location picker (_placeHomeLocPin).
@@ -629,6 +652,7 @@ async function saveNewLocation(){
   if(!_addPinCoords){ toast('Tap the map to drop a pin first.'); return; }
   const btn = document.getElementById('savePinBtn');
   btn.disabled = true;
+  if(_editPinId) return _saveEditedPin(label, btn);
   try {
     await apiPost('/api/pins', {
       label,
@@ -641,6 +665,31 @@ async function saveNewLocation(){
     initAddPinMap();
     toast(`📍 "${label}" saved!`);
   } catch(e){ toast('Could not save pin: '+e.message); btn.disabled = false; }
+}
+
+// B14: save an edited location. loadAndRenderPins() only re-syncs the map when
+// the ACTIVE location changes to another one, so moving the active location
+// itself updates the header, marker, circle, map and listings here, explicitly.
+async function _saveEditedPin(label, btn){
+  const id = _editPinId;
+  try {
+    const { pin } = await apiPut(`/api/pins/${id}`, { label, lat: _addPinCoords.lat, lng: _addPinCoords.lng });
+    const wasActive = ST.activePin?.id === id;
+    await loadAndRenderPins();
+    if(wasActive && pin){
+      ST.activePin = ST.userPins.find(p=>p.id===id) || pin;
+      document.getElementById('activePinLabel').textContent = ST.activePin.label;
+      if(_userMarker){
+        _userMarker.setLatLng([ST.activePin.lat, ST.activePin.lng]);
+        _userMarker.setPopupContent(`<b style="color:#F06030">📍 ${escHtml(ST.activePin.label)}</b>`);
+      }
+      updateCircle();
+      if(map) fitMapToRadius();
+      await loadListings();
+    }
+    initAddPinMap();
+    toast(`📍 "${label}" updated.`);
+  } catch(e){ toast('Could not save changes: '+e.message); btn.disabled = false; }
 }
 
 // Storage option B — shrink a photo in the browser before upload: longest side

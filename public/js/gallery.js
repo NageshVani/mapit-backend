@@ -93,6 +93,7 @@ async function initApp(){
   // Init map + listings
   renderCats();
   initMap();
+  fitMapToRadius(false, true);   // Release 10K: open framed on the active radius (whole city)
   await loadListings();
   await loadSaved();
   loadMyAdsCount();

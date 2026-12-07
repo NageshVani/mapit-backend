@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10k5b2">
+<link rel="stylesheet" href="/css/app.css?v=10k8">
 </head>
 <body>
 
@@ -465,7 +465,10 @@
     </div>
     <div id="pinsList"></div>
     <div class="add-pin-form">
-      <div style="font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Add New Location</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div id="addPinTitle" style="font-size:12px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;">Add New Location</div>
+        <button id="cancelPinEditBtn" class="pin-action-btn hide" onclick="cancelPinEdit()" style="font-size:12px;padding:4px 10px;">Cancel edit</button>
+      </div>
       <input type="text" id="newPinLabel" placeholder="Label, e.g. &quot;Office&quot; or &quot;Sister's Home&quot;" maxlength="40" autocomplete="off"
         style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:10px;"/>
       <div style="position:relative;margin-bottom:4px;">
@@ -523,14 +526,14 @@
     </div>
     <div class="rad-box" id="radBox">
       <button class="rad-chip" id="radChip" type="button" onclick="toggleRadMenu(event)" aria-haspopup="true" aria-expanded="false">
-        <span id="radMode">Within</span> <b id="radLbl">5 km</b> <span class="rad-caret">▾</span>
+        <span id="radMode">Within</span> <b id="radLbl">whole city</b> <span class="rad-caret">▾</span>
       </button>
       <div class="rad-menu" id="radMenu" role="menu">
         <button class="rbt" data-r="1" onclick="setRad(1)">1 km <small>walking distance</small></button>
         <button class="rbt" data-r="3" onclick="setRad(3)">3 km</button>
-        <button class="rbt on" data-r="5" onclick="setRad(5)">5 km</button>
+        <button class="rbt" data-r="5" onclick="setRad(5)">5 km</button>
         <button class="rbt" data-r="10" onclick="setRad(10)">10 km</button>
-        <button class="rbt" data-r="65" onclick="setRad(WHOLE_CITY_KM)">Whole city <small>65 km</small></button>
+        <button class="rbt on" data-r="65" onclick="setRad(WHOLE_CITY_KM)">Whole city <small>65 km</small></button>
       </div>
     </div>
   </div>
@@ -620,8 +623,8 @@
       </div>
       <span id="fbStarClear" class="fb-star-clear hide" onclick="setFbRating(0)">clear</span>
     </div>
-    <textarea class="form-input form-textarea" id="fbText" placeholder="Describe your feedback… (min 10 characters)" maxlength="500" oninput="updateFbChar()" style="min-height:100px;"></textarea>
-    <div class="fb-char"><span id="fbCharCount">0</span> / 500</div>
+    <textarea class="form-input form-textarea" id="fbText" placeholder="Describe your feedback… (10 to 2000 characters)" maxlength="2000" oninput="updateFbChar()" style="min-height:100px;"></textarea>
+    <div class="fb-char"><span id="fbCharHint" class="fb-char-hint"></span><span><span id="fbCharCount">0</span> / 2000</span></div>
     <div style="display:flex;gap:10px;margin-top:16px;">
       <button class="modal-btn" onclick="submitFeedback()" style="flex:1;">Send Feedback</button>
       <button class="modal-btn" onclick="closeFeedbackModal()" style="background:var(--card);color:var(--text);border:1px solid var(--border2);flex:0 0 auto;width:80px;">Cancel</button>
@@ -747,17 +750,17 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/config.js?v=10k2"></script>
-<script src="/js/core.js?v=10k2"></script>
-<script src="/js/auth.js?v=10k7b1"></script>
-<script src="/js/map.js?v=10d1"></script>
-<script src="/js/listings.js?v=10k3b1"></script>
+<script src="/js/config.js?v=10k3"></script>
+<script src="/js/core.js?v=10k3"></script>
+<script src="/js/auth.js?v=10k8"></script>
+<script src="/js/map.js?v=10k1"></script>
+<script src="/js/listings.js?v=10k6"></script>
 <script src="/js/chat.js?v=split1"></script>
-<script src="/js/post.js?v=10k2"></script>
-<script src="/js/controls.js?v=10k4"></script>
+<script src="/js/post.js?v=10k4"></script>
+<script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
-<script src="/js/gallery.js?v=10k2"></script>
-<script src="/js/account.js?v=10c"></script>
+<script src="/js/gallery.js?v=10k3"></script>
+<script src="/js/account.js?v=10k1"></script>
 <script src="/js/back.js?v=10k2"></script>
 <script src="/js/main.js?v=split1"></script>
 <script src="/env-badge.js" defer></script>

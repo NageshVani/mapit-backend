@@ -25,8 +25,10 @@ async function loadAndRenderPins(){
         _userMarker.setLatLng([def.lat, def.lng]);
         _userMarker.setPopupContent(`<b style="color:#F06030">📍 ${escHtml(def.label)}</b>`);
       }
-      if(map) map.setView([def.lat, def.lng], 14, {animate:!mapHidden()});
+      // Release 10K: frame the active radius (whole city by default) instead of
+      // a fixed zoom 14 (~3 km), so the map shows the same area as the list.
       updateCircle();
+      if(map) fitMapToRadius();
     }
     renderPinsList();
     drawPinMarkers();
@@ -57,7 +59,7 @@ function renderPinsList(){
         <div class="pin-coords">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
       </div>
       <div class="pin-actions">
-        <button class="pin-action-btn icon" onclick="renamePin('${p.id}')" title="Rename" aria-label="Rename">${PIN_ICONS.rename}</button>
+        <button class="pin-action-btn icon" onclick="editPin('${p.id}')" title="Edit name or move pin" aria-label="Edit">${PIN_ICONS.rename}</button>
         ${!p.is_default?`<button class="pin-action-btn icon primary" onclick="setDefaultPin('${p.id}')" title="Set as active location" aria-label="Set as active location">${PIN_ICONS.active}</button>`:''}
         ${onlyOne?'':`<button class="pin-action-btn icon danger" ${p.is_default?'disabled':''} title="${p.is_default?'Set another location as active before removing this one':'Remove'}" aria-label="Remove" onclick="deletePin('${p.id}')">${PIN_ICONS.remove}</button>`}
       </div>
@@ -81,28 +83,13 @@ async function setDefaultPin(id, skipConfirm){
   } catch(e){ toast(e.message); }
 }
 
-async function renamePin(id){
-  const pin = ST.userPins.find(p=>p.id===id);
-  if(!pin) return;
-  const label = await mapitDialog({
-    title: 'Rename location',
-    input: { value: pin.label, maxlength: 40, placeholder: 'e.g. Home, Office' },
-    okText: 'Save',
-  });
-  if(label === null) return;
-  const trimmed = label.trim();
-  if(!trimmed){ toast('Label cannot be empty.'); return; }
-  if(trimmed === pin.label) return;
-  try {
-    await apiPut(`/api/pins/${id}`, { label: trimmed });
-    await loadAndRenderPins();
-    toast(`📍 Renamed to "${trimmed}".`);
-  } catch(e){ toast(e.message); }
-}
+// B14 (10K): the ✏️ button now opens editPin() (post.js) — name AND pin, in the
+// Add Location panel. The old rename-only pop-up (renamePin) is gone.
 
 async function deletePin(id){
   try {
     await apiDelete(`/api/pins/${id}`);
+    if(id === _editPinId) initAddPinMap();   // B14: it was open in the edit form
     await loadAndRenderPins();
     toast('Pin removed.');
   } catch(e){ toast(e.message); }
@@ -142,7 +129,8 @@ function setRad(r){
 // which stopped listing details from opening for List-view users. While hidden,
 // jump without animation; setViewMode('map') re-measures the map when shown.
 function mapHidden(){ const c = document.getElementById('mapc'); return !c || c.offsetParent === null; }
-function fitMapToRadius(fly){
+// instant=true (start-up only): jump with no zoom animation on page load.
+function fitMapToRadius(fly, instant){
   const loc=activeLoc();
   if(mapHidden()){
     // No size to fit bounds against — use a zoom that roughly frames the radius
@@ -154,7 +142,7 @@ function fitMapToRadius(fly){
   if(ST.rad<WHOLE_CITY_KM&&radCircle){ bounds=radCircle.getBounds(); pad=[30,30]; }
   else{ const d=25/111,dg=d/Math.cos(loc.lat*Math.PI/180); bounds=L.latLngBounds([[loc.lat-d,loc.lng-dg],[loc.lat+d,loc.lng+dg]]); pad=[20,20]; }
   if(fly) map.flyToBounds(bounds,{padding:pad,duration:.8});
-  else map.fitBounds(bounds,{padding:pad,animate:true});
+  else map.fitBounds(bounds,{padding:pad,animate:!instant});
 }
 // Keyword results follow the visible map (filtered when the list is drawn),
 // so after a programmatic move the list is redrawn once the map settles.

@@ -114,7 +114,10 @@ const DEFAULT_LOC = { lat:12.9352, lng:77.6245, label:'Koramangala' };
 // belts on the far side (Devanahalli, Hoskote, Kanakapura Rd, Hosur). No circle drawn.
 const WHOLE_CITY_KM = 65;
 let ST = {
-  cat:'all', chip:'all', txn:null, sub:null, rad:5, q:'', exploreMode:false, viewMode:'map',
+  // Release 10K (Nagesh, 2026-12-07): open on the whole city, not 5 km, so a
+  // first visit never lands on an empty map. Keep in step with the radius
+  // chip label + the 'on' option in index.html.
+  cat:'all', chip:'all', txn:null, sub:null, rad:WHOLE_CITY_KM, q:'', exploreMode:false, viewMode:'map',
   price:null,           // Release 10D — { band, min, max } or null (pricefilter.js)
   selId:null, tab:'browse', editingId:null, sharedListing:null,
   chatOpen:false, chatMsgs:[], chatConvId:null, chatChannel:null,

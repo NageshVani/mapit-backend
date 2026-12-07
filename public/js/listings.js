@@ -225,7 +225,7 @@ function renderSidebar(){
       const empty = pTxt
         ? `<div class="sb-empty"><div class="sb-empty-ico">${PRICE_FMT.symbol}</div><div class="sb-empty-ttl">No listings in this price range</div><div class="sb-empty-sub">Try another range, or <a href="#" onclick="clearPrice();return false;">clear the price filter</a>.</div></div>`
         : `<div class="sb-empty"><img class="brand-pin sb-empty-pin" src="/mapit-icon.svg" width="44" height="56" alt="" aria-hidden="true"><div class="sb-empty-ttl">No listings nearby</div><div class="sb-empty-sub">Try increasing the radius or switching category.</div></div>`;
-      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} within ${ST.rad>=WHOLE_CITY_KM?'Bangalore':ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
+      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} ${ST.rad>=WHOLE_CITY_KM?'in the whole city':'within '+ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
     }
     return;
   }
@@ -289,7 +289,7 @@ function renderSidebar(){
       ${(()=>{
         const det = l.details || {};
         const subFields = (LISTING_FIELDS[l.category||l.cat]||{})[l.subcategory||l.sub] || [];
-        const items = subFields.filter(f=>det[f.id]!=null && det[f.id]!=='');
+        const items = subFields.filter(f=>hasDetail(f, det[f.id]));   // B22: no empty or 0 details
         if(!items.length) return '';
         return `<div class="ld-specs-grid">${items.map(f=>`<div class="ld-spec-item"><div class="ld-spec-lbl">${f.label}</div><div class="ld-spec-val">${escHtml(f.id==='total_price' ? (fmtINRWords(det[f.id]) || det[f.id]) : f.type==='year' ? fmtDetailValue(f, det[f.id]) : det[f.id])}</div></div>`).join('')}</div>`;
       })()}
