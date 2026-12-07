@@ -502,7 +502,10 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .post-modal.hide{display:none;}
 .post-box{background:var(--panel);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:840px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);}
 .post-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--panel);z-index:1;}
-.post-title{font-size:16px;font-weight:700;}
+.post-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.post-brand{display:inline-flex;align-items:center;gap:4px;font-family:'Playfair Display',serif;font-size:18px;}
+.post-brand .brand-pin{height:22px;}
+.post-brand em{font-style:normal;color:var(--orange);}
 .post-close{width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;}
 .post-close:hover{background:var(--card2);color:var(--text);}
 .post-body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start;}
