@@ -52,10 +52,14 @@ $$;
 REVOKE ALL ON FUNCTION public.email_registered(TEXT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.email_registered(TEXT) TO service_role;
 
--- Read-only check after running (expect: function_exists = true, client_can_execute = false)
+-- Read-only check after running (expect: function_exists = true, client_can_execute = false).
+-- If function_exists is false, 025 did not run on this project — check the picker.
+-- (2026-12-07: has_function_privilege() errors 42883 when the function is missing,
+--  so it only runs when the function exists.)
 -- SELECT
 --   to_regprocedure('public.email_registered(text)') IS NOT NULL AS function_exists,
---   has_function_privilege('anon', 'public.email_registered(text)', 'EXECUTE') AS client_can_execute;
+--   CASE WHEN to_regprocedure('public.email_registered(text)') IS NULL THEN NULL
+--        ELSE has_function_privilege('anon', 'public.email_registered(text)', 'EXECUTE') END AS client_can_execute;
 --
 -- Index check (Rule 10; expect "Index Scan" or "Bitmap Index Scan" on auth.users, not "Seq Scan"):
 -- EXPLAIN ANALYZE SELECT 1 FROM auth.users u JOIN public.profiles p ON p.id = u.id
