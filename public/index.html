@@ -520,14 +520,14 @@
     </div>
     <div class="rad-box" id="radBox">
       <button class="rad-chip" id="radChip" type="button" onclick="toggleRadMenu(event)" aria-haspopup="true" aria-expanded="false">
-        <span id="radMode">Within</span> <b id="radLbl">5 km</b> <span class="rad-caret">▾</span>
+        <span id="radMode">Within</span> <b id="radLbl">whole city</b> <span class="rad-caret">▾</span>
       </button>
       <div class="rad-menu" id="radMenu" role="menu">
         <button class="rbt" data-r="1" onclick="setRad(1)">1 km <small>walking distance</small></button>
         <button class="rbt" data-r="3" onclick="setRad(3)">3 km</button>
-        <button class="rbt on" data-r="5" onclick="setRad(5)">5 km</button>
+        <button class="rbt" data-r="5" onclick="setRad(5)">5 km</button>
         <button class="rbt" data-r="10" onclick="setRad(10)">10 km</button>
-        <button class="rbt" data-r="65" onclick="setRad(WHOLE_CITY_KM)">Whole city <small>65 km</small></button>
+        <button class="rbt on" data-r="65" onclick="setRad(WHOLE_CITY_KM)">Whole city <small>65 km</small></button>
       </div>
     </div>
   </div>
@@ -745,15 +745,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=10k2"></script>
-<script src="/js/core.js?v=10k2"></script>
+<script src="/js/core.js?v=10k3"></script>
 <script src="/js/auth.js?v=10k7"></script>
 <script src="/js/map.js?v=10d1"></script>
-<script src="/js/listings.js?v=10k3"></script>
+<script src="/js/listings.js?v=10k4"></script>
 <script src="/js/chat.js?v=split1"></script>
 <script src="/js/post.js?v=10k2"></script>
-<script src="/js/controls.js?v=10k4"></script>
+<script src="/js/controls.js?v=10k5"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
-<script src="/js/gallery.js?v=10k2"></script>
+<script src="/js/gallery.js?v=10k3"></script>
 <script src="/js/account.js?v=10c"></script>
 <script src="/js/back.js?v=10k2"></script>
 <script src="/js/main.js?v=split1"></script>

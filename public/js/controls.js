@@ -25,8 +25,10 @@ async function loadAndRenderPins(){
         _userMarker.setLatLng([def.lat, def.lng]);
         _userMarker.setPopupContent(`<b style="color:#F06030">📍 ${escHtml(def.label)}</b>`);
       }
-      if(map) map.setView([def.lat, def.lng], 14, {animate:!mapHidden()});
+      // Release 10K: frame the active radius (whole city by default) instead of
+      // a fixed zoom 14 (~3 km), so the map shows the same area as the list.
       updateCircle();
+      if(map) fitMapToRadius();
     }
     renderPinsList();
     drawPinMarkers();
@@ -142,7 +144,8 @@ function setRad(r){
 // which stopped listing details from opening for List-view users. While hidden,
 // jump without animation; setViewMode('map') re-measures the map when shown.
 function mapHidden(){ const c = document.getElementById('mapc'); return !c || c.offsetParent === null; }
-function fitMapToRadius(fly){
+// instant=true (start-up only): jump with no zoom animation on page load.
+function fitMapToRadius(fly, instant){
   const loc=activeLoc();
   if(mapHidden()){
     // No size to fit bounds against — use a zoom that roughly frames the radius
@@ -154,7 +157,7 @@ function fitMapToRadius(fly){
   if(ST.rad<WHOLE_CITY_KM&&radCircle){ bounds=radCircle.getBounds(); pad=[30,30]; }
   else{ const d=25/111,dg=d/Math.cos(loc.lat*Math.PI/180); bounds=L.latLngBounds([[loc.lat-d,loc.lng-dg],[loc.lat+d,loc.lng+dg]]); pad=[20,20]; }
   if(fly) map.flyToBounds(bounds,{padding:pad,duration:.8});
-  else map.fitBounds(bounds,{padding:pad,animate:true});
+  else map.fitBounds(bounds,{padding:pad,animate:!instant});
 }
 // Keyword results follow the visible map (filtered when the list is drawn),
 // so after a programmatic move the list is redrawn once the map settles.

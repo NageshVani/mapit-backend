@@ -225,7 +225,7 @@ function renderSidebar(){
       const empty = pTxt
         ? `<div class="sb-empty"><div class="sb-empty-ico">${PRICE_FMT.symbol}</div><div class="sb-empty-ttl">No listings in this price range</div><div class="sb-empty-sub">Try another range, or <a href="#" onclick="clearPrice();return false;">clear the price filter</a>.</div></div>`
         : `<div class="sb-empty"><div class="sb-empty-ico">📍</div><div class="sb-empty-ttl">No listings nearby</div><div class="sb-empty-sub">Try increasing the radius or switching category.</div></div>`;
-      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} within ${ST.rad>=WHOLE_CITY_KM?'Bangalore':ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
+      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} ${ST.rad>=WHOLE_CITY_KM?'in the whole city':'within '+ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
     }
     return;
   }

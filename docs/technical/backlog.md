@@ -151,6 +151,14 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   side-by-side comparison, full FAQ / Help page, mass SMS/WhatsApp notifications.
 
 ## 3. Small fixes (🧹)
+- 🧹 **Listing results capped at the 50 nearest** (2026-12-07, from 10K Whole-city default): `/api/listings` returns
+  `limit=50` sorted by distance; the page never asks for more. With Whole city now the default, past 50 live
+  listings in range the farthest silently drop off and the header count reads 50. Raise the cap or add "load more"
+  BEFORE ~40 live listings on production. Also: every default load is now the 65 km query (fine at today's volume).
+- 💡 **Remember each user's last radius** (2026-12-07): today every visit starts at Whole city; saving the last
+  choice in the browser is optional, decide after campaign feedback.
+- 🧹 **User Guide screenshots show "5 km"** (2026-12-07): retake with `npm run guide:shots -- browse radius explore`
+  after the 10K merge (Whole city is now the default).
 - ✅ **MapIt never renews its sign-in token**: fixed in Release 10K S1 (`771b81e`, token renewal +
   logout revokes this device's session). Live once 10K ships. Marked done 2026-12-05.
 - 🧹 Multer errors (file over 5 MB, more than 5 files) return 500. Add error-mapping middleware that returns a friendly 400.
