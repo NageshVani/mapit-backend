@@ -6,8 +6,9 @@
 // Supabase (beta B2: before 10K the saved refresh token kept working), that
 // it only ends THIS device's session (scope 'local'), that an expired access
 // token can still be revoked with the refresh token, and that a token renewal
-// (POST /api/auth/refresh) works, and (B3, needs migration 025) that sign-up
-// with an already-registered email answers 409. Creates one throwaway @example.com account
+// (POST /api/auth/refresh) works, and (B3, needs migrations 025 + 026) that sign-up
+// with an already-registered email answers 409 — including older accounts
+// without a Terms date (026). Creates one throwaway @example.com account
 // and deletes it at the end. No PII logged.
 // ============================================================
 const crypto = require('crypto');
@@ -87,9 +88,21 @@ async function call(method, path, { token, body } = {}) {
     // 7. B3 (needs migration 025 on UAT): sign-up with an email that already
     //    has a finished account → 409 + code, and NO code email is sent.
     //    (The "new email" path is not called here: it would email @example.com.)
+    // Abandoned sign-up = what the handle_new_user() trigger leaves: placeholder
+    // name, no nickname, no Terms date.
+    await supabaseAdmin.from('profiles').update({ full_name: 'MapIt User', nickname: null, agreed_tos_at: null }).eq('id', userId);
     let rr = await supabaseAdmin.rpc('email_registered', { p_email: email });
     check('025: abandoned sign-up (no Terms yet) is NOT registered', !rr.error && rr.data === false, rr.error?.message || `→ ${rr.data}`);
-    await supabaseAdmin.from('profiles').update({ agreed_tos_at: new Date().toISOString() }).eq('id', userId);
+    // A Google name but still no nickname = also unfinished (026)
+    await supabaseAdmin.from('profiles').update({ full_name: 'Suite Google Name' }).eq('id', userId);
+    rr = await supabaseAdmin.rpc('email_registered', { p_email: email });
+    check('026: name but no nickname (unfinished) is NOT registered', !rr.error && rr.data === false, rr.error?.message || `→ ${rr.data}`);
+    // 026: an early-prototype account — finished (name + nickname) but no Terms date
+    await supabaseAdmin.from('profiles').update({ full_name: 'Suite Older', nickname: 'Older' }).eq('id', userId);
+    rr = await supabaseAdmin.rpc('email_registered', { p_email: email });
+    check('026: older finished account (no Terms date) IS registered', !rr.error && rr.data === true, rr.error?.message || `→ ${rr.data}`);
+    // 025 rule still works on its own: Terms date set, nickname placeholder
+    await supabaseAdmin.from('profiles').update({ nickname: 'MapIt User', agreed_tos_at: new Date().toISOString() }).eq('id', userId);
     rr = await supabaseAdmin.rpc('email_registered', { p_email: '  ' + email.toUpperCase() + ' ' });
     check('025: finished account IS registered (case/space-insensitive)', !rr.error && rr.data === true, rr.error?.message || `→ ${rr.data}`);
     r = await call('POST', '/api/auth/signup', { body: { email: email.toUpperCase(), password: 'Another!Pass9' } });
