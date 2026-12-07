@@ -56,19 +56,5 @@ $$;
 REVOKE ALL ON FUNCTION public.email_registered(TEXT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.email_registered(TEXT) TO service_role;
 
--- Read-only check after running (expect: function_exists = true,
--- client_can_execute = false, new_rule = true):
--- SELECT
---   to_regprocedure('public.email_registered(text)') IS NOT NULL AS function_exists,
---   CASE WHEN to_regprocedure('public.email_registered(text)') IS NULL THEN NULL
---        ELSE has_function_privilege('anon', 'public.email_registered(text)', 'EXECUTE') END AS client_can_execute,
---   pg_get_functiondef('public.email_registered(text)'::regprocedure) LIKE '%nickname%' AS new_rule;
---
--- Production only, after the run: the counts query (no names or emails) —
--- registered should be 56 if nothing changed since 2026-12-07 (54 + 2):
--- SELECT count(*) FILTER (WHERE public.email_registered(u.email)) AS registered,
---        count(*) AS accounts_with_profile
--- FROM auth.users u JOIN public.profiles p ON p.id = u.id;
---
--- Index check (expect "Index Scan using idx_users_email", not "Seq Scan"):
--- EXPLAIN ANALYZE SELECT public.email_registered('nobody@example.com');
+-- Read-only checks after running: database/scripts/026-checks.sql
+--   (one query at a time; kept out of this file so no notes get run as SQL).
