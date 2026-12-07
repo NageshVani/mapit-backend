@@ -199,6 +199,13 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 👤 Better Stack: invite Arun if the free plan allows it.
 - 👤 Confirm these v4 "manual actions" are done, then delete this line: the broken old frontend
   Vercel project is deleted; Google OAuth redirect URIs include the www and uat callbacks.
+- ✅ **2026-12-07 PROD one-off: 3 Dec crowd-beta test listings deleted** (Nagesh). Read-only preview in the
+  SQL Editor (listings created 3 Dec IST: 8 = 3 active + 4 rejected + 1 sold, every seller joined 3 Dec;
+  none on 2/4 Dec), then the existing admin bulk-delete from the www/admin console
+  (`POST /api/listings/cleanup/bulk-delete`) → "8 listing(s) deleted", 0 failed. Photos removed from
+  Storage, chats/saved/reports cascaded, close reason `admin_cleanup`. Refs: MP-BLR-489GV6, T75V8M,
+  2VGMB8, NM3V47, FQW3BT, AE97AE, XPGQDK, DK23JZ. Open: their `report_events` 'listing_approved' rows
+  (Marketing Report) and the tester accounts (signups) — Nagesh to decide.
 
 ## History (moved out of CLAUDE.md v4.1, done long ago)
 - `UPDATE invite_codes SET code = trim(code) WHERE code != trim(code);`: prototype clean-up, done.
