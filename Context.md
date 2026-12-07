@@ -177,6 +177,12 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-07, night) — RELEASE 10K LIVE ON PRODUCTION** (PR #47 uat → main, merge `2db7af1`, merged by Nagesh; Vercel success; www serves app.css?v=10k8, "whole city", logo, feedback hint, B14 edit form; `npm run smoke:prod` 17/17 PASS).
+- Before the PR: `uat:signout` on uat.mapit.co.in 16/16 PASS; Nagesh checked uat.
+- **PROD DB (SQL Editor, Nagesh, 2026-12-07): migration 025 `email_registered()`.** First run did NOT reach production (the read-only check failed with 42883 "function does not exist"; likely picker/selection); re-run → `function_exists = true`, `client_can_execute = false`; EXPLAIN ANALYZE = `Index Scan using idx_users_email`, 0.12 ms. Schema inventory prod vs UAT (`C:\dev\mapit\json files\schema-{prod,uat}-2026-12-07.json`): MATCH (note: Postgres 17.6 prod vs 17.11 UAT only). The check query in 025 was fixed so it no longer errors when the function is missing (`a1e5b73`).
+- Lesson: after any prod migration, always run the read-only check before saying "done".
+- Next: ⏳ Nagesh try B3 on www (sign up with an existing email → "already registered") · User Guide shots retake (`npm run guide:shots -- browse radius explore`, still "5 km") · ⏳ Nagesh: Supabase auth-email logo header (UAT, then PROD) · ER_02 after Nagesh's recreation · next release per plan (chat pop-up 10M → wizard + 10E + V1 → 10L).
+
 **NOW (2026-12-07, late) — Release 10K BUILD DONE (except ER_02, waits for Nagesh's recreation); release steps started (Nagesh: "start the release steps").** All three click-tested and PASSED by Nagesh on localhost:
 - **B11** `0ab01b8` — feedback 10–2000 characters: hint "At least 10 characters" / "N more characters needed" (trimmed count, same as the server), toast says how many more, box + server max 2000 (server now refuses > 2000; TEXT column, no migration). ?v= app.css 10k7, account.js 10k1. Screenshots `docs/screenshots/10K/b11-feedback-{short,ok}-phone-{before,after}.png`.
 - **B22** `751eb7f` — number details shown only when > 0: `hasDetail()` in config.js used by the listing panel, hover card and auto description; price and Floor Number (0 = ground floor) excluded; number inputs `step="any"` so 0.5 is valid. ?v= config 10k3, map 10k1, listings 10k6, post 10k3. Screenshots `b22-{panel,hovercard}-desktop-{before,after}.png`.
