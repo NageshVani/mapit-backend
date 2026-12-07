@@ -336,7 +336,7 @@ function showHoverCard(l, isFav, tapMode){
   const hc = document.getElementById('hoverCard');
   const details = l.details || {};
   const subFields = (LISTING_FIELDS[l.category||l.cat]||{})[l.subcategory||l.sub] || [];
-  const starredHtml = subFields.filter(f=>f.starred && details[f.id] != null && details[f.id] !== '')
+  const starredHtml = subFields.filter(f=>f.starred && hasDetail(f, details[f.id]))   // B22: no empty or 0 details
     .map(f=>`<div class="hc-row"><span style="color:var(--muted2)">${f.label}</span><b>${escHtml(details[f.id])}</b></div>`)
     .join('');
   // Tap mode (mobile): the tip becomes a real tappable "View" button, since a

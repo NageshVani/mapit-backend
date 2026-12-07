@@ -289,7 +289,7 @@ function renderSidebar(){
       ${(()=>{
         const det = l.details || {};
         const subFields = (LISTING_FIELDS[l.category||l.cat]||{})[l.subcategory||l.sub] || [];
-        const items = subFields.filter(f=>det[f.id]!=null && det[f.id]!=='');
+        const items = subFields.filter(f=>hasDetail(f, det[f.id]));   // B22: no empty or 0 details
         if(!items.length) return '';
         return `<div class="ld-specs-grid">${items.map(f=>`<div class="ld-spec-item"><div class="ld-spec-lbl">${f.label}</div><div class="ld-spec-val">${escHtml(f.id==='total_price' ? (fmtINRWords(det[f.id]) || det[f.id]) : f.type==='year' ? fmtDetailValue(f, det[f.id]) : det[f.id])}</div></div>`).join('')}</div>`;
       })()}
