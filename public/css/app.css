@@ -211,6 +211,7 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .report-submit{background:var(--red);color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;align-self:flex-end;}
 .report-submit:disabled{opacity:.5;cursor:not-allowed;}
 #homeLocSearchDD.hide{display:none;}
+#cancelPinEditBtn.hide{display:none;}   /* B14 (10K): shown only while editing a saved location */
 #postLocSearchDD.hide{display:none;}
 .ld-specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 .ld-spec-item{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;}

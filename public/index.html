@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10k7">
+<link rel="stylesheet" href="/css/app.css?v=10k8">
 </head>
 <body>
 
@@ -465,7 +465,10 @@
     </div>
     <div id="pinsList"></div>
     <div class="add-pin-form">
-      <div style="font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Add New Location</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div id="addPinTitle" style="font-size:12px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;">Add New Location</div>
+        <button id="cancelPinEditBtn" class="pin-action-btn hide" onclick="cancelPinEdit()" style="font-size:12px;padding:4px 10px;">Cancel edit</button>
+      </div>
       <input type="text" id="newPinLabel" placeholder="Label, e.g. &quot;Office&quot; or &quot;Sister's Home&quot;" maxlength="40" autocomplete="off"
         style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:10px;"/>
       <div style="position:relative;margin-bottom:4px;">
@@ -753,8 +756,8 @@
 <script src="/js/map.js?v=10k1"></script>
 <script src="/js/listings.js?v=10k6"></script>
 <script src="/js/chat.js?v=split1"></script>
-<script src="/js/post.js?v=10k3"></script>
-<script src="/js/controls.js?v=10k5"></script>
+<script src="/js/post.js?v=10k4"></script>
+<script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10k3"></script>
 <script src="/js/account.js?v=10k1"></script>

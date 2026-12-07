@@ -59,7 +59,7 @@ function renderPinsList(){
         <div class="pin-coords">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
       </div>
       <div class="pin-actions">
-        <button class="pin-action-btn icon" onclick="renamePin('${p.id}')" title="Rename" aria-label="Rename">${PIN_ICONS.rename}</button>
+        <button class="pin-action-btn icon" onclick="editPin('${p.id}')" title="Edit name or move pin" aria-label="Edit">${PIN_ICONS.rename}</button>
         ${!p.is_default?`<button class="pin-action-btn icon primary" onclick="setDefaultPin('${p.id}')" title="Set as active location" aria-label="Set as active location">${PIN_ICONS.active}</button>`:''}
         ${onlyOne?'':`<button class="pin-action-btn icon danger" ${p.is_default?'disabled':''} title="${p.is_default?'Set another location as active before removing this one':'Remove'}" aria-label="Remove" onclick="deletePin('${p.id}')">${PIN_ICONS.remove}</button>`}
       </div>
@@ -83,28 +83,13 @@ async function setDefaultPin(id, skipConfirm){
   } catch(e){ toast(e.message); }
 }
 
-async function renamePin(id){
-  const pin = ST.userPins.find(p=>p.id===id);
-  if(!pin) return;
-  const label = await mapitDialog({
-    title: 'Rename location',
-    input: { value: pin.label, maxlength: 40, placeholder: 'e.g. Home, Office' },
-    okText: 'Save',
-  });
-  if(label === null) return;
-  const trimmed = label.trim();
-  if(!trimmed){ toast('Label cannot be empty.'); return; }
-  if(trimmed === pin.label) return;
-  try {
-    await apiPut(`/api/pins/${id}`, { label: trimmed });
-    await loadAndRenderPins();
-    toast(`📍 Renamed to "${trimmed}".`);
-  } catch(e){ toast(e.message); }
-}
+// B14 (10K): the ✏️ button now opens editPin() (post.js) — name AND pin, in the
+// Add Location panel. The old rename-only pop-up (renamePin) is gone.
 
 async function deletePin(id){
   try {
     await apiDelete(`/api/pins/${id}`);
+    if(id === _editPinId) initAddPinMap();   // B14: it was open in the edit form
     await loadAndRenderPins();
     toast('Pin removed.');
   } catch(e){ toast(e.message); }
