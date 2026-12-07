@@ -38,7 +38,12 @@ function _updateModalBrand(){
 }
 
 function showErr(id, msg){ const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
-function hideErr(id){ document.getElementById(id).style.display='none'; }
+function hideErr(id){ const el=document.getElementById(id); el.style.display='none'; delete el.dataset.kind; }
+// 10K B3 (Nagesh): editing the email clears the "already registered" line
+// (only that one; other errors stay until they are fixed)
+function _clearEmailTakenErr(){
+  if(document.getElementById('authError').dataset.kind === 'email_registered') hideErr('authError');
+}
 
 // ── Email + Password auth ────────────────────────────────────────
 let AUTH_MODE = 'signin';
@@ -47,11 +52,15 @@ function switchAuthTab(mode){
   AUTH_MODE = mode;
   document.getElementById('tab-signin').classList.toggle('active', mode==='signin');
   document.getElementById('tab-register').classList.toggle('active', mode==='register');
-  document.getElementById('authBtnLabel').textContent = mode==='signin' ? 'Sign In' : 'Create Account';
+  // The label is missing while the button shows its spinner (submitAuth) —
+  // 10K B3 crashed here; submitAuth's finally rebuilds the label anyway
+  const lbl = document.getElementById('authBtnLabel');
+  if(lbl) lbl.textContent = mode==='signin' ? 'Sign In' : 'Create Account';
   document.getElementById('confirmPwdGroup').style.display   = mode==='register' ? 'block' : 'none';
   document.getElementById('registerNameFields').style.display = mode==='register' ? 'block' : 'none';
   document.getElementById('registerMandatoryNote').style.display = mode==='register' ? 'block' : 'none';
   document.getElementById('registerGuideLink').style.display = mode==='register' ? 'block' : 'none';
+  document.getElementById('googleQuickLbl').textContent = mode==='register' ? 'Quick sign-up:' : 'Quick sign-in:';
   document.getElementById('forgotPwdRow').style.display = mode==='signin' ? 'block' : 'none';
   document.getElementById('authPassword').autocomplete = mode==='signin' ? 'current-password' : 'new-password';
   hideErr('authError');
@@ -128,12 +137,26 @@ function togglePwd(){
 
 // Enter in any sign-in / create-account field presses the main button (Nagesh UAT,
 // 2026-11-15). One listener on the box (event delegation); a disabled button stays disabled.
+// Release 10K, beta B4: the code boxes and the other steps press THEIR step's
+// button. Explicit table (not "first button in the step"): the home-location
+// search box keeps its own Enter, and a new step never gets an Enter by accident.
+const ENTER_BUTTON = {
+  otpInput:             'verifyOtpBtn',       // email code → Verify & Sign In
+  emailInput:           'sendOtpBtn',         // email OTP → Send Login Code
+  phoneVerifyInput:     'sendPhoneOtpBtn',    // phone → Send WhatsApp Code
+  phoneOtpInput:        'verifyPhoneOtpBtn',  // WhatsApp code → Verify Phone
+  nameInput:            'profileContinueBtn', // profile (disabled until Terms ticked)
+  profileNicknameInput: 'profileContinueBtn',
+};
 document.getElementById('authModal').addEventListener('keydown', e => {
   if(e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
   const pwd = document.getElementById('authPassword');
   if(e.target.id === 'authEmail' && !pwd.value){ e.preventDefault(); pwd.focus(); return; }   // email first, then password
-  const btn = document.getElementById('authSubmitBtn');
-  if(btn.disabled || btn.offsetParent === null) return;
+  const inAuthStep = !!e.target.closest('#step-auth');
+  const btnId = inAuthStep ? 'authSubmitBtn' : ENTER_BUTTON[e.target.id];
+  if(!btnId) return;                       // e.g. the home-location search box
+  const btn = document.getElementById(btnId);
+  if(!btn || btn.disabled || btn.offsetParent === null) return;
   e.preventDefault();
   btn.click();
 });
@@ -199,6 +222,19 @@ async function submitAuth(){
     }
   } catch(e){
     let msg = e.message || 'Sign in failed. Please try again.';
+    // 10K, beta B3: email already has an account → a pop-up with one Close
+    // button; the form stays on Create Account with everything kept, so the
+    // person can fix a mistyped email or switch to Sign In themselves
+    // (Nagesh click-test 2026-12-04). The long form is scrolled down at the
+    // button, so the error line at the top alone was missed.
+    if(AUTH_MODE==='register' && e.code === 'email_registered'){
+      showErr('authError', msg);
+      document.getElementById('authError').dataset.kind = 'email_registered';
+      document.querySelector('#authModal .modal-box')?.scrollTo({ top: 0 });
+      await mapitDialog({ title: 'Email already registered', message: msg, okText: 'Close', cancelText: null });
+      document.getElementById('authEmail').focus();
+      return;
+    }
     if(AUTH_MODE==='register' && msg.toLowerCase().includes('credentials')){
       msg = 'An account with this email already exists. Try signing in, or use email OTP.';
     }
@@ -211,15 +247,14 @@ async function submitAuth(){
 
 async function signInWithGoogle(){
   const btn = document.getElementById('googleBtn');
-  btn.disabled = true; btn.innerHTML = '<div class="loading-spin"></div> Connecting…';
+  btn.disabled = true; btn.style.opacity = '.5';   // 10K: icon button keeps its logo while connecting
   try {
     const redirectTo = encodeURIComponent(window.location.origin);
     const { url } = await apiGet('/api/auth/google?redirectTo=' + redirectTo);
     window.location.href = url;
   } catch(e){
     toast('Google sign-in unavailable. Please try email.');
-    btn.disabled = false;
-    btn.innerHTML = '<span style="font-size:17px;font-weight:700;line-height:1;font-family:Georgia,serif;">G</span> Continue with Google';
+    btn.disabled = false; btn.style.opacity = '';
   }
 }
 
@@ -417,6 +452,10 @@ async function saveProfile(){
   if(!full_name){ toast('Please enter your name.'); return; }
   if(!nickname){ toast('Please enter a nickname — it will appear as your display name.'); return; }
   if(!tosOk){ toast('Please agree to the Terms of Service to continue.'); return; }
+  // 10K (B4 review): Enter now reaches this step too — one /register at a time
+  const btn = document.getElementById('profileContinueBtn');
+  if(btn.dataset.busy) return;
+  btn.dataset.busy = '1'; btn.disabled = true;
   try {
     const data = await apiPost('/api/auth/register', {
       full_name, nickname,
@@ -430,6 +469,7 @@ async function saveProfile(){
     if(uid) saveToMultiSessions(uid, { session: ST.session, name: full_name, nickname, initials: getInitials(nickname), email: ST.user?.email });
     openPhoneVerify('signup');
   } catch(e){ toast('Could not save profile: ' + e.message); }
+  finally { delete btn.dataset.busy; updateProfileContinueState(); }
 }
 
 // ── Phone OTP verification (Session 9C — WhatsApp via MSG91) ─────────────
@@ -722,12 +762,25 @@ async function _closeAuthModal(){
   await initApp();
 }
 
-// ── Sign Out ──────────────────────────────────────────────────────
-async function logout(){
-  const name = ST.createdFor || ST.profile?.full_name || 'User';
+// ── Sign Out / Switch user (Release 10K, S1 decided 2026-12-04) ─────
+// Sign out   = end the session on the server AND forget the account on this
+//              device (beta B2: before 10K it stayed in the picker and anyone
+//              could re-enter without a password).
+// Switch user = keep the account remembered (family phone) and show the
+//              "Who's using MapIt?" picker.
+async function logout(){ return endSession(true); }
+async function switchUser(){ return endSession(false); }
+async function endSession(forget){
+  document.getElementById('uavMenu').classList.remove('open');
+  const name = ST.profile?.nickname || ST.createdFor || ST.profile?.full_name || 'User';
   const uid  = ST.user?.id;
-  if(uid && ST.session) saveToMultiSessions(uid, { session: ST.session });
-  try { await apiPost('/api/auth/logout', {}); } catch(_){}
+  if(forget){
+    await revokeSessionOnServer(ST.session);
+    if(uid) forgetMultiSession(uid);
+  } else if(uid && ST.session){
+    saveToMultiSessions(uid, { session: ST.session });
+  }
+  setActiveUid('');
   localStorage.removeItem('mapit_invite');
   localStorage.removeItem('mapit_created_for');
   document.getElementById('adminMenuItem').classList.add('hide');
@@ -736,8 +789,8 @@ async function logout(){
   ST.inviteCode = ''; ST.createdFor = ''; ST.authProvider = null;
   ST.userPins = []; ST.activePin = null;
   ST.listings = []; ST.savedIds = new Set();
-  toast(`👋 ${name} signed out.`);
-  setTimeout(()=>location.reload(), 1800);
+  toast(forget ? `👋 ${name} signed out.` : '🔁 Switching user…');
+  setTimeout(()=>location.reload(), forget ? 1800 : 600);
 }
 
 function showLoadingSplash(){

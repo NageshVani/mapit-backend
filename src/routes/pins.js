@@ -124,8 +124,18 @@ router.put('/:id', requireAuth, async (req, res, next) => {
       updates.label = cleanLabel(label);
       if (!updates.label) return next(createError(`Label must be 1–${MAX_LABEL} characters.`));
     }
-    if (lat   !== undefined) updates.lat   = parseFloat(lat);
-    if (lng   !== undefined) updates.lng   = parseFloat(lng);
+    // B14 (10K): moving a pin is now in the app, so check lat/lng like POST does
+    // (before, a bad value became NaN/null or an out-of-range point).
+    if (lat !== undefined) {
+      const n = parseFloat(lat);
+      if (isNaN(n) || n < -90 || n > 90) return next(createError('Invalid latitude.'));
+      updates.lat = n;
+    }
+    if (lng !== undefined) {
+      const n = parseFloat(lng);
+      if (isNaN(n) || n < -180 || n > 180) return next(createError('Invalid longitude.'));
+      updates.lng = n;
+    }
 
     if (Object.keys(updates).length === 0) return next(createError('No fields to update.'));
 

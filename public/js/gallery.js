@@ -11,9 +11,8 @@ function openPhotoGallery(photos, idx){
   if(!_pgPhotos.length) return;
   _pgIdx = idx || 0;
   document.getElementById('pgOverlay').classList.remove('hide');
-  // Release 10A: the viewer gets its own browser-history entry (same URL), so the phone/browser
-  // Back button closes the photo instead of leaving MapIt. Not pushed twice (e.g. after a reload).
-  if(!history.state?.mapitPg) history.pushState({ mapitPg: true }, '');
+  // Release 10A gave the viewer its own history entry; since 10K (B5) the single
+  // guard entry in back.js closes it (and every other window) on Back.
   pgRender();
 }
 function pgRender(){
@@ -29,14 +28,7 @@ function pgNav(dir){
 function pgGoto(i){ _pgIdx=i; pgRender(); }
 function pgBgClick(e){ if(e.target===e.currentTarget) closePhotoGallery(); }
 function hidePhotoGallery(){ document.getElementById('pgOverlay').classList.add('hide'); }
-// ✕ / background tap: step back over the viewer's history entry; the popstate handler hides it.
-function closePhotoGallery(){
-  if(history.state?.mapitPg) history.back();
-  else hidePhotoGallery();
-}
-window.addEventListener('popstate', () => {
-  if(!history.state?.mapitPg) hidePhotoGallery();
-});
+function closePhotoGallery(){ hidePhotoGallery(); }
 
 function closeSplash(){
   // Mark welcomed per-user so the onboarding splash doesn't repeat on future logins
@@ -74,6 +66,11 @@ async function initApp(){
     .then(d => { if(ST.user?.id === _adminCheckFor) adminItems.forEach(el => el.classList.toggle('hide', !d?.is_admin)); })
     .catch(() => {});
 
+  // S1 (10K): remember who is using THIS tab, so a refresh carries on as them
+  setActiveUid(ST.user?.id);
+  // B5 (10K): Back closes MapIt's windows/panels instead of leaving (back.js)
+  armBackGuard();
+
   // Clear any stale pin state before loading fresh data for this user
   ST.userPins = []; ST.activePin = null;
 
@@ -96,6 +93,7 @@ async function initApp(){
   // Init map + listings
   renderCats();
   initMap();
+  fitMapToRadius(false, true);   // Release 10K: open framed on the active radius (whole city)
   await loadListings();
   await loadSaved();
   loadMyAdsCount();
@@ -182,6 +180,10 @@ async function init(){
   if(await handleOAuthCallback()) return;
   const sessions = getMultiSessions();
   if(await continueAsAdminFromAdminPage(sessions)) return;
+  // S1 / beta B1 (10K): a refresh carries on as the person using this tab
+  // (no "Who's using MapIt?" picker, which testers read as being signed out)
+  const activeUid = getActiveUid();
+  if(activeUid && sessions[activeUid]?.session){ await continueAs(activeUid); return; }
   if(Object.keys(sessions).length > 0){
     renderWhoamiScreen();
     document.getElementById('whoamiScreen').classList.remove('hide');
@@ -300,6 +302,8 @@ async function continueAs(userId){
   }
   try {
     ST.session = stored.session;
+    setActiveUid(userId);              // S1: renewals below belong to THIS account
+    await ensureFreshSession(userId);  // stored token may be hours/days old
     // Pass stored invite code so backend can resolve created_for even if used_by isn't set
     const ic = encodeURIComponent(stored.invite_code || '');
     const data = await apiGet(`/api/auth/me${ic ? '?invite_code=' + ic : ''}`);
@@ -324,6 +328,7 @@ async function continueAs(userId){
     document.getElementById('authModal').classList.add('hide');
     await initApp();
   } catch(_){
+    setActiveUid('');   // S1: don't retry this account on every refresh
     document.getElementById('splashScreen').classList.add('hide');
     toast(`Session for ${stored.name||'this user'} expired — please log in again.`);
     // Pre-fill email so the user can sign in immediately
@@ -338,6 +343,7 @@ async function continueAs(userId){
 }
 
 function signInAsSomeoneElse(){
+  setActiveUid('');
   document.getElementById('whoamiScreen').classList.add('hide');
   ST.session = null; ST.user = null; ST.profile = null;
   ST.inviteCode = ''; ST.createdFor = ''; ST.authProvider = null;

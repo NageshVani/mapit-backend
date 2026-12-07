@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=brand2">
+<link rel="stylesheet" href="/css/app.css?v=10k8">
 </head>
 <body>
 
@@ -152,11 +152,17 @@
         <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
         <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</button>
       </div>
-      <div id="registerGuideLink" class="modal-link" style="display:none;margin:0 0 12px;" onclick="window.open('/user-guide.html','_blank')">📖 New to MapIt? <span>See the full user guide →</span></div>
+      <!-- Release 10K (Nagesh, B3 click-test 2026-12-04): Google as an icon at the top of the
+           sign-in form, so nobody has to scroll down to find it; the full-width button at
+           the bottom was removed (Nagesh, same day) -->
+      <div id="googleQuickRow" class="google-quick">
+        <span id="googleQuickLbl">Quick sign-in:</span>
+        <button type="button" class="google-icon-btn" id="googleBtn" onclick="signInWithGoogle()" title="Continue with Google" aria-label="Continue with Google"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></button>
+      </div>
       <div id="authError" class="modal-error" style="display:none"></div>
       <div id="registerMandatoryNote" style="display:none;font-size:11px;color:var(--muted);margin:-2px 0 10px;">All fields are mandatory *</div>
       <label class="modal-label">Email <span style="color:var(--orange);">*</span></label>
-      <input class="modal-input" id="authEmail" type="email" placeholder="yourname@email.com" autocomplete="email" oninput="_updateRegisterBtnState()"/>
+      <input class="modal-input" id="authEmail" type="email" placeholder="yourname@email.com" autocomplete="email" oninput="_clearEmailTakenErr();_updateRegisterBtnState()"/>
       <label class="modal-label">Password <span style="color:var(--orange);">*</span></label>
       <div style="position:relative;margin-bottom:14px;">
         <input class="modal-input" id="authPassword" type="password" placeholder="••••••••" style="margin-bottom:0;padding-right:44px;" autocomplete="current-password" oninput="_updateAuthPwdHint()"/>
@@ -177,11 +183,9 @@
       <button class="modal-btn" id="authSubmitBtn" onclick="submitAuth()">
         <span id="authBtnLabel">Sign In</span> <span>→</span>
       </button>
+      <!-- 10K (Nagesh): guide link below the button, so the button needs no scrolling -->
+      <div id="registerGuideLink" class="modal-link" style="display:none;margin:12px 0 0;" onclick="window.open('/user-guide.html','_blank')">📖 New to MapIt? <span>See the full user guide →</span></div>
       <div id="forgotPwdRow" class="modal-link" onclick="sendPasswordReset()">Forgot password? <span>Send reset link</span></div>
-      <div class="auth-divider"><span>or</span></div>
-      <button class="modal-btn google-btn" id="googleBtn" onclick="signInWithGoogle()">
-        <span style="font-size:17px;font-weight:700;line-height:1;font-family:Georgia,serif;">G</span> Continue with Google
-      </button>
       <div class="modal-link" onclick="goToStep('step-email')" style="margin-top:12px;font-size:11.5px;">Prefer a one-time code? <span>Use email OTP →</span></div>
     </div>
 
@@ -431,7 +435,7 @@
       <!-- FULL WIDTH: submit -->
       <div class="post-col-full">
         <button class="post-submit" id="postSubmitBtn" onclick="submitListing()">Submit for Review 🚀</button>
-        <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">Your listing will be reviewed and go live within 4 hours.</div>
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">Your listing will be reviewed and usually goes live within 4 hours.</div>
       </div>
     </div>
   </div>
@@ -461,7 +465,10 @@
     </div>
     <div id="pinsList"></div>
     <div class="add-pin-form">
-      <div style="font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Add New Location</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div id="addPinTitle" style="font-size:12px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;">Add New Location</div>
+        <button id="cancelPinEditBtn" class="pin-action-btn hide" onclick="cancelPinEdit()" style="font-size:12px;padding:4px 10px;">Cancel edit</button>
+      </div>
       <input type="text" id="newPinLabel" placeholder="Label, e.g. &quot;Office&quot; or &quot;Sister's Home&quot;" maxlength="40" autocomplete="off"
         style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:10px;"/>
       <div style="position:relative;margin-bottom:4px;">
@@ -519,14 +526,14 @@
     </div>
     <div class="rad-box" id="radBox">
       <button class="rad-chip" id="radChip" type="button" onclick="toggleRadMenu(event)" aria-haspopup="true" aria-expanded="false">
-        <span id="radMode">Within</span> <b id="radLbl">5 km</b> <span class="rad-caret">▾</span>
+        <span id="radMode">Within</span> <b id="radLbl">whole city</b> <span class="rad-caret">▾</span>
       </button>
       <div class="rad-menu" id="radMenu" role="menu">
         <button class="rbt" data-r="1" onclick="setRad(1)">1 km <small>walking distance</small></button>
         <button class="rbt" data-r="3" onclick="setRad(3)">3 km</button>
-        <button class="rbt on" data-r="5" onclick="setRad(5)">5 km</button>
+        <button class="rbt" data-r="5" onclick="setRad(5)">5 km</button>
         <button class="rbt" data-r="10" onclick="setRad(10)">10 km</button>
-        <button class="rbt" data-r="65" onclick="setRad(WHOLE_CITY_KM)">Whole city <small>65 km</small></button>
+        <button class="rbt on" data-r="65" onclick="setRad(WHOLE_CITY_KM)">Whole city <small>65 km</small></button>
       </div>
     </div>
   </div>
@@ -552,7 +559,9 @@
       <!-- Release 10J (Arun): admins only; ?from=admin = no second sign-in on /review -->
       <a class="uav-item hide" id="reviewMenuItem" href="/review?from=admin" style="text-decoration:none;">📋 Review listings</a>
       <a class="uav-item" href="/terms" target="_blank" rel="noopener" style="text-decoration:none;">📄 Terms of Service</a>
-      <button class="uav-signout" onclick="logout()">⎋ Sign Out &amp; Switch User</button>
+      <!-- Release 10K (S1): Switch user keeps the account on this device; Sign out forgets it -->
+      <button class="uav-item" onclick="switchUser()" style="width:100%;text-align:left;border:none;background:none;font-family:inherit;">🔁 Switch user</button>
+      <button class="uav-signout" onclick="logout()">⎋ Sign out</button>
     </div>
   </div>
 </header>
@@ -614,8 +623,8 @@
       </div>
       <span id="fbStarClear" class="fb-star-clear hide" onclick="setFbRating(0)">clear</span>
     </div>
-    <textarea class="form-input form-textarea" id="fbText" placeholder="Describe your feedback… (min 10 characters)" maxlength="500" oninput="updateFbChar()" style="min-height:100px;"></textarea>
-    <div class="fb-char"><span id="fbCharCount">0</span> / 500</div>
+    <textarea class="form-input form-textarea" id="fbText" placeholder="Describe your feedback… (10 to 2000 characters)" maxlength="2000" oninput="updateFbChar()" style="min-height:100px;"></textarea>
+    <div class="fb-char"><span id="fbCharHint" class="fb-char-hint"></span><span><span id="fbCharCount">0</span> / 2000</span></div>
     <div style="display:flex;gap:10px;margin-top:16px;">
       <button class="modal-btn" onclick="submitFeedback()" style="flex:1;">Send Feedback</button>
       <button class="modal-btn" onclick="closeFeedbackModal()" style="background:var(--card);color:var(--text);border:1px solid var(--border2);flex:0 0 auto;width:80px;">Cancel</button>
@@ -741,17 +750,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/config.js?v=10d2"></script>
-<script src="/js/core.js?v=10d"></script>
-<script src="/js/auth.js?v=brand1"></script>
-<script src="/js/map.js?v=10d1"></script>
-<script src="/js/listings.js?v=brand1"></script>
+<script src="/js/config.js?v=10k3"></script>
+<script src="/js/core.js?v=10k3"></script>
+<script src="/js/auth.js?v=10k8"></script>
+<script src="/js/map.js?v=10k1"></script>
+<script src="/js/listings.js?v=10k6"></script>
 <script src="/js/chat.js?v=split1"></script>
-<script src="/js/post.js?v=10a3"></script>
-<script src="/js/controls.js?v=10d"></script>
+<script src="/js/post.js?v=10k4"></script>
+<script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
-<script src="/js/gallery.js?v=10j"></script>
-<script src="/js/account.js?v=10c"></script>
+<script src="/js/gallery.js?v=10k3"></script>
+<script src="/js/account.js?v=10k1"></script>
+<script src="/js/back.js?v=10k2"></script>
 <script src="/js/main.js?v=split1"></script>
 <script src="/env-badge.js" defer></script>
 </body>

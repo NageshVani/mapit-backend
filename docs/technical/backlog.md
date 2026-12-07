@@ -117,23 +117,50 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 💡 **Alert on a mistaken review decision**: (A) seller "Ask for a second look" button → admin email;
   (B) daily admin digest with one-tap reopen; (C) random spot-check of approvals; (D) rule checks
   before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
-- 🔜 **Admin role in `staff_members`** to replace the two hard-coded admin emails (backend
-  `src/middleware/auth.js` + `public/js/gallery.js`). APPROVED 2026-11-29 (Nagesh: "go ahead with
-  removing hard-coded emails"). Own release, migration 023 (widen `staff_members_role_check` to
-  include 'admin'), ~1.5–2 days. Slot vs 10D still to confirm.
+- ✅ **Admin role in `staff_members`**: shipped in Release 10H (migration 023, isActiveAdmin in
+  src/middleware/auth.js; hard-coded emails removed). Marked done 2026-12-05.
+- ⏳ **[PLACEHOLDER] Feedback change log** (Nagesh 2026-12-05, decide later): record every change
+  made from feedback (Supabase `feedback` table, beta sheets, agency), with the judgement (done /
+  planned earlier / misunderstanding / genuine new / clash), the earlier decision it was checked
+  against, and the release + commit, so later feedback is checked against these too. Options:
+  A (recommended) `docs/technical/feedback-log.md` in git, IDs FB-YYYY-NNN, no PII, + one Rule 3
+  line; B new DB table linked to `feedback` + Admin UI (migration, own release); C = A now, an
+  optional `release`/`resolution_note` column later. Interim: set `feedback.status` = resolved in Admin.
+- 🔜 **"Use my current location" button on the Home location step** (ER_17 / ER_30, decided by Nagesh
+  2026-12-06 after talking to the digital team; reverses Arun's July removal). Put it where the user
+  sets their home location at sign-up (auth.js home-location picker): browser GPS → drop the pin, the
+  user can still drag it. Release slot to agree (not in the trimmed 10K). Check: GPS permission
+  refused / timeout message; Permissions-Policy header allows geolocation on our own origin.
+- 🔜 **Chat pop-up window (10M): Enter sends, Shift+Enter new line** (D7, Nagesh 2026-12-06). The chat
+  box already does this today; the pop-up must keep it. The "I'm interested" note is not changed in 10K.
+- ⏳ **[PLACEHOLDER] Verification skill** (Nagesh 2026-12-06, rethink at the next real test run):
+  after any test run James checks coverage (diff → suite), target (localhost / uat / www, UAT DB),
+  that the tested code is the current code (server restarted / deploy = pushed commit), and the totals
+  against the last known count, then gives a VERIFIED / PARTIAL / NOT VERIFIED block. Proposed: skill +
+  PostToolUse hook on `npm run uat:* | smoke:prod | security:*` (option B); option C adds a Stop-hook
+  gate. No cost, `.claude/` files only.
+- ✅ **Decided, no change (2026-12-06, Nagesh):** ER_18 delete reasons stay codes only (no free text);
+  D8 report confirmation stays on screen (no email); B22 "minimum 1" dropped (a building can be
+  0.5 years old) — a 0 is simply not shown.
 - 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
   ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
-- 💡 **DB-aware `/health`**: today it does not call Supabase, so the uptime monitor misses DB outages.
-  ~2 hours. Details given to Nagesh 2026-11-29; decision pending.
+- ✅ **DB-aware `/health`**: shipped in Release 10D as `/health/db` (src/server.js). Marked done 2026-12-05.
 - 💡 **Native mobile app**: wait for real user response after go-live.
 - 💡 **New market (USA)**: only after a decision based on response in India.
 - 💡 Out of scope until agreed: trust badges, seller public profiles, paid boosts / Razorpay,
   side-by-side comparison, full FAQ / Help page, mass SMS/WhatsApp notifications.
 
 ## 3. Small fixes (🧹)
-- 🧹 **MapIt never renews its sign-in token** (about 1 hour), so after an hour "Who's using MapIt?" and
-  "Back to MapIt" from Admin ask for the password again. Fix: renew with the refresh token in ONE place
-  (and keep /review's borrowed session read-only). Found 2026-11-15 in 10A.
+- 🧹 **Listing results capped at the 50 nearest** (2026-12-07, from 10K Whole-city default): `/api/listings` returns
+  `limit=50` sorted by distance; the page never asks for more. With Whole city now the default, past 50 live
+  listings in range the farthest silently drop off and the header count reads 50. Raise the cap or add "load more"
+  BEFORE ~40 live listings on production. Also: every default load is now the 65 km query (fine at today's volume).
+- 💡 **Remember each user's last radius** (2026-12-07): today every visit starts at Whole city; saving the last
+  choice in the browser is optional, decide after campaign feedback.
+- 🧹 **User Guide screenshots show "5 km"** (2026-12-07): retake with `npm run guide:shots -- browse radius explore`
+  after the 10K merge (Whole city is now the default).
+- ✅ **MapIt never renews its sign-in token**: fixed in Release 10K S1 (`771b81e`, token renewal +
+  logout revokes this device's session). Live once 10K ships. Marked done 2026-12-05.
 - 🧹 Multer errors (file over 5 MB, more than 5 files) return 500. Add error-mapping middleware that returns a friendly 400.
 - 🧹 `compare-schema-inventory.js` reports a false "match" on wrapped input. Make it auto-unwrap, and fail if `tables` is missing.
 - 🧹 Remove the unused `uuid` dependency (the last moderate `npm audit` finding).
@@ -172,6 +199,19 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 👤 Better Stack: invite Arun if the free plan allows it.
 - 👤 Confirm these v4 "manual actions" are done, then delete this line: the broken old frontend
   Vercel project is deleted; Google OAuth redirect URIs include the www and uat callbacks.
+- ✅ **2026-12-07 PROD one-off: 3 Dec crowd-beta test listings deleted** (Nagesh). Read-only preview in the
+  SQL Editor (listings created 3 Dec IST: 8 = 3 active + 4 rejected + 1 sold, every seller joined 3 Dec;
+  none on 2/4 Dec), then the existing admin bulk-delete from the www/admin console
+  (`POST /api/listings/cleanup/bulk-delete`) → "8 listing(s) deleted", 0 failed. Photos removed from
+  Storage, chats/saved/reports cascaded, close reason `admin_cleanup`. Refs: MP-BLR-489GV6, T75V8M,
+  2VGMB8, NM3V47, FQW3BT, AE97AE, XPGQDK, DK23JZ.
+  Follow-up the same day: `database/scripts/2026-12-07-remove-beta-report-events.sql` run on PROD by
+  Nagesh — 4 'listing_approved' rows deleted (report_events ids 4, 6, 7, 8; the other 4 listings were
+  never approved, so had none), check = 0. Tester accounts KEPT (Nagesh: they may post genuine listings).
+  Daily view totals can't be split per listing → Marketing Reports start date 7 Dec.
+- ⏳ **Supabase auth-email templates: add the MapIt logo header** (2026-12-07, after the brand release
+  went live): manual Supabase dashboard step, steps in `docs/technical/supabase-email-templates.md`,
+  UAT first, then PROD. Owner: Nagesh.
 
 ## History (moved out of CLAUDE.md v4.1, done long ago)
 - `UPDATE invite_codes SET code = trim(code) WHERE code != trim(code);`: prototype clean-up, done.

@@ -35,3 +35,7 @@ docs/Videos/
 
 # UAT review-queue seed state (scripts/uat/review-seed.js)
 scripts/uat/.review-seed.json
+
+# Claude Code local files (CLAUDE.md v6, 2026-12-06)
+CLAUDE.local.md
+.claude/state/

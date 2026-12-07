@@ -352,6 +352,19 @@ function yearIssue(v){
 function isOldVehicleYear(v){
   return /^\d{4}$/.test(String(v ?? '').trim()) && !yearIssue(v) && new Date().getFullYear() - Number(v) > OLD_VEHICLE_YEARS;
 }
+// B22 (10K, beta): show a detail only if the seller filled it in, and a number
+// detail only when it is above 0 ("Age of Building 0" looked broken). Price is
+// left out (it has its own rules); Floor Number 0 = ground floor, so it stays.
+// Used by the listing panel, the map hover card and the auto description.
+const B22_ZERO_OK = ['total_price', 'floor_no'];
+function hasDetail(f, v){
+  if(v == null || String(v).trim() === '') return false;
+  if(f.type === 'number' && !B22_ZERO_OK.includes(f.id)){
+    const n = Number(v);
+    if(isFinite(n) && n <= 0) return false;
+  }
+  return true;
+}
 function fmtDetailValue(f, v){
   if(f.type === 'year') return isOldVehicleYear(v) ? `${v} (${OLD_VEHICLE_YEARS}+ years old)` : v;
   const n = Number(v), isNum = f.type === 'number' && v !== '' && isFinite(n);
@@ -419,7 +432,7 @@ const DESC_LINE_MAX = 70;
 function buildAutoDescription(){
   const p = readPostDetails(); if(!p) return '';
   const pairs = p.fields
-    .filter(f => f.id !== 'total_price' && p.d[f.id] !== '' && !(f.id === 'food_type' && p.d[f.id] === 'Not applicable'))
+    .filter(f => f.id !== 'total_price' && hasDetail(f, p.d[f.id]) && !(f.id === 'food_type' && p.d[f.id] === 'Not applicable'))
     // Label without its unit "(sq ft)" or a question tail "/ Electric?"
     .map(f => `${f.label.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*\/\s*[^/]*\?$/, '')}: ${fmtDetailValue(f, p.d[f.id])}`);
   if(!pairs.length) return '';
@@ -471,3 +484,8 @@ function getInitials(name){
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+// Release 10K: what sellers are promised after Post / Edit. 4 hours (Nagesh + Arun
+// 2026-12-05; 12 hours was tried 2026-12-04 and dropped as too slow).
+// Keep in step with public/index.html (welcome step 2 + post form note),
+// public/user-guide.html, src/routes/listings.js and src/utils/notifyListings.js.
+const REVIEW_HOURS = 4;

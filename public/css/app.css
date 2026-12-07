@@ -211,6 +211,7 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .report-submit{background:var(--red);color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;align-self:flex-end;}
 .report-submit:disabled{opacity:.5;cursor:not-allowed;}
 #homeLocSearchDD.hide{display:none;}
+#cancelPinEditBtn.hide{display:none;}   /* B14 (10K): shown only while editing a saved location */
 #postLocSearchDD.hide{display:none;}
 .ld-specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 .ld-spec-item{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;}
@@ -256,9 +257,15 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .fav-price{font-size:14.5px;font-weight:700;color:var(--orange);margin-bottom:2px;}
 .fav-dist{font-size:11.5px;color:var(--muted);}
 /* My Listings card (Release 10B): views top-right, action buttons in one row below */
-.my-card{flex-wrap:wrap;}
-.my-views{flex-shrink:0;align-self:flex-start;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
-.my-actions{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;}
+.my-card{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-rows:min-content 1fr;grid-template-areas:"left info views" "left actions actions";column-gap:10px;row-gap:8px;} /* 10K: buttons right under the text, picture + status on the left */
+.my-card .fav-info{grid-area:info;}
+.my-views{grid-area:views;align-self:flex-start;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.my-actions{grid-area:actions;align-self:start;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;} /* 10K: under the text, Del left, Edit right */
+/* 10K click-test: status under the picture, bigger icon (My Listings) */
+.my-left{grid-area:left;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.my-status{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2;}
+.my-status-ico{font-size:26px;line-height:1;}
+.my-status-lbl{font-size:12px;font-weight:600;overflow-wrap:anywhere;}
 /* Session 9L — reviewer's reason on a sent-back listing (My Listings) */
 .rev-reason{margin-top:5px;padding:6px 8px;border-radius:7px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);font-size:12px;line-height:1.4;color:var(--text);overflow-wrap:anywhere;}
 .rev-reason.no{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35);}
@@ -666,7 +673,8 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .fb-type-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
 .fb-type{padding:5px 13px;border-radius:20px;border:1px solid var(--border2);font-size:11.5px;cursor:pointer;color:var(--muted);font-family:'Outfit',sans-serif;transition:all .18s;}
 .fb-type.on{background:var(--orange);border-color:var(--orange);color:#fff;}
-.fb-char{font-size:10px;color:var(--muted);text-align:right;margin-top:3px;}
+.fb-char{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-top:3px;}
+.fb-char-hint{color:var(--orange);font-weight:600;}   /* B11 (10K): "N more characters needed" */
 .fb-star{font-size:20px;color:var(--border2);cursor:pointer;transition:color .12s;}
 .fb-star.on{color:var(--orange);}
 .fb-star-clear{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline;}
@@ -837,3 +845,9 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
   .wl-foot{margin-top:8px;}
 }
 @media(prefers-reduced-motion:reduce){.wl-pin,.wl-tagchip{animation:none;}.wl-ring::before{animation:none;opacity:0;}}
+/* Release 10K: Google icon at the top of Create Account (no scrolling to find it) */
+.google-quick{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 14px;font-size:12px;color:var(--muted);}
+.google-icon-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:box-shadow .15s,border-color .15s;}
+.google-icon-btn:hover{border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,96,48,.15);}
+/* 10K: category / sub-category / price filters greyed out on Saved and My Listings */
+#catRow.disabled,#subRow.disabled,#priceRow.disabled{opacity:.4;pointer-events:none;}

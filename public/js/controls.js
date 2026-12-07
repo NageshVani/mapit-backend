@@ -25,8 +25,10 @@ async function loadAndRenderPins(){
         _userMarker.setLatLng([def.lat, def.lng]);
         _userMarker.setPopupContent(`<b style="color:#F06030">📍 ${escHtml(def.label)}</b>`);
       }
-      if(map) map.setView([def.lat, def.lng], 14, {animate:!mapHidden()});
+      // Release 10K: frame the active radius (whole city by default) instead of
+      // a fixed zoom 14 (~3 km), so the map shows the same area as the list.
       updateCircle();
+      if(map) fitMapToRadius();
     }
     renderPinsList();
     drawPinMarkers();
@@ -57,7 +59,7 @@ function renderPinsList(){
         <div class="pin-coords">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
       </div>
       <div class="pin-actions">
-        <button class="pin-action-btn icon" onclick="renamePin('${p.id}')" title="Rename" aria-label="Rename">${PIN_ICONS.rename}</button>
+        <button class="pin-action-btn icon" onclick="editPin('${p.id}')" title="Edit name or move pin" aria-label="Edit">${PIN_ICONS.rename}</button>
         ${!p.is_default?`<button class="pin-action-btn icon primary" onclick="setDefaultPin('${p.id}')" title="Set as active location" aria-label="Set as active location">${PIN_ICONS.active}</button>`:''}
         ${onlyOne?'':`<button class="pin-action-btn icon danger" ${p.is_default?'disabled':''} title="${p.is_default?'Set another location as active before removing this one':'Remove'}" aria-label="Remove" onclick="deletePin('${p.id}')">${PIN_ICONS.remove}</button>`}
       </div>
@@ -81,28 +83,13 @@ async function setDefaultPin(id, skipConfirm){
   } catch(e){ toast(e.message); }
 }
 
-async function renamePin(id){
-  const pin = ST.userPins.find(p=>p.id===id);
-  if(!pin) return;
-  const label = await mapitDialog({
-    title: 'Rename location',
-    input: { value: pin.label, maxlength: 40, placeholder: 'e.g. Home, Office' },
-    okText: 'Save',
-  });
-  if(label === null) return;
-  const trimmed = label.trim();
-  if(!trimmed){ toast('Label cannot be empty.'); return; }
-  if(trimmed === pin.label) return;
-  try {
-    await apiPut(`/api/pins/${id}`, { label: trimmed });
-    await loadAndRenderPins();
-    toast(`📍 Renamed to "${trimmed}".`);
-  } catch(e){ toast(e.message); }
-}
+// B14 (10K): the ✏️ button now opens editPin() (post.js) — name AND pin, in the
+// Add Location panel. The old rename-only pop-up (renamePin) is gone.
 
 async function deletePin(id){
   try {
     await apiDelete(`/api/pins/${id}`);
+    if(id === _editPinId) initAddPinMap();   // B14: it was open in the edit form
     await loadAndRenderPins();
     toast('Pin removed.');
   } catch(e){ toast(e.message); }
@@ -119,7 +106,8 @@ function setCat(id){
   renderCats(); loadListings();
 }
 function setSub(s){
-  ST.sub=(ST.sub===s?null:s);
+  // 10K (Nagesh + Arun): "All Types" = no sub-category filter (ST.sub null)
+  ST.sub=(s==='All Types' || ST.sub===s) ? null : s;
   ST.selId=null;
   renderCats(); loadListings();
 }
@@ -141,7 +129,8 @@ function setRad(r){
 // which stopped listing details from opening for List-view users. While hidden,
 // jump without animation; setViewMode('map') re-measures the map when shown.
 function mapHidden(){ const c = document.getElementById('mapc'); return !c || c.offsetParent === null; }
-function fitMapToRadius(fly){
+// instant=true (start-up only): jump with no zoom animation on page load.
+function fitMapToRadius(fly, instant){
   const loc=activeLoc();
   if(mapHidden()){
     // No size to fit bounds against — use a zoom that roughly frames the radius
@@ -153,7 +142,7 @@ function fitMapToRadius(fly){
   if(ST.rad<WHOLE_CITY_KM&&radCircle){ bounds=radCircle.getBounds(); pad=[30,30]; }
   else{ const d=25/111,dg=d/Math.cos(loc.lat*Math.PI/180); bounds=L.latLngBounds([[loc.lat-d,loc.lng-dg],[loc.lat+d,loc.lng+dg]]); pad=[20,20]; }
   if(fly) map.flyToBounds(bounds,{padding:pad,duration:.8});
-  else map.fitBounds(bounds,{padding:pad,animate:true});
+  else map.fitBounds(bounds,{padding:pad,animate:!instant});
 }
 // Keyword results follow the visible map (filtered when the list is drawn),
 // so after a programmatic move the list is redrawn once the map settles.
@@ -310,6 +299,13 @@ function setViewMode(mode, persist=true){
 }
 
 function switchTab(tab){
+  // 10K (Nagesh + Arun): Saved / My Listings always open on category "All",
+  // so an earlier chip (e.g. Vehicles) never hides some of your listings
+  if(tab !== 'browse' && ST.chip !== 'all'){
+    ST.chip='all'; ST.cat='all'; ST.txn=null; ST.sub=null;
+    ST.price = null; _priceMenuOpen = false;   // price scale belongs to the chip (10D)
+    renderCats(); loadListings();
+  }
   ST.tab=tab;
   ST.selId=null; // clear stale selection so a previously-viewed listing can't leak into another tab's detail view
   _detailFromMap = false;
@@ -318,6 +314,9 @@ function switchTab(tab){
   document.getElementById('tab-mine').classList.toggle('on',tab==='mine');
   // Proximity radius and search mode only apply to the Listings browse tab
   document.querySelector('.rad-box').classList.toggle('disabled', tab !== 'browse');
+  // 10K (Nagesh): category, sub-category and price only filter the Listings tab;
+  // on Saved / My Listings they are greyed out so nobody thinks they filter there
+  ['catRow','subRow','priceRow'].forEach(id => document.getElementById(id)?.classList.toggle('disabled', tab !== 'browse'));
   const smBox = document.getElementById('searchModeBox');
   if(smBox) smBox.classList.toggle('disabled', tab !== 'browse');
   // Clear keyword state when leaving browse tab (no draw yet — drawMarkers below handles it)
@@ -331,9 +330,9 @@ function switchTab(tab){
   drawMarkers();
   renderSidebar();
 }
-function toast(msg){
+function toast(msg, ms = 3200){   // 10K: longer messages may stay longer
   const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),3200);
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),ms);
 }
 
 // Escape user-typed text before putting it into innerHTML.
@@ -395,7 +394,11 @@ function mapitDialog({ title, message = '', input = null, select = null, okText 
   // Required choice → OK starts disabled; _dlgSelectChanged() enables it.
   // Reset on EVERY open so a later plain dialog never inherits a disabled OK.
   ok.disabled = !!(select && select.required);
-  document.getElementById('mapitDlgCancel').textContent = cancelText;
+  // cancelText: null = a message with one button only (10K). Reset on EVERY
+  // open so the next confirm dialog gets its Cancel back.
+  const cancel = document.getElementById('mapitDlgCancel');
+  cancel.textContent = cancelText || '';
+  cancel.style.display = cancelText === null ? 'none' : '';
   document.getElementById('mapitDlg').classList.remove('hide');
   setTimeout(() => (input ? inp : select ? sel : ok).focus(), 30);
   return new Promise(res => { _dlgResolve = res; });

@@ -198,6 +198,10 @@ router.post('/feedback/submit', requireAuth, async (req, res, next) => {
     if (!description || description.trim().length < 10) {
       return next(createError('Description must be at least 10 characters.'));
     }
+    // B11 (10K): the box allows 2000; the server enforces it too (column is TEXT, no migration).
+    if (description.trim().length > 2000) {
+      return next(createError('Description must be 2000 characters or fewer.'));
+    }
     // Optional — not every feedback type needs a star rating (e.g. a bug report)
     if (rating != null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) {
       return next(createError('rating must be an integer between 1 and 5.'));

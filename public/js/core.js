@@ -2,9 +2,34 @@
 // ═══════════════════════════════════════════════
 // MULTI-SESSION (shared device — family switch)
 // ═══════════════════════════════════════════════
+// Release 10K (S1, decided by Nagesh + Arun 2026-12-04): a remembered account
+// is forgotten after 30 days without use. "Use" = last_login, which every
+// save below stamps (sign-in, picking the account, token renewal).
+const REMEMBER_DAYS = 30;
 function getMultiSessions(){
-  try { return JSON.parse(localStorage.getItem('mapit_sessions') || '{}'); } catch(_){ return {}; }
+  let all;
+  try { all = JSON.parse(localStorage.getItem('mapit_sessions') || '{}'); } catch(_){ return {}; }
+  const cutoff = Date.now() - REMEMBER_DAYS * 864e5;
+  let pruned = false;
+  for(const [uid, u] of Object.entries(all)){
+    const t = new Date(u?.last_login || 0).getTime();
+    if(!(t >= cutoff)){ delete all[uid]; pruned = true; }
+  }
+  if(pruned){ try { localStorage.setItem('mapit_sessions', JSON.stringify(all)); } catch(_){} }
+  return all;
 }
+function forgetMultiSession(userId){
+  const all = getMultiSessions();
+  delete all[userId];
+  localStorage.setItem('mapit_sessions', JSON.stringify(all));
+}
+
+// S1 / beta B1: the account in use in THIS tab. sessionStorage survives a
+// refresh but not a new tab, so a refresh carries on as the same person,
+// while a new tab (or a family member's turn) still gets "Who's using MapIt?".
+const ACTIVE_UID_KEY = 'mapit_active_uid';
+function setActiveUid(uid){ try { uid ? sessionStorage.setItem(ACTIVE_UID_KEY, uid) : sessionStorage.removeItem(ACTIVE_UID_KEY); } catch(_){} }
+function getActiveUid(){ try { return sessionStorage.getItem(ACTIVE_UID_KEY) || ''; } catch(_){ return ''; } }
 function saveToMultiSessions(userId, patch){
   const all = getMultiSessions();
   all[userId] = { ...(all[userId]||{}), ...patch, last_login: new Date().toISOString() };
@@ -40,6 +65,8 @@ function renderWhoamiScreen(){
 function removeMultiSession(userId, ev){
   ev.stopPropagation();
   const all = getMultiSessions();
+  // S1: ✕ also ends that session on the server (fire and forget)
+  revokeSessionOnServer(all[userId]?.session);
   delete all[userId];
   localStorage.setItem('mapit_sessions', JSON.stringify(all));
   if(Object.keys(all).length === 0){
@@ -87,7 +114,10 @@ const DEFAULT_LOC = { lat:12.9352, lng:77.6245, label:'Koramangala' };
 // belts on the far side (Devanahalli, Hoskote, Kanakapura Rd, Hosur). No circle drawn.
 const WHOLE_CITY_KM = 65;
 let ST = {
-  cat:'all', chip:'all', txn:null, sub:null, rad:5, q:'', exploreMode:false, viewMode:'map',
+  // Release 10K (Nagesh, 2026-12-07): open on the whole city, not 5 km, so a
+  // first visit never lands on an empty map. Keep in step with the radius
+  // chip label + the 'on' option in index.html.
+  cat:'all', chip:'all', txn:null, sub:null, rad:WHOLE_CITY_KM, q:'', exploreMode:false, viewMode:'map',
   price:null,           // Release 10D — { band, min, max } or null (pricefilter.js)
   selId:null, tab:'browse', editingId:null, sharedListing:null,
   chatOpen:false, chatMsgs:[], chatConvId:null, chatChannel:null,
@@ -169,12 +199,69 @@ function activeLoc(){
 // ═══════════════════════════════════════════════
 // API SERVICE
 // ═══════════════════════════════════════════════
-async function api(path, options = {}){
+// ── Token renewal (Release 10K, S1) ──
+// Supabase access tokens last 1 hour. Before 10K the page never renewed them,
+// so after an hour every call failed and a remembered account said "expired".
+// Now: renew shortly before expiry (ensureFreshSession) and, as a safety net,
+// once after a 401. Refresh tokens ROTATE: an old one used again after a short
+// grace period makes Supabase revoke the whole session. So before renewing,
+// adopt a newer token another tab already saved for the same account.
+function jwtExp(t){
+  try { return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp || 0; } catch(_){ return 0; }
+}
+let _renewing = null;
+async function renewSession(uid){
+  if(_renewing) return _renewing;
+  _renewing = (async () => {
+    uid = uid || ST.user?.id || getActiveUid();
+    const saved = uid ? getMultiSessions()[uid]?.session : null;
+    if(saved?.access_token && saved.access_token !== ST.session?.access_token
+       && jwtExp(saved.access_token) * 1000 > Date.now() + 60000){
+      ST.session = saved;
+      return true;
+    }
+    const refresh_token = ST.session?.refresh_token;
+    if(!refresh_token) return false;
+    try {
+      const r = await fetch(`${API_URL}/api/auth/refresh`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if(!r.ok || !d.session?.access_token) return false;
+      ST.session = { ...ST.session, ...d.session };
+      // Only update an account that is still remembered (never resurrect one
+      // that was signed out in another tab meanwhile)
+      if(uid && getMultiSessions()[uid]) saveToMultiSessions(uid, { session: ST.session });
+      return true;
+    } catch(_){ return false; }
+  })();
+  try { return await _renewing; } finally { _renewing = null; }
+}
+async function ensureFreshSession(uid){
+  const t = ST.session?.access_token;
+  if(t && jwtExp(t) * 1000 < Date.now() + 60000) await renewSession(uid);
+}
+// End a saved session on the server (sign out, picker ✕). Never throws.
+function revokeSessionOnServer(session){
+  if(!session?.access_token && !session?.refresh_token) return Promise.resolve();
+  const headers = { 'Content-Type': 'application/json' };
+  if(session.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
+  return fetch(`${API_URL}/api/auth/logout`, {
+    method: 'POST', headers, body: JSON.stringify({ refresh_token: session.refresh_token || '' }),
+  }).catch(() => {});
+}
+
+async function api(path, options = {}, _retried = false){
+  if(path !== '/api/auth/refresh') await ensureFreshSession();
   const token = ST.session?.access_token;
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if(token) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(`${API_URL}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
+  if(res.status === 401 && !_retried && ST.session?.refresh_token && await renewSession()){
+    return api(path, options, true);
+  }
   if(res.status === 403 && data.suspended){
     // A suspended user can hit this from any random action — force a clean
     // sign-out with one clear message instead of letting scattered generic
@@ -182,7 +269,11 @@ async function api(path, options = {}){
     forceSuspendedSignOut();
     throw new Error(data.error || 'Your account has been suspended.');
   }
-  if(!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if(!res.ok){
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.status = res.status; err.code = data.code || '';   // 10K: callers can react to a code
+    throw err;
+  }
   return data;
 }
 

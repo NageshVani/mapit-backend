@@ -89,3 +89,49 @@ Ask for a **phone round** (Android Chrome + iPhone Safari) after 10K, and a rete
 The PDF's 8-point feedback list is good to send as is: unique IDs, one severity scale, separate Expected/Actual,
 browser + OS + screen size, own steps per row, phones, a short product briefing (sign-in options, review queue,
 shared-device picker), and a retest pass.
+
+## Decisions 2026-12-04 (Nagesh + Arun; sheet "Crowd test Arun and Nags Comments.xlsx", not in git)
+
+**S1 (decided):** a refresh never signs out (the same tab carries on as the same person, no picker).
+"Sign out" ends the session on the server AND forgets the account on this device. A separate
+"Switch user" keeps it in the picker (family phones). A remembered account is forgotten after
+**30 days unused**. (1 hour was considered: rejected because buyers coming back later would
+have to sign in again, and phone-OTP users would get a new paid SMS each time.)
+Found 2026-12-04: `POST /api/auth/logout` signed out the server client, not the user. The user's
+refresh token stayed valid, so B2 was real. Fixed in 10K.
+
+| Item | Decision |
+|---|---|
+| B13 | Not a bug (listing not yet approved). Covered by the "Under review" wording |
+| "Under review" | Toast after post/edit + My Listings badge: "Under review, usually live within **12 hours**. Others can't see it until it's approved." **Changed 2026-12-05 (Nagesh + Arun): back to 4 hours; 12 h too slow.** |
+| B11 | Show "min 10, max 2000 characters" + live counter on Share Feedback |
+| B3 | Sign-up with an email that already exists: clear "This email is already registered" message |
+| B8 | Fix the nickname-save click handler |
+| Saved / My Listings | Opening either switches the category to **All** |
+| Side panel | "All types" highlighted by default when a category is picked |
+| B10 | Waits for the planned chat window (not 10K) |
+| B5 | Browser Back must not leave MapIt / lose the user's place |
+| B14 | Edit a saved location: name AND pin |
+| B4 | Enter in the code box goes to the next step |
+| B22 | Empty optional field is hidden on the listing (no "0"); if typed, minimum 1 |
+| Map cursor | No change (current pointers are fine) |
+| B6 | Whole city in 10F; refresh must not sign out (S1) |
+| B15–B17 | Location looks good on re-check; tester probably meant exact location. Closed |
+| B7, B8, B9, B12, B19, B20, B21, MP_35/23/75 | Nagesh reviews the screen recordings and recreates the scenarios |
+| PG "Rent" button, BMW i4 fuel | No change |
+| V1 validation | Build sensible limits on every field, with 10E |
+| D1 Sold | Off the map (already); in buyers' Saved: greyed + "Sold" badge, no new chats, existing chats readable, dropped after 30 days. **10L** |
+| D2 | Show reviewers "possible duplicate". **10L** |
+| D3 / D4 / D5 / D6 | PG deposit optional · 5 photos · seller never sees buyer location · approximate location stays |
+| D7 | Enter sends, Shift+Enter new line. **10K** |
+| D8 | Send the reporter a confirmation email. **10L** |
+| ER_03 | Verification required; "Verify later" wording stays |
+| ER_02, ER_18 | 10K (free text when "Other" is picked while deleting) |
+| ER_14 | Closing the price filter without a change must not search again. Confirm in the reproduce pass. 10K |
+| ER_04 | Email when a chat message stays unread 15 min, at most one per conversation until read (Vercel Cron, no new cost). **10L** |
+| ER_11, ER_20, ER_28, ER_05/07/09 | Not required |
+
+**Release split (decided):**
+- **10K (account + small fixes):** S1, B3, B4, B8, B5, B14, B22, category resets, B11, ER_02, ER_18, ER_14, D7, "Under review" + whatever Nagesh's recreation confirms.
+- **10L:** D1, D2, D8, ER_04.
+- Then 10E + V1 → 10I → 10F → 10G.

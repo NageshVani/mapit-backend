@@ -120,35 +120,43 @@ async function renderMyAds(el){
         const shownStatus = expired ? 'expired' : l.status;
         const review = reviewOutcome(l);
         const expiryHtml = (()=>{
-          if(l.status==='pending') return `<div class="fav-dist" style="color:var(--muted);">${expiryOn ? 'Live for 30 days once approved' : 'Goes live once approved'}</div>`;
+          // 10K (beta B13): say plainly that others cannot see it yet
+          if(l.status==='pending') return `<div class="fav-dist" style="color:var(--muted);">Usually live within ${REVIEW_HOURS} hours. Others can't see it until it's approved${expiryOn ? ', then it stays live for 30 days' : ''}.</div>`;
           if(l.status!=='active' || days===null) return '';
           if(expired) return `<div class="fav-dist" style="color:var(--red);">⚠️ Hidden from the map · Renew to show it again</div>`;
           if(days <= 5) return `<div class="fav-dist" style="color:var(--orange);">⚠️ Expires in ${days}d</div>`;
           return `<div class="fav-dist" style="color:var(--muted);">Expires in ${days}d</div>`;
         })();
         const ttlArg = jsArg(l.title);
+        // 10K click-test (Nagesh 2026-12-05): status sits under the picture (bigger icon),
+        // so the "usually live" line moves up; buttons spread out, Del left, Edit right.
+        const st = review
+          ? { ico:'●', lbl:review.label, color:review.color }
+          : { ico: shownStatus==='pending' ? '⏳' : '●',
+              lbl: shownStatus==='pending' ? 'Under review' : shownStatus.charAt(0).toUpperCase()+shownStatus.slice(1),
+              color: STATUS_COLOR[shownStatus]||'var(--muted)' };
         return `
         <div class="fav-card my-card" onclick="selListing('${l.id}',true)">
-          <div class="fav-thumb" style="background:linear-gradient(135deg,var(--card),var(--card2))">
-            ${l.cover_photo?`<img src="${escHtml(l.cover_photo)}" alt="" loading="lazy" decoding="async"/>`:`<span>${listingEmoji(l)}</span>`}
+          <div class="my-left">
+            <div class="fav-thumb" style="background:linear-gradient(135deg,var(--card),var(--card2))">
+              ${l.cover_photo?`<img src="${escHtml(l.cover_photo)}" alt="" loading="lazy" decoding="async"/>`:`<span>${listingEmoji(l)}</span>`}
+            </div>
+            <div class="my-status" style="color:${st.color};"><span class="my-status-ico">${st.ico}</span><span class="my-status-lbl">${escHtml(st.lbl)}</span></div>
           </div>
           <div class="fav-info">
             <div class="fav-ttl">${escHtml(l.title)}</div>
             <div class="fav-price">${priceText(l)}</div>
-            ${review
-              ? `<div class="fav-dist" style="color:${review.color};font-weight:600;">● ${review.label}</div>
-                 ${review.reason ? `<div class="rev-reason${review.kind==='reject'?' no':''}">${escHtml(review.reason)}</div>` : ''}`
-              : `<div class="fav-dist" style="color:${STATUS_COLOR[shownStatus]||'var(--muted)'};">● ${shownStatus.charAt(0).toUpperCase()+shownStatus.slice(1)}</div>`}
+            ${review && review.reason ? `<div class="rev-reason${review.kind==='reject'?' no':''}">${escHtml(review.reason)}</div>` : ''}
             ${expiryHtml}
           </div>
           ${l.views_count >= 1 ? `<div class="my-views" title="Views by other people (your own views are not counted)">${viewsText(l, true)}</div>` : ''}
           <div class="my-actions">
+            <button class="del-btn" onclick="event.stopPropagation();deleteListing('${l.id}',${ttlArg})">🗑️ Del</button>
             ${canRenew?`<button class="renew-btn" onclick="event.stopPropagation();renewListing('${l.id}')">🔄 Renew</button>`:''}
+            ${(l.status==='active'||l.status==='pending')?`<button class="sold-btn" onclick="event.stopPropagation();markAsSold('${l.id}',${ttlArg})">✅ Sold</button>`:''}
             ${review
               ? `<button class="edit-btn resubmit" onclick="event.stopPropagation();editListing('${l.id}')">✏️ Edit &amp; resubmit</button>`
               : `<button class="edit-btn" onclick="event.stopPropagation();editListing('${l.id}')">✏️ Edit</button>`}
-            ${(l.status==='active'||l.status==='pending')?`<button class="sold-btn" onclick="event.stopPropagation();markAsSold('${l.id}',${ttlArg})">✅ Sold</button>`:''}
-            <button class="del-btn" onclick="event.stopPropagation();deleteListing('${l.id}',${ttlArg})">🗑️ Del</button>
           </div>
         </div>`;
       }).join('');
@@ -186,7 +194,8 @@ function renderCats(){
   const cat = CATS.find(c=>c.id===ST.cat)||CATS[0];
   const sr = document.getElementById('subRow');
   if(cat.subs.length){
-    sr.innerHTML = cat.subs.map(s=>`<span class="spill ${ST.sub===s?'on':''}" onclick="setSub('${s}')">${s}</span>`).join('');
+    // 10K: no sub-category chosen = "All Types" highlighted
+    sr.innerHTML = cat.subs.map(s=>`<span class="spill ${(ST.sub===s || (!ST.sub && s==='All Types'))?'on':''}" onclick="setSub('${s}')">${s}</span>`).join('');
     sr.style.display = 'flex';
   } else {
     sr.innerHTML=''; sr.style.display='none';
@@ -216,7 +225,7 @@ function renderSidebar(){
       const empty = pTxt
         ? `<div class="sb-empty"><div class="sb-empty-ico">${PRICE_FMT.symbol}</div><div class="sb-empty-ttl">No listings in this price range</div><div class="sb-empty-sub">Try another range, or <a href="#" onclick="clearPrice();return false;">clear the price filter</a>.</div></div>`
         : `<div class="sb-empty"><img class="brand-pin sb-empty-pin" src="/mapit-icon.svg" width="44" height="56" alt="" aria-hidden="true"><div class="sb-empty-ttl">No listings nearby</div><div class="sb-empty-sub">Try increasing the radius or switching category.</div></div>`;
-      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} within ${ST.rad>=WHOLE_CITY_KM?'Bangalore':ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
+      el.innerHTML = `<div class="nearby-hd">📍 ${fl.length} listing${fl.length!==1?'s':''} ${ST.rad>=WHOLE_CITY_KM?'in the whole city':'within '+ST.rad+' km'}${pTxt?' · '+pTxt:''}</div>`+(fl.length?fl.map(listingRow).join(''):empty);
     }
     return;
   }
@@ -280,7 +289,7 @@ function renderSidebar(){
       ${(()=>{
         const det = l.details || {};
         const subFields = (LISTING_FIELDS[l.category||l.cat]||{})[l.subcategory||l.sub] || [];
-        const items = subFields.filter(f=>det[f.id]!=null && det[f.id]!=='');
+        const items = subFields.filter(f=>hasDetail(f, det[f.id]));   // B22: no empty or 0 details
         if(!items.length) return '';
         return `<div class="ld-specs-grid">${items.map(f=>`<div class="ld-spec-item"><div class="ld-spec-lbl">${f.label}</div><div class="ld-spec-val">${escHtml(f.id==='total_price' ? (fmtINRWords(det[f.id]) || det[f.id]) : f.type==='year' ? fmtDetailValue(f, det[f.id]) : det[f.id])}</div></div>`).join('')}</div>`;
       })()}

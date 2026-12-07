@@ -1130,6 +1130,440 @@
     </div>
   </article>
 
+  <article class="log-entry" data-cat="other">
+  <div class="entry-dot" data-cat="other"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#37</span>
+      <span class="cat-badge cat-other">other</span>
+      <span class="entry-time">2026-12-03 ~13:30</span>
+    </div>
+    <div class="user-msg" data-cat="other">/resume</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Read <code>Context.md</code>; printed the resume summary (10H live, 10J designed, next = migration 024)</li>
+      <li>Noted no work since the 29 Nov checkpoint; asked whether to start 10J</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="question">
+  <div class="entry-dot" data-cat="question"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#38</span>
+      <span class="cat-badge cat-question">question</span>
+      <span class="entry-time">2026-12-03 ~13:40</span>
+    </div>
+    <div class="user-msg" data-cat="question">yes, let us go ahead with 10J, provide write up before we go ahead</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Read the 10J design, review/register routes, increment_listing_view, bucketAddress</li>
+      <li>Rule 1 write-up: event log table, settings, daily views, report_summary in SQL, alternatives, risks, 2 decisions (signup definition, area label)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="feat">
+  <div class="entry-dot" data-cat="feat"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#39</span>
+      <span class="cat-badge cat-feat">feat</span>
+      <span class="entry-time">2026-12-03 ~14:00</span>
+    </div>
+    <div class="user-msg" data-cat="feat">As we are now working on reports, can we plan another separate report, which only admin can generate (date range / name / last 4 phone; partial email + phone)… 1 and 2 as recommended, go ahead with migration 024</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Branch <code>feat/release-10j-marketing-reports</code> from main (+ docs-10h-live)</li>
+      <li>Wrote <code>database/migrations/024-report-events.sql</code>, <code>database/scripts/024-rollback.sql</code>, <code>database/scripts/10j-backfill-report-events.sql</code> (commit 0e1c814)</li>
+      <li>Admin user-lookup report kept out of 10J (personal data) → backlog §2 with safeguards</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="question">
+  <div class="entry-dot" data-cat="question"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#40</span>
+      <span class="cat-badge cat-question">question</span>
+      <span class="entry-time">2026-12-03 ~14:20</span>
+    </div>
+    <div class="user-msg" data-cat="question">Ran 024-report-events.sql and got: FATAL 28P01 password authentication failed for user "postgres"</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Explained it is a SQL Editor connection error, nothing ran</li>
+      <li>Gave a read-only check query and recovery steps (refresh, status page, UAT password reset as last resort; app does not use the DB password)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="question">
+  <div class="entry-dot" data-cat="question"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#41</span>
+      <span class="cat-badge cat-question">question</span>
+      <span class="entry-time">2026-12-03 ~14:25</span>
+    </div>
+    <div class="user-msg" data-cat="question">Ran read only query in UAT: ok = 1, report_events = NULL</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Confirmed the connection was a passing glitch and 024 had not run</li>
+      <li>Asked to re-run 024 + backfill on UAT and send the counts</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="other">
+  <div class="entry-dot" data-cat="other"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#42</span>
+      <span class="cat-badge cat-other">other</span>
+      <span class="entry-time">2026-12-03 ~14:30</span>
+    </div>
+    <div class="user-msg" data-cat="other">Ran 024, got Success No rows returned</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Explained NOTICEs are not shown in the editor; success = verify block passed</li>
+      <li>Gave a read-only check of the new objects</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="other">
+  <div class="entry-dot" data-cat="other"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#43</span>
+      <span class="cat-badge cat-other">other</span>
+      <span class="entry-time">2026-12-03 ~14:35</span>
+    </div>
+    <div class="user-msg" data-cat="other">Ran the check (all objects present, view_counter_updated true, settings ok)</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Confirmed 024 complete on UAT; next = backfill + inventory</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="other">
+  <div class="entry-dot" data-cat="other"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#44</span>
+      <span class="cat-badge cat-other">other</span>
+      <span class="entry-time">2026-12-03 ~14:45</span>
+    </div>
+    <div class="user-msg" data-cat="other">Ran the backfill, here are the results (live_without_approval_row = 32)</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Gave read-only queries for event counts and a breakdown of the 32 (likely UAT seed data) and asked for the prod count</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="question">
+  <div class="entry-dot" data-cat="question"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#45</span>
+      <span class="cat-badge cat-question">question</span>
+      <span class="entry-time">2026-12-03 ~14:50</span>
+    </div>
+    <div class="user-msg" data-cat="question">I believe the rollback 024 was not run earlier… is this the reason we only see the last result</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Explained rollback is undo-only and was correctly not run</li>
+      <li>Supabase SQL Editor shows only the last statement result</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="feat">
+  <div class="entry-dot" data-cat="feat"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#46</span>
+      <span class="cat-badge cat-feat">feat</span>
+      <span class="entry-time">2026-12-03 ~15:00</span>
+    </div>
+    <div class="user-msg" data-cat="feat">Ran the counts query in UAT and Prodn (UAT 3 approvals / 5 signups; prod 3 listings live without approval row); crowd beta test today on prod</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Decision proposal: leave the 3 pre-queue prod listings out with a report note</li>
+      <li>Step B: <code>src/utils/reportEvents.js</code>, logging in <code>src/routes/review.js</code> (approve) and <code>src/routes/auth.js</code> (/register); tested on UAT (c359599)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="feat">
+  <div class="entry-dot" data-cat="feat"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#47</span>
+      <span class="cat-badge cat-feat">feat</span>
+      <span class="entry-time">2026-12-03 ~15:20</span>
+    </div>
+    <div class="user-msg" data-cat="feat">yes, go ahead with step C</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li><code>src/routes/reports.js</code> (GET /api/admin/reports, PUT /settings), mounted in <code>src/server.js</code></li>
+      <li><code>scripts/uat/reports.suite.js</code> + <code>npm run uat:reports</code> 36/36; uat:review 64/64 (cleanup now removes its report_events), uat:admin 19/19 (e8c709a)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="feat">
+  <div class="entry-dot" data-cat="feat"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#48</span>
+      <span class="cat-badge cat-feat">feat</span>
+      <span class="entry-time">2026-12-03 ~16:00</span>
+    </div>
+    <div class="user-msg" data-cat="feat">yes, go ahead with step D. … crowd beta test results (excel + Claude AI PDF) in C:\dev\mapit\Digital marketing\Crowd test result</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Admin 📈 Marketing Reports: <code>public/admin.html</code> + <code>public/js/admin-reports.js</code> (week/range, campaign start, tiles, tables, notes, print/PDF) (605c501)</li>
+      <li>Screenshots <code>docs/screenshots/10J/</code> via headless Chrome</li>
+      <li>Read the 19-page review; code-checked it; B2 sign-out risk confirmed; backlog note (6e8609f)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="feat">
+  <div class="entry-dot" data-cat="feat"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#49</span>
+      <span class="cat-badge cat-feat">feat</span>
+      <span class="entry-time">2026-12-03 ~16:30</span>
+    </div>
+    <div class="user-msg" data-cat="feat">Click-test passed, go ahead with uat. Arun: add Review listings to the admin profile menu again</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Pushed branch, fast-forwarded uat</li>
+      <li>"📋 Review listings" for admins (/review?from=admin) in <code>public/index.html</code>, <code>public/js/gallery.js</code>, <code>public/js/auth.js</code> (?v=10j) + before/after screenshots (90dd7b9)</li>
+      <li>uat:reports 36/36 against the uat deployment</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#50</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-03 ~16:50</span>
+    </div>
+    <div class="user-msg" data-cat="docs">push it to uat, I'll check everything there. Please help to categorize the digital marketing suggestions and plan how to address them</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>uat = 90dd7b9</li>
+      <li>Checked P1s in code + spreadsheet: B1 = Who's-using picker, B13 = review queue, email OTP does exist (corrected)</li>
+      <li>Wrote <code>docs/technical/beta-test-2026-12-plan.md</code> + backlog correction (0fced1b)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#51</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-03 ~17:05</span>
+    </div>
+    <div class="user-msg" data-cat="docs">publish it as a page so I can share with Arun</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Created Claude Docs page "MapIt crowd beta test: categories and plan" with Decision dropdowns (private until shared)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="question">
+  <div class="entry-dot" data-cat="question"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#52</span>
+      <span class="cat-badge cat-question">question</span>
+      <span class="entry-time">2026-12-03 ~17:20</span>
+    </div>
+    <div class="user-msg" data-cat="question">Mouse pointer pan/drag → pointer with border. Review listings works. Need the UAT approval dates to test the report</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Listed UAT events with IST dates and expected report numbers per week/range</li>
+      <li>Map cursor noted for 10K in backlog (3736242)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="feat">
+  <div class="entry-dot" data-cat="feat"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#53</span>
+      <span class="cat-badge cat-feat">feat</span>
+      <span class="entry-time">2026-12-03 ~17:50</span>
+    </div>
+    <div class="user-msg" data-cat="feat">Open hand / closed hand with black border. UAT check done; cursor in 10K. 024 + backfill run on prodn; schema inventory saved</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Backlog cursor decision; compare-schema-inventory: prod = UAT</li>
+      <li>CONTEXT updated (e4fcdfa), uat pushed, PR #45 uat → main opened</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="config">
+  <div class="entry-dot" data-cat="config"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#54</span>
+      <span class="cat-badge cat-config">config</span>
+      <span class="entry-time">2026-12-03 ~17:55</span>
+    </div>
+    <div class="user-msg" data-cat="config">Ran the prod check (8 listing_approved, 52 signup). #45 has been merged</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>smoke:prod 17/17 (one transient fetch failure on first run)</li>
+      <li>www serves 10J files identical to main; report routes 401 without login</li>
+      <li>CONTEXT "10J live" on <code>docs/context-10j-live</code> (6178322)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#55</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-03 ~18:00</span>
+    </div>
+    <div class="user-msg" data-cat="docs">Please convert the page into HTML for WhatsApp; draft email to the digital marketing team (what helped, what we change, enhancements under discussion)</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Standalone HTML in the Crowd test result folder (not in git)</li>
+      <li>Email draft written for the agency (no internal release codes)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#56</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-03 ~18:03</span>
+    </div>
+    <div class="user-msg" data-cat="docs">remove the paid promotion line, I'll send it myself. Please create a draft in my Gmail</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Gmail draft created without recipients; paid-promotion paragraph removed</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#57</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-03 18:06</span>
+    </div>
+    <div class="user-msg" data-cat="docs">/checkpoint</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Updated every CONTEXT section; committed + pushed <code>docs/context-10j-live</code> (8b0d9a6)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#58</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-03 ~18:10</span>
+    </div>
+    <div class="user-msg" data-cat="docs">/sessionlog</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Appended this session to <code>docs/technical/session-log.html</code> (#37–#58)</li>
+    </ul>
+  </div>
+</article>
+  <article class="log-entry" data-cat="other">
+  <div class="entry-dot" data-cat="other"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#59</span>
+      <span class="cat-badge cat-other">other</span>
+      <span class="entry-time">2026-12-05 ~16:50</span>
+    </div>
+    <div class="user-msg" data-cat="other">/resume</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Read <code>CONTEXT.md</code>; briefing: release re-plan pending, 10K branch local (#10 click-test pending), migration 025 UAT only, chat pop-up has no slot</li>
+      <li>Asked whether the untracked planning PDF held Nagesh's order (it does not)</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#60</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-05 ~17:00</span>
+    </div>
+    <div class="user-msg" data-cat="docs">No, the PDF was just created for review and nothing is re-ordered in that file. I have to bring up an important point regarding Beta test. - Few students have not understood the listing, review and approval process. The details in 'post a listing' was entered in a haphazard manner. Hence, we will ne…</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Saved a standing rule in memory: judge each tester comment, check earlier plans before building</li>
+      <li>Quick overlap table: posting confusion → wizard; B10/D7/ER_29 → chat pop-up; B22 → V1; B6 → 10F; ER_21 → 10G</li>
+      <li>Proposed: pause 10K remainder, build a full coverage table, add the rule to CLAUDE.md</li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#61</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-05 ~17:10</span>
+    </div>
+    <div class="user-msg" data-cat="docs">-True and agreed. As Arun and myself had provided comments in the excel spreadsheet 'Crowd test Arun and Nags Comments' (in C:\dev\mapit\Digital marketing\Crowd test result), we can have it as only for reference. Some of the genuine issue were certainly highlgihted by the testers. -Yes, build the co…</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Read <code>mapit.xlsx</code>, the N+A sheet and the agency PDF (stdlib parser + pdftotext; no tester PII copied)</li>
+      <li>Created <code>docs/technical/beta-coverage-2026-12.md</code>: verdict per row vs backlog, CONTEXT decisions, wizard brief, chat pop-up</li>
+      <li>Found 4 clashes: ER_18 free text vs 10C codes-only, D8 email vs existing toast, D7 (chat already sends on Enter; mp_84 = I'm interested note), ER_17/30 vs F16</li>
+      <li>CLAUDE.md Rule 3 feedback-check lines, CONTEXT decision, <code>docs/index.html</code> entry; commit <code>f45e842</code></li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#62</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-05 ~17:20</span>
+    </div>
+    <div class="user-msg" data-cat="docs">Please convert this into a HTML page, so that I can share this with Arun</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Created <code>docs/technical/beta-coverage-2026-12.html</code>: standalone, phone + print friendly, coloured verdict labels, no code names, section 3 = 4 clash questions</li>
+      <li>Linked from <code>docs/index.html</code>; commit <code>ac2de5a</code></li>
+    </ul>
+  </div>
+</article>
+<article class="log-entry" data-cat="docs">
+  <div class="entry-dot" data-cat="docs"></div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <span class="msg-num">#63</span>
+      <span class="cat-badge cat-docs">docs</span>
+      <span class="entry-time">2026-12-05 17:25</span>
+    </div>
+    <div class="user-msg" data-cat="docs">run /checkpoint</div>
+    <div class="summary-label">Changes &amp; Actions</div>
+    <ul class="summary-list">
+      <li>Updated every section of <code>CONTEXT.md</code>: 10K ON HOLD pending coverage review, 4 clashes as open issue, next steps</li>
+      <li>Commit <code>44b53d9</code> (local, not pushed)</li>
+    </ul>
+  </div>
+</article>
   <!-- LOG_ENTRIES_END -->
 </div>
 

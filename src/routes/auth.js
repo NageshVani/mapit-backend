@@ -123,6 +123,22 @@ router.post('/signup', otpLimiter, async (req, res, next) => {
     }
     const cleanEmail = email.trim().toLowerCase();
 
+    // Release 10K, beta B3 (Nagesh + Arun 2026-12-04): an email that already
+    // has a finished MapIt account gets a clear answer instead of a code.
+    // email_registered() = migration 025 (server-only). If the check fails
+    // (025 not run yet, DB hiccup) sign-up carries on exactly as before.
+    // Note: this tells a caller whether an email has an account (accepted
+    // trade-off for clarity; the route is rate limited by otpLimiter).
+    try {
+      const { data: registered, error: regErr } = await supabaseAdmin.rpc('email_registered', { p_email: cleanEmail });
+      if (!regErr && registered === true) {
+        return res.status(409).json({
+          code: 'email_registered',
+          error: 'This email is already registered. Please sign in with your password, or use "Forgot password?". If you signed up with Google, tap the Google icon at the top.',
+        });
+      }
+    } catch (_) {}
+
     // Works uniformly for brand-new AND existing emails — Supabase just
     // sends a code either way, never errors on "already exists". An existing
     // account's real password is never touched by this call.
@@ -658,9 +674,34 @@ router.post('/refresh', refreshLimiter, async (req, res, next) => {
 });
 
 // ── Logout ────────────────────────────────────────────────────
-// POST /api/auth/logout — no auth required; token may already be expired
-router.post('/logout', async (req, res) => {
-  try { await supabase.auth.signOut(); } catch (_) {}
+// POST /api/auth/logout — no auth required; token may already be expired.
+// Release 10K (S1, beta B2): revoke THIS session on Supabase (scope 'local':
+// other devices of the same user stay signed in). Before 10K this called
+// signOut() on the server's own client, which never touched the user's
+// session, so a saved refresh token kept working after "Sign out".
+// The access token may have expired (picker ✕ on an old account): then the
+// optional body.refresh_token is swapped for a fresh one first, so the
+// revoke still works. Always answers 200: signing out must never fail.
+router.post('/logout', refreshLimiter, async (req, res) => {
+  try {
+    const auth = req.headers.authorization || '';
+    const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    let revoked = false;
+    if (jwt) {
+      const { error } = await supabaseAdmin.auth.admin.signOut(jwt, 'local');
+      revoked = !error;
+    }
+    const rt = req.body?.refresh_token;
+    if (!revoked && typeof rt === 'string' && rt && rt.length <= 512) {
+      const client = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data } = await client.auth.refreshSession({ refresh_token: rt });
+      if (data?.session?.access_token) {
+        await supabaseAdmin.auth.admin.signOut(data.session.access_token, 'local');
+      }
+    }
+  } catch (_) {}
   res.json({ success: true });
 });
 

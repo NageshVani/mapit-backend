@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapIt — Crowd beta test: coverage check (5 Dec 2026)</title>
+<style>
+  :root {
+    --orange: #f06030; --orange-light: #fff4ef; --teal: #0d9488; --red: #dc2626; --red-light: #fef2f2;
+    --yellow: #b45309; --yellow-light: #fffbeb; --green: #16a34a; --green-light: #f0fdf4;
+    --blue: #2563eb; --blue-light: #eff6ff; --purple: #7c3aed; --purple-light: #f5f3ff;
+    --grey-50: #f9fafb; --grey-200: #e5e7eb; --grey-500: #6b7280; --grey-700: #374151; --grey-900: #111827;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: var(--font); font-size: 15px; line-height: 1.6; color: var(--grey-900); background: #fff; margin: 0; padding: 24px 16px 64px; }
+  main { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 36px 0 8px; padding-top: 12px; border-top: 2px solid var(--orange); }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  .meta { color: var(--grey-500); font-size: 13px; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; border: 1px solid var(--grey-200); padding: 6px 8px; }
+  th { background: var(--grey-50); }
+  td:first-child { width: 30%; }
+  .box { border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .info { background: var(--orange-light); border-left: 4px solid var(--orange); }
+  .ok { background: var(--green-light); border-left: 4px solid var(--green); }
+  .warn { background: var(--yellow-light); border-left: 4px solid var(--yellow); }
+  .tag { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; }
+  .t-done { background: var(--green-light); color: var(--green); }
+  .t-plan { background: var(--blue-light); color: var(--blue); }
+  .t-mis { background: var(--grey-50); color: var(--grey-700); border: 1px solid var(--grey-200); }
+  .t-new { background: var(--orange-light); color: var(--orange); }
+  .t-clash { background: var(--red-light); color: var(--red); }
+  .t-repro { background: var(--purple-light); color: var(--purple); }
+  .t-no { background: var(--grey-200); color: var(--grey-700); }
+  .clash { border: 2px solid var(--red); border-radius: 8px; padding: 10px 14px; margin: 10px 0; background: #fff; }
+  .clash h4 { margin: 0 0 4px; font-size: 15px; color: var(--red); }
+  .clash .q { margin-top: 6px; font-weight: 600; }
+  ol li, ul li { margin-bottom: 4px; }
+  .ids { color: var(--grey-500); font-size: 12px; }
+  @media (max-width: 600px) {
+    body { font-size: 14px; padding: 16px 10px 48px; }
+    table { font-size: 13px; } th, td { padding: 4px 6px; }
+    td:first-child { width: 38%; }
+  }
+  @media print { h2 { break-after: avoid; } tr, .clash { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Crowd beta test (3 Dec): what is already covered?</h1>
+<div class="meta">For Arun and Nagesh · prepared by James · 5 Dec 2026 (UAE) · Planning only, no code</div>
+
+<div class="box info">
+  <b>Why this page.</b> Some student testers did not understand how posting works: a new listing first waits for
+  our review and only goes live after approval. Several also filled in "Post a listing" haphazardly. So a comment
+  can be a <b>misunderstanding</b> rather than a bug, and many points are already covered by work we
+  <b>planned before</b> the test date. Every comment below has been checked against those earlier plans
+  before anything is built. Nagesh and Arun's comments sheet was used <b>for reference only</b>: the testers
+  also found genuine issues, and those stand on their own.
+</div>
+
+<h3>What the labels mean</h3>
+<table>
+  <tr><td><span class="tag t-done">✅ Done</span></td><td>Already fixed in Release 10K and click-tested.</td></tr>
+  <tr><td><span class="tag t-plan">📋 Planned earlier</span></td><td>Covered by a release we agreed <b>before</b> 3 Dec. Build it there, not as a separate fix.</td></tr>
+  <tr><td><span class="tag t-mis">❓ Misunderstanding</span></td><td>MapIt works as designed; the tester expected something else. At most a wording fix.</td></tr>
+  <tr><td><span class="tag t-new">🐞 Genuine, new</span></td><td>A real issue that no earlier plan covers.</td></tr>
+  <tr><td><span class="tag t-clash">⚠️ Clash</span></td><td>The 4 Dec decision goes against an earlier decision. Needs Arun and Nagesh to confirm.</td></tr>
+  <tr><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Not confirmed yet. Nagesh recreates it from the tester's recording.</td></tr>
+  <tr><td><span class="tag t-no">⛔ No change</span></td><td>Already decided: no change.</td></tr>
+</table>
+
+<h2>1. Summary</h2>
+<table>
+  <tr><th>Group</th><th>Items</th></tr>
+  <tr><td><span class="tag t-done">✅ Done in 10K</span></td><td>Sign out / refresh (B1, B2), "email already registered" message (B3), Enter in the code box (B4), Back button stays in MapIt (B5), Saved / My Listings reset the category to All, "Under review, usually live within 4 hours" (Nagesh's click-test pending)</td></tr>
+  <tr><td><span class="tag t-plan">📋 Covered by earlier plans</span></td><td>Posting confusion → <b>posting wizard</b> · chat opens below the listing (B10, ER_13, ER_29) → <b>chat pop-up window</b> · form validation rows + "minimum 1" → <b>10E + V1</b> · whole city after refresh (B6) → <b>10F</b> · smoother map (ER_21) → <b>10G</b> · profile editing (ER_10) → <b>9I</b> · Sold in Saved (B21), partly → <b>9H</b></td></tr>
+  <tr><td><span class="tag t-clash">⚠️ Clashes to settle</span></td><td>ER_18 free text · D8 report email · D7 Enter sends · ER_17 / ER_30 current-location button (details in section 3)</td></tr>
+  <tr><td><span class="tag t-new">🐞 Genuine and new</span></td><td>Move the pin of a saved location (B14), feedback counter (B11), close the location list after a choice (ER_02), Back link in the User Guide (ER_23), "You're offline" message (mp_165), duplicate check for reviewers (D2), email for chat replies (ER_04)</td></tr>
+  <tr><td><span class="tag t-repro">🔍 Reproduce first</span></td><td>B7, B8, B9, B12, B19, B20, ER_14, MP_35, Mp_23, mp_75</td></tr>
+  <tr><td><span class="tag t-mis">❓</span> / <span class="tag t-no">⛔</span></td><td>Listing not visible yet / "request pending" (review queue) · no Rent button on PG · BMW i4 data · D3–D6 · ER_03 · B15–B17 · ER_05/07/09/11/15/16/20/28/31</td></tr>
+</table>
+
+<div class="box ok">
+  <b>Main finding.</b> The posting confusion is the biggest theme, and two earlier plans already answer most of it:
+  <ul>
+    <li>the <b>"Under review, usually live within 4 hours"</b> message (built in 10K);</li>
+    <li>the <b>posting wizard</b> (brief of 8 Nov, all 4 questions answered 14 Nov): 5 short screens, a check on each
+      screen before "Next", a full preview before "Submit for review", and a "Sent for review" screen at the end.</li>
+  </ul>
+  The wizard was planned <b>before</b> the test and still has no slot. We should not patch the posting form row by
+  row: the wizard and the validation package replace most of it.
+</div>
+
+<h2>2. Item by item</h2>
+
+<h3>2a. Sign-in and account</h3>
+<table>
+  <tr><th>Item</th><th>Verdict</th><th>Covered by / note</th></tr>
+  <tr><td>B1 refresh "logs me out" <span class="ids">MP__006</span></td><td><span class="tag t-done">✅ Done</span></td><td>The tester saw the "Who's using MapIt?" screen, not a real sign-out. A refresh now carries on as the same person.</td></tr>
+  <tr><td>B2 signed back in without a password <span class="ids">mp_123</span></td><td><span class="tag t-done">✅ Done</span></td><td>A <b>genuine security bug</b>: Sign out never ended the session on the server. Fixed in 10K.</td></tr>
+  <tr><td>B3 no message when the email already exists <span class="ids">MP_126</span></td><td><span class="tag t-done">✅ Done</span></td><td>Clear "already registered" message. Small database change, tested on UAT; production before release.</td></tr>
+  <tr><td>B4 Enter in the code box <span class="ids">mp_74</span></td><td><span class="tag t-done">✅ Done</span></td><td>Enter moves to the next step.</td></tr>
+  <tr><td>B8 nickname save jumps back <span class="ids">mp_83</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Not reproduced on 4 Dec. Most likely the Back gesture, now fixed by B5. Nagesh checks the recording.</td></tr>
+  <tr><td>ER_10 profile editing</td><td><span class="tag t-plan">📋 Planned earlier</span></td><td><b>Release 9I</b> (profile editing with a password re-check), queued since October.</td></tr>
+  <tr><td>ER_19 remember the user</td><td><span class="tag t-done">✅ Done</span></td><td>Covered by the new sign-out rules: an account is remembered for 30 days unused.</td></tr>
+  <tr><td>ER_03 post without verifying the phone</td><td><span class="tag t-no">⛔ No change</span></td><td>Verification stays (4 Dec).</td></tr>
+</table>
+
+<h3>2b. Posting a listing (most of the student confusion)</h3>
+<table>
+  <tr><th>Item</th><th>Verdict</th><th>Covered by / note</th></tr>
+  <tr><td>B13 Builder Flat not visible to others <span class="ids">MP_125</span></td><td><span class="tag t-mis">❓ Misunderstanding</span></td><td>The listing was still waiting for review. Covered by the "Under review" message (built) and the wizard's "Sent for review" screen.</td></tr>
+  <tr><td>"Request pending" / "not authorised" <span class="ids">Mp_009, MP_24</span></td><td><span class="tag t-mis">❓ Misunderstanding</span></td><td>Same as B13.</td></tr>
+  <tr><td>Validation package V1: negative numbers, 0 or 1 sq ft, floor 3 of 1, age −5, road width 10,000,000 ft, letters in the floor field, symbols in dates, very long descriptions <span class="ids">19 rows</span></td><td><span class="tag t-plan">📋 Planned earlier</span></td><td><b>10E + V1</b> (agreed 4 Dec to build together). 10E was planned on 21 Nov: its floor dropdown fixes the floor rows by itself, and there is one area field. The wizard's per-screen checks also stop empty or impossible values. <b>The rules themselves are genuine</b>; only the slot is shared.</td></tr>
+  <tr><td>B22 empty fields show "0" <span class="ids">Mp_21, Mp_22</span></td><td><span class="tag t-plan">📋 Partly</span></td><td>Hiding empty fields on the listing stays in 10K. "If typed, minimum 1" is a validation rule, so it moves to 10E + V1, where all the limits are set in one place.</td></tr>
+  <tr><td>BHK typed as "!BHK" <span class="ids">MP_003</span></td><td><span class="tag t-repro">🔍 Check</span></td><td>BHK is already a choice list (with half sizes, since 28 Oct). Check which field the tester used.</td></tr>
+  <tr><td>B19 price wrong after editing <span class="ids">MP_99</span> · B20 km driven shows less <span class="ids">MP_70</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Genuine if recreated. Probably one number-format cause.</td></tr>
+  <tr><td>More than 5 photos <span class="ids">MP_017</span></td><td><span class="tag t-no">⛔ No change</span></td><td>D4: stays at 5.</td></tr>
+  <tr><td>PG deposit optional <span class="ids">MP_051</span></td><td><span class="tag t-no">⛔ No change</span></td><td>D3: optional.</td></tr>
+</table>
+
+<h3>2c. Chat and messages</h3>
+<table>
+  <tr><th>Item</th><th>Verdict</th><th>Covered by / note</th></tr>
+  <tr><td>B10 / ER_13 "Chat with seller" opens below the listing <span class="ids">MP_005, mp_86, MP__011</span></td><td><span class="tag t-plan">📋 Planned earlier</span></td><td><b>Chat pop-up window.</b> The design (a centred window) was agreed on 24 Oct, and our own 24 Oct check already noted "chat is off-screen on laptops". It has had no slot since. Arun and Nagesh confirmed on 4 Dec that the planned window fixes this. <b>3 defect rows plus ER_13 report it: the strongest genuine signal in the test.</b></td></tr>
+  <tr><td>ER_29 clearer chat bubbles</td><td><span class="tag t-plan">📋 Planned earlier</span></td><td>Chat pop-up window.</td></tr>
+  <tr><td>D7 Enter sends a message <span class="ids">mp_84</span></td><td><span class="tag t-clash">⚠️ Clash</span></td><td>See section 3.</td></tr>
+  <tr><td>ER_04 email for chat replies</td><td><span class="tag t-new">🐞 Genuine, new</span></td><td>Release 10L. Sellers already get an email for a buyer's first message; replies were never planned.</td></tr>
+  <tr><td>"Buyer didn't get message" <span class="ids">MP_004</span></td><td><span class="tag t-mis">❓ Needs info</span></td><td>The steps don't match the title.</td></tr>
+  <tr><td>Seller sees the buyer's location <span class="ids">MP_014</span></td><td><span class="tag t-no">⛔ No change</span></td><td>D5: no (privacy).</td></tr>
+</table>
+
+<h3>2d. Sold, saved, duplicates, reports</h3>
+<table>
+  <tr><th>Item</th><th>Verdict</th><th>Covered by / note</th></tr>
+  <tr><td>D1 rules for Sold listings <span class="ids">Mp_008, mp_87</span> + B21 Saved doesn't show Sold <span class="ids">Mp_007</span></td><td><span class="tag t-plan">📋 Partly</span></td><td>Release 10L (decided 4 Dec). It overlaps <b>9H</b> (listing expiry, planned in October): since 20 Oct we have noted "Saved still shows expired listings, acceptable until 9H". Design both together, so Saved treats Sold and Expired the same way. The close reasons from 10C (live) already record why a listing closed.</td></tr>
+  <tr><td>House shows "Sold out" <span class="ids">MP_35</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Probably the seller marked it sold. Nagesh checks the recording.</td></tr>
+  <tr><td>D2 duplicate listings get approved <span class="ids">MP_043</span></td><td><span class="tag t-new">🐞 Genuine, new</span></td><td>Release 10L. Related backlog idea: "checks before Approve" (alert on a mistaken review decision). Build both as one reviewer-check feature.</td></tr>
+  <tr><td>D8 confirmation after reporting <span class="ids">Mp_041</span></td><td><span class="tag t-clash">⚠️ Clash</span></td><td>See section 3.</td></tr>
+</table>
+
+<h3>2e. Navigation, map and location</h3>
+<table>
+  <tr><th>Item</th><th>Verdict</th><th>Covered by / note</th></tr>
+  <tr><td>B5 Back leaves MapIt <span class="ids">mp_76, mp_77</span></td><td><span class="tag t-done">✅ Done</span></td><td>Back now closes MapIt's windows and panels step by step.</td></tr>
+  <tr><td>B9 a saved location opens the previous page <span class="ids">mp_78</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Probably the same cause as B5. Recheck once 10K is on uat.</td></tr>
+  <tr><td>B6 whole city goes back to 5 km after refresh <span class="ids">MP_21</span></td><td><span class="tag t-plan">📋 Planned earlier</span></td><td><b>10F</b> (whole city by default), planned 21 Nov.</td></tr>
+  <tr><td>ER_21 smoother map / list follows the map</td><td><span class="tag t-plan">📋 Planned earlier</span></td><td><b>10G</b>, planned 21 Nov (option A decided 23 Nov).</td></tr>
+  <tr><td>B14 editing a saved location changes only the name <span class="ids">MP_001</span></td><td><span class="tag t-new">🐞 Genuine, new</span></td><td>Only Rename exists (since October). Moving the pin was never planned; it can reuse the existing tap-to-drop-pin map. 10K.</td></tr>
+  <tr><td>ER_02 close the location list after a choice</td><td><span class="tag t-new">🐞 Genuine, new</span></td><td>Small. 10K.</td></tr>
+  <tr><td>ER_14 closing the price filter reloads</td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>The tester used the new price filter (10D, live 29 Nov). Recreate on www first; it may already behave correctly.</td></tr>
+  <tr><td>ER_22 default tab when choosing a category</td><td><span class="tag t-repro">🔍 Check</span></td><td>10K's "Saved / My Listings → category All" may already cover it.</td></tr>
+  <tr><td>ER_17 / ER_30 / ER_06 current location + area name</td><td><span class="tag t-clash">⚠️ Clash</span></td><td>See section 3.</td></tr>
+  <tr><td>B15 typed coordinates · B16 GPS not refreshing · B17 circle drift <span class="ids">MP_001, Mp_024, Mp_32</span></td><td><span class="tag t-no">⛔ Closed</span></td><td>Rechecked by Nagesh and Arun on 4 Dec: the location is fine. The tester probably expected the exact location.</td></tr>
+  <tr><td>Exact address <span class="ids">mp_114 / B18</span></td><td><span class="tag t-no">⛔ No change</span></td><td>D6: the approximate area stays.</td></tr>
+  <tr><td>Map with mobile data off <span class="ids">mp_165</span></td><td><span class="tag t-new">🐞 Genuine, new (small)</span></td><td>A "You're offline" message. Not planned before. Backlog, low priority.</td></tr>
+  <tr><td>ER_23 Back in the User Guide</td><td><span class="tag t-new">🐞 Genuine, new (small)</span></td><td>The User Guide is a separate page, so the B5 fix doesn't reach it. Backlog.</td></tr>
+  <tr><td>Map not clear <span class="ids">Mp_23</span> · home page UI <span class="ids">mp_75</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Too vague. Nagesh checks the recordings.</td></tr>
+  <tr><td>B12 "Buy Property" shows vehicles <span class="ids">MP__18</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Genuine if recreated.</td></tr>
+  <tr><td>B7 My Listings unstable <span class="ids">Mp_011</span></td><td><span class="tag t-repro">🔍 Reproduce</span></td><td>Possibly the sign-in expiring after 1 hour, which 10K already fixed. Recheck after 10K.</td></tr>
+</table>
+
+<h3>2f. Feedback, help and other</h3>
+<table>
+  <tr><th>Item</th><th>Verdict</th><th>Covered by / note</th></tr>
+  <tr><td>B11 feedback not sent <span class="ids">MP__17, MP_016</span></td><td><span class="tag t-new">🐞 Genuine (wording)</span></td><td>The form needs at least 10 characters, and the message saying so is too brief. 10K: show "min 10, max 2000 characters" and a live counter (4 Dec).</td></tr>
+  <tr><td>Chatbot <span class="ids">mp_79 / ER_20</span> · WhatsApp button <span class="ids">ER_28</span></td><td><span class="tag t-no">⛔ No change</span></td><td>Outside the agreed scope.</td></tr>
+  <tr><td>No "Rent" button on a PG <span class="ids">MP_042</span> · BMW i4 <span class="ids">mp_120/121</span></td><td><span class="tag t-no">⛔ No change</span></td><td>By design / data entered by the seller.</td></tr>
+  <tr><td>ER_05, ER_07, ER_09, ER_11, ER_15/31, ER_16</td><td><span class="tag t-no">⛔ Not required</span></td><td>Decided 4 Dec.</td></tr>
+</table>
+
+<h2>3. Four clashes: please confirm</h2>
+<p>Each of these was decided on 4 Dec, but it goes against an earlier decision or against what MapIt already does.
+Nothing is built until you both confirm.</p>
+
+<div class="clash">
+  <h4>ER_18 · Free text when "Other" is picked while deleting a listing</h4>
+  On 21 Nov (Release 10C) we chose <b>reason codes only, no free text</b>, so that no personal details
+  (phone numbers, names) are stored. Free text needs a new database column (production first), a length limit and a
+  "please don't type phone numbers" hint.
+  <div class="q">Is free text still wanted, knowing this?</div>
+</div>
+
+<div class="clash">
+  <h4>D8 · Confirmation email after reporting a listing</h4>
+  MapIt <b>already shows a message</b>: "🚩 Report submitted — thanks for flagging this." It disappears after a few
+  seconds, so the tester may have missed it. An email also adds to our monthly email count (free plan; we review at
+  80+ emails a day).
+  <div class="q">Email as decided, or a clearer on-screen message that stays until closed?</div>
+</div>
+
+<div class="clash">
+  <h4>D7 · Enter sends the message</h4>
+  The chat box <b>already sends on Enter</b>. The tester was typing in the <b>"I'm interested" note</b> (a box with
+  several lines), where Enter starts a new line. The chat pop-up window will also rebuild the chat box.
+  <div class="q">Apply "Enter sends, Shift+Enter new line" to the "I'm interested" note now, or leave it for the chat window?</div>
+</div>
+
+<div class="clash">
+  <h4>ER_17 / ER_30 · A "use my current location" button</h4>
+  In July, Arun asked for the "Use My Current Location" option to be <b>removed</b> from Add Location (it now matches
+  the tap-a-pin flow). Posting a listing already offers GPS.
+  <div class="q">Keep it removed, or bring the button back (and where)?</div>
+</div>
+
+<h2>4. What this changes in the plan</h2>
+<ol>
+  <li><b>Rest of Release 10K, trimmed to genuine new items:</b> move a saved location's pin (B14), feedback counter (B11),
+    close the location list (ER_02), and hide empty fields (B22, display part only). D7 and ER_18 wait for the clashes;
+    ER_14 is recreated on www first.</li>
+  <li><b>Chat pop-up window next.</b> It fixes the most-reported genuine issue and was planned before the test. James
+    suggests it as its own release (10M) right after 10K.</li>
+  <li><b>Posting wizard + 10E + V1 as one block.</b> They answer the posting confusion and every validation row, and
+    they change the same form. To decide: 10E + V1 first, or the wizard first.</li>
+  <li><b>Release 10L (D1, D2, D8, ER_04):</b> design the Sold rules together with 9H (expired listings), and the
+    duplicate check together with the "checks before Approve" idea.</li>
+  <li><b>For the agency's next round:</b> a short product briefing before testing (sign-in by code, every listing is
+    reviewed before it goes live, the "Who's using MapIt?" screen), a round on phones (Android and iPhone), and a
+    retest of every closed item.</li>
+</ol>
+
+<div class="box warn">
+  <b>From now on:</b> before building anything from tester, agency or user comments, James first checks whether it is a
+  genuine issue, whether an earlier plan already covers it, and whether it clashes with an earlier decision, and shows
+  Nagesh that mapping before writing code.
+</div>
+
+</main>
+</body>
+</html>
