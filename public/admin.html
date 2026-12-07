@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#F7F9FC;--deep:#EDF0F5;--panel:#FFFFFF;--card:#F0F3F8;--card2:#E3E8F0;
@@ -25,9 +25,11 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
 ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.28);border-radius:4px;}
 
 .adm-header{background:var(--panel);border-bottom:1px solid var(--border);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
-.adm-logo{font-size:19px;font-weight:800;}
+/* Brand logo (2026-12-07): pin + serif wordmark, same as the main app */
+.adm-logo{display:inline-flex;align-items:center;gap:7px;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;}
+.adm-logo img{height:26px;width:auto;display:block;}
 .adm-logo em{font-style:normal;color:var(--orange);}
-.adm-logo-tag{font-size:12px;color:var(--muted);font-weight:600;margin-left:8px;}
+.adm-logo-tag{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted);font-weight:600;margin-left:2px;}
 .adm-back{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:600;}
 .adm-back:hover{color:var(--orange);}
 
@@ -262,13 +264,13 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
 <div id="toast"></div>
 
 <div class="adm-loading" id="admLoading">
-  <div class="adm-logo">Map<em>It</em> <span class="adm-logo-tag">Admin</span></div>
+  <div class="adm-logo"><img src="/mapit-icon.svg" width="20" height="26" alt="" aria-hidden="true"><span>Map<em>It</em></span> <span class="adm-logo-tag">Admin</span></div>
   <p style="margin-top:14px;color:var(--muted);font-size:13px;">Checking your access…</p>
   <div class="adm-spinner"></div>
 </div>
 
 <div class="adm-deny hide" id="admDeny">
-  <div class="adm-logo" style="margin-bottom:14px;">Map<em>It</em> <span class="adm-logo-tag">Admin</span></div>
+  <div class="adm-logo" style="margin-bottom:14px;"><img src="/mapit-icon.svg" width="20" height="26" alt="" aria-hidden="true"><span>Map<em>It</em></span> <span class="adm-logo-tag">Admin</span></div>
   <h2>You need to sign in as an admin first</h2>
   <p>Open MapIt in this browser, sign in with your admin account, then come back to this page.</p>
   <p class="hide" id="admDenyReason" style="font-size:11.5px;color:var(--red);margin-top:-8px;"></p>
@@ -277,7 +279,7 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
 
 <div class="hide" id="admDashboard">
   <div class="adm-header">
-    <div class="adm-logo">Map<em>It</em> <span class="adm-logo-tag">Admin</span></div>
+    <div class="adm-logo"><img src="/mapit-icon.svg" width="20" height="26" alt="" aria-hidden="true"><span>Map<em>It</em></span> <span class="adm-logo-tag">Admin</span></div>
     <a class="adm-back adm-back-m" href="/?from=admin">← MapIt</a>
   </div>
 
