@@ -177,6 +177,14 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-07, ~22:00) — B3 HOTFIX DONE: migration 026 live on UAT + PROD, PR #48 merged (`9b5d36d`); main merged back into uat (`c21f96b`) and the 10K branch.**
+- Found by Nagesh on www after 10K: Create Account with his own (May 2026, early-prototype) email sent a code instead of "already registered". Cause: 025 counted only profiles with `agreed_tos_at`; early accounts finished sign-up before that date was recorded. Prod counts (read-only): 54 with the date, 2 older finished without it, 4 unfinished.
+- Decision (Nagesh): migration 026 — registered = Terms date OR a real full name AND nickname (the app's needsProfile test). NOT backfilling agreed_tos_at (legal consent record). Function body only.
+- **SQL Editor (Nagesh, 2026-12-07):** 026 on UAT (check true/false/true; `uat:signout` 18/18, the older-account case failed before 026) → on PROD (first attempt ran a highlighted part only → syntax error, nothing changed; re-run from a fresh tab OK). PROD checks: true/false/true, **56 registered** (54 + 2), Index Scan idx_users_email 0.035 ms. www: "Email already registered" pop-up ✅.
+- Schema compare Run2 (`C:\dev\mapit\json files\schema-{prod,uat}-2026-12-07 Run2.json`): only difference = 2 comment lines inside the function body on UAT (prod was run from a comment-free block). ⏳ Nagesh: run the comment-free block on UAT, then re-compare. 026 file now has no comments inside the body.
+- Lessons: (1) Supabase SQL Editor runs ONLY the highlighted text — always run migrations from a fresh tab with nothing selected; (2) keep read-only checks in their own file (`database/scripts/026-checks.sql`), never as commented prose under a migration; (3) run the read-only check after every prod migration before calling it done; (4) no comments inside function bodies.
+- Nagesh's first test (before 026) sent a sign-up code to his existing account; it was not entered, so his account and password are unchanged. No extra records were created.
+
 **NOW (2026-12-07, night) — RELEASE 10K LIVE ON PRODUCTION** (PR #47 uat → main, merge `2db7af1`, merged by Nagesh; Vercel success; www serves app.css?v=10k8, "whole city", logo, feedback hint, B14 edit form; `npm run smoke:prod` 17/17 PASS).
 - Before the PR: `uat:signout` on uat.mapit.co.in 16/16 PASS; Nagesh checked uat.
 - **PROD DB (SQL Editor, Nagesh, 2026-12-07): migration 025 `email_registered()`.** First run did NOT reach production (the read-only check failed with 42883 "function does not exist"; likely picker/selection); re-run → `function_exists = true`, `client_can_execute = false`; EXPLAIN ANALYZE = `Index Scan using idx_users_email`, 0.12 ms. Schema inventory prod vs UAT (`C:\dev\mapit\json files\schema-{prod,uat}-2026-12-07.json`): MATCH (note: Postgres 17.6 prod vs 17.11 UAT only). The check query in 025 was fixed so it no longer errors when the function is missing (`a1e5b73`).
