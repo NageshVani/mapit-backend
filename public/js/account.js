@@ -169,9 +169,18 @@ function setFbType(el){
   _fbType = el.dataset.t;
   document.querySelectorAll('.fb-type').forEach(e=>e.classList.toggle('on', e===el));
 }
+// B11 (10K, beta): testers didn't know about the 10-character minimum. Count the
+// trimmed text (what the server checks) and say how many more are needed.
+const FB_MIN = 10, FB_MAX = 2000;   // keep in step with POST /api/users/feedback/submit
+function _fbNeeded(){
+  return Math.max(0, FB_MIN - document.getElementById('fbText').value.trim().length);
+}
 function updateFbChar(){
   const len = document.getElementById('fbText').value.length;
   document.getElementById('fbCharCount').textContent = len;
+  const need = _fbNeeded();
+  document.getElementById('fbCharHint').textContent =
+    need && len ? `${need} more character${need === 1 ? '' : 's'} needed` : (need ? `At least ${FB_MIN} characters` : '');
 }
 
 function setFbRating(r){
@@ -182,7 +191,8 @@ function setFbRating(r){
 
 async function submitFeedback(){
   const description = document.getElementById('fbText').value.trim();
-  if(description.length < 10){ toast('Please write at least 10 characters.'); return; }
+  const need = _fbNeeded();
+  if(need){ toast(`Please write at least ${FB_MIN} characters (${need} more needed).`); document.getElementById('fbText').focus(); return; }
   const btn = document.querySelector('#feedbackModal .modal-btn');
   if(btn){ btn.disabled=true; btn.innerHTML='<div class="loading-spin" style="width:18px;height:18px;border-width:2px;"></div>'; }
   try {
