@@ -75,7 +75,8 @@
     backdrop-filter:blur(10px);
     border-bottom:1px solid var(--border);
   }
-  .wordmark{font-family:'GuideSerif',Georgia,serif; font-size:22px; color:var(--ink);}
+  .wordmark{font-family:'GuideSerif',Georgia,serif; font-size:22px; color:var(--ink); display:flex; align-items:center; gap:6px;}
+  .wordmark img{height:28px; width:auto; display:block;}
   .eyebrow{
     font-size:11px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase;
     color:var(--muted); border-left:1px solid var(--border2); padding-left:14px;
@@ -178,7 +179,7 @@
 <body>
 
 <div id="topbar">
-  <div class="wordmark">Map<em>It</em></div>
+  <div class="wordmark"><img src="/mapit-icon.svg" width="22" height="28" alt="" aria-hidden="true"><span>Map<em>It</em></span></div>
   <div class="eyebrow">User Guide</div>
   <button id="backBtn" onclick="showLanding()">← All topics</button>
 </div>

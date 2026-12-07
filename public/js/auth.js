@@ -32,6 +32,7 @@ function _updateModalBrand(){
   const active = document.querySelector('.modal-step.active');
   const id = active ? active.id : '';
   const showBrand = id !== 'step-homeloc' && !(id === 'step-auth' && AUTH_MODE === 'register');
+  document.getElementById('modalPin').style.display = showBrand ? '' : 'none';   // brand logo (2026-12-07)
   document.getElementById('modalLogo').style.display = showBrand ? '' : 'none';
   document.getElementById('modalSub').style.display = showBrand ? '' : 'none';
 }
