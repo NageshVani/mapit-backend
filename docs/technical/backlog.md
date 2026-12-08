@@ -193,6 +193,16 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 👤 Gmail filter: forward Sentry alerts from mapit.backend@ to Nagesh.
 - 👤 Arun: reconsider naming the Grievance Officer (IT Rules 2021 r.3(2)).
 
+## 4b. Claude Code skills (dev tooling, APPROVED by Nagesh 2026-12-08)
+Not product features: no user-facing change, no DB, no cost. Order agreed by Nagesh:
+1. 🔜 **context-trim** — START AFTER 10O IS LIVE. Move older CONTEXT.md entries into a monthly archive (e.g. docs/context-archive/2026-11.md), keep the live file to current state, open items and decisions. CONTEXT.md is ~1.2 MB, so /resume reads it in parts. Keep the full history (archive, never delete); update /resume + /checkpoint to match.
+2. 🔜 **ui-shots** — scripts/frontend/shots.js: headless Chrome with mocked API answers (any role, SAMPLE data, no DB) for before/after phone + desktop screenshots; skill says when to run it and where shots go. Replaces the throwaway test-10n.js / test-10o.js scratch scripts.
+3. 🔜 **mockup** — clickable HTML phone/desktop mockups in MapIt colours + logo before code, saved to docs/mockups/<release>/ with screenshots for Arun. First use: 10M chat pop-up.
+4. 🔜 **release-plan** — one-page plan per agreed feedback item (why, alternatives, impact, risks, data limits, questions for Arun, estimate, files) in docs/plans/<release>.md.
+5. 🔜 **schema-compare** — saved script comparing UAT vs prod schema JSON (ignores comments / CRLF), plain-words report; run after every migration.
+6. 🔜 **stakeholder-update** — short plain-language note for Arun / the digital team on what went live (screenshots, IST times); closes the feedback-log loop.
+Also: a pattern cookbook (docs/technical/patterns.md) for the existing `teach` skill — real MapIt patterns with short code samples.
+
 ## 5. Manual leftovers (👤)
 - 👤 9L: production review invites for both reviewers → incognito test → send → Activate.
 - 👤 Revoke the uat Vercel Shareable Link.
