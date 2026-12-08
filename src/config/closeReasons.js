@@ -12,24 +12,25 @@
 //     admin_report_removed / admin_cleanup are filled in by the server
 //     (report "Remove listing", Cleanup bulk delete) — auto: true, never
 //     offered in a dropdown.
+// short = the bar label on the admin Overview chart (Release 10O).
 // ============================================================
 const CLOSE_REASONS = [
-  { group: 'sold',    code: 'sold_on_mapit',        label: 'Sold on MapIt' },
-  { group: 'sold',    code: 'sold_elsewhere',       label: 'Sold elsewhere (another website or app)' },
-  { group: 'sold',    code: 'sold_offline',         label: 'Sold offline (friends, family, walk-in)' },
+  { group: 'sold',    code: 'sold_on_mapit',        label: 'Sold on MapIt', short: 'On MapIt' },
+  { group: 'sold',    code: 'sold_elsewhere',       label: 'Sold elsewhere (another website or app)', short: 'Elsewhere' },
+  { group: 'sold',    code: 'sold_offline',         label: 'Sold offline (friends, family, walk-in)', short: 'Offline' },
 
-  { group: 'deleted', code: 'no_longer_selling',    label: 'No longer selling' },
-  { group: 'deleted', code: 'posted_by_mistake',    label: 'Posted by mistake' },
-  { group: 'deleted', code: 'wrong_details_repost', label: 'Wrong details, will re-post' },
-  { group: 'deleted', code: 'too_many_calls_spam',  label: 'Too many calls or spam' },
-  { group: 'deleted', code: 'other',                label: 'Other' },
+  { group: 'deleted', code: 'no_longer_selling',    label: 'No longer selling', short: 'No longer selling' },
+  { group: 'deleted', code: 'posted_by_mistake',    label: 'Posted by mistake', short: 'By mistake' },
+  { group: 'deleted', code: 'wrong_details_repost', label: 'Wrong details, will re-post', short: 'Wrong details' },
+  { group: 'deleted', code: 'too_many_calls_spam',  label: 'Too many calls or spam', short: 'Calls / spam' },
+  { group: 'deleted', code: 'other',                label: 'Other', short: 'Other' },
 
-  { group: 'admin',   code: 'admin_spam_or_fake',   label: 'Spam or fake listing' },
-  { group: 'admin',   code: 'admin_against_rules',  label: 'Against MapIt rules' },
-  { group: 'admin',   code: 'admin_seller_asked',   label: 'Seller asked us to remove it' },
-  { group: 'admin',   code: 'admin_other',          label: 'Other' },
-  { group: 'admin',   code: 'admin_report_removed', label: 'Removed after a user report', auto: true },
-  { group: 'admin',   code: 'admin_cleanup',        label: 'Removed in admin Cleanup',    auto: true },
+  { group: 'admin',   code: 'admin_spam_or_fake',   label: 'Spam or fake listing', short: 'Spam / fake' },
+  { group: 'admin',   code: 'admin_against_rules',  label: 'Against MapIt rules', short: 'Against rules' },
+  { group: 'admin',   code: 'admin_seller_asked',   label: 'Seller asked us to remove it', short: 'Seller asked' },
+  { group: 'admin',   code: 'admin_other',          label: 'Other', short: 'Other' },
+  { group: 'admin',   code: 'admin_report_removed', label: 'Removed after a user report', short: 'After a report', auto: true },
+  { group: 'admin',   code: 'admin_cleanup',        label: 'Removed in admin Cleanup', short: 'Cleanup',    auto: true },
 ];
 
 const ACTION_OF_GROUP = { sold: 'sold', deleted: 'deleted', admin: 'admin_removed' };

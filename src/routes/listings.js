@@ -401,15 +401,9 @@ router.post('/cleanup/bulk-delete', requireAuth, requireAdmin, async (req, res, 
   } catch (err) { next(err); }
 });
 
-// Session 9G — Real Estate transaction type ('Rent' | 'Sell'), stored in
-// details.transaction_type by the post form. Legacy/seed rows predate that
-// field: a 'per month' price label means Rent, anything else Sell. Mirrors
-// isRental() in the frontend so pins and filters always agree.
-function listingTxn(l) {
-  const t = l.details?.transaction_type;
-  if (t === 'Rent' || t === 'Sell') return t;
-  return /per\s*month|\/\s*month|monthly/i.test(l.price_label || '') ? 'Rent' : 'Sell';
-}
+// Session 9G — Real Estate Rent / Sell: listingTxn() lives in
+// utils/listingTxn.js (shared with the admin Overview tiles, Release 10O).
+const { listingTxn } = require('../utils/listingTxn');
 
 // ── GET listings with radius filter ──────────────────────────
 // GET /api/listings?lat=12.93&lng=77.62&radius=5000&category=re&subcategory=Buy&q=flat&txn=Rent
