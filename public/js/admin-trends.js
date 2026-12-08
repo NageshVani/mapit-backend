@@ -7,8 +7,10 @@
 //    click a column to choose that period.
 //  - Why listings left the map: one bar per close reason, clustered
 //    Sold / Deleted by seller / Removed by admin (Arun's sample, 2026-12-08).
-//  - Pie: listings live during the period = still live at the end + sold +
-//    deleted + removed in it (the slices add up to the total in the middle).
+//  - Three donuts in one row (Nagesh's layout, 2026-12-08), all for the
+//    listings live during the period: still live at the end / sold / deleted /
+//    removed (the slices add up to the total in the middle), by sub-category,
+//    by area. The tiles above the picker (live right now) are in admin.html.
 // Hand-drawn HTML/SVG, no chart library (no CDN, no CSP change), like the
 // region donut. Counting rules + data limits: src/utils/listingTrends.js.
 // ============================================================
@@ -80,9 +82,9 @@ function renderOverviewTrends(d){
   document.getElementById('ovPrev').disabled = !d.can_go_earlier;
   document.getElementById('ovNext').disabled = !d.can_go_later;
   document.getElementById('ovSignupTitle').textContent =
-    `📈 Signups — ${d.periods.length} ${unitWord}${d.periods.length === 1 ? '' : 's'} up to the chosen ${unitWord}`;
+    `📈 Signups — ${d.periods.length} ${unitWord}${d.periods.length === 1 ? '' : 's'} up to the chosen ${unitWord} (follows the period picker above)`;
   document.getElementById('ovReasonsTitle').textContent = `🏷️ Why listings left the map — ${ovPeriodText(d.unit, d.selected)}`;
-  document.getElementById('ovPieTitle').textContent = `🥧 Listings live during the ${unitWord}`;
+  document.getElementById('ovPieTitle').textContent = `🥧 Live during the ${unitWord}`;
 
   const notes = [];
   if(d.before_reasons) notes.push('Reasons were recorded from 21 Nov 2026. Earlier sales show as "Not recorded", and deletions before then were not recorded at all, so this period\'s numbers are low.');
@@ -141,41 +143,52 @@ function ovRenderReasons(d){
   }).join('');
 }
 
-// ── Pie (donut, total in the middle; 2px gaps between slices) ──
-function ovRenderPie(d){
-  const p = d.pie;
-  const slices = [
-    { key: 'still_live',    name: `Still live at the end of the ${d.unit === 'month' ? 'month' : 'week'}`, n: p.still_live },
-    { key: 'sold',          name: 'Sold',              n: p.sold },
-    { key: 'deleted',       name: 'Deleted by seller', n: p.deleted },
-    { key: 'admin_removed', name: 'Removed by admin',  n: p.admin_removed },
-  ];
-  const total = p.live_total;
-  const size = 170, r = 62, c = 2 * Math.PI * r, cx = size / 2;
-  const nonZero = slices.filter(s => s.n > 0).length;
-  const gap = nonZero > 1 ? 2 : 0;
+// ── Donuts (total in the middle; 2px gaps between slices) ──
+// Sub-category / area: categorical slots 1–6 in fixed order (biggest first),
+// "Other" grey, "Unknown area" light grey. Names + numbers are always printed
+// in the legend, so colour is never the only key.
+const OV_SLOTS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17'];
+const OV_FOLD  = { 'Other': '#9ca3af', 'Unknown area': '#d1d5db' };
+
+function ovDonut(pieId, legendId, slices, total, centre, totalLabel){
+  const size = 150, r = 54, c = 2 * Math.PI * r, cx = size / 2;
+  const shown = slices.filter(s => s.n > 0);
+  const gap = shown.length > 1 ? 2 : 0;
   let off = 0;
-  const arcs = total ? slices.filter(s => s.n > 0).map(s => {
-    const len = (s.n / total) * c;
-    const html = `<circle class="ov-slice" cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${OV_SERIES[s.key]}" stroke-width="26"
-      stroke-dasharray="${Math.max(0.5, len - gap)} ${c - Math.max(0.5, len - gap)}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cx})"
+  const arcs = total ? shown.map(s => {
+    const len = (s.n / total) * c, dash = Math.max(0.5, len - gap);
+    const html = `<circle class="ov-slice" cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"
+      stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cx})"
       data-tip="${ovEsc(`${s.name}: ${s.n} of ${total} (${Math.round(s.n / total * 100)}%)`)}"></circle>`;
     off += len;
     return html;
-  }).join('') : `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--border2)" stroke-width="26"></circle>`;
-  document.getElementById('ovPie').innerHTML = `
-    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${total} listings live during the period">
+  }).join('') : `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--border2)" stroke-width="24"></circle>`;
+  document.getElementById(pieId).innerHTML = `
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${ovEsc(`${total} ${centre}`)}">
       ${arcs}
       <text x="${cx}" y="${cx - 2}" text-anchor="middle" class="ov-pie-num">${total}</text>
-      <text x="${cx}" y="${cx + 16}" text-anchor="middle" class="ov-pie-sub">live listings</text>
+      <text x="${cx}" y="${cx + 15}" text-anchor="middle" class="ov-pie-sub">${ovEsc(centre)}</text>
     </svg>`;
-  document.getElementById('ovPieLegend').innerHTML = slices.map(s => `
+  document.getElementById(legendId).innerHTML = (slices.length ? slices.map(s => `
     <div class="ov-legend-item">
-      <span class="ov-legend-dot" style="background:${OV_SERIES[s.key]};"></span>
+      <span class="ov-legend-dot" style="background:${s.color};"></span>
       <span>${ovEsc(s.name)}</span>
       <span class="ov-legend-count">${s.n}${total ? ` · ${Math.round(s.n / total * 100)}%` : ''}</span>
-    </div>`).join('') + `
-    <div class="ov-legend-item ov-legend-total"><span>Live during the period</span><span class="ov-legend-count">${total}</span></div>`;
+    </div>`).join('') : '<div class="ov-legend-item" style="color:var(--muted);">No live listings in this period.</div>') +
+    (totalLabel ? `<div class="ov-legend-item ov-legend-total"><span>${ovEsc(totalLabel)}</span><span class="ov-legend-count">${total}</span></div>` : '');
+}
+
+function ovRenderPie(d){
+  const p = d.pie, wk = d.unit === 'month' ? 'month' : 'week';
+  ovDonut('ovPie', 'ovPieLegend', [
+    { name: `Still live at the end of the ${wk}`, n: p.still_live,    color: OV_SERIES.still_live },
+    { name: 'Sold',                               n: p.sold,          color: OV_SERIES.sold },
+    { name: 'Deleted by seller',                  n: p.deleted,       color: OV_SERIES.deleted },
+    { name: 'Removed by admin',                   n: p.admin_removed, color: OV_SERIES.admin_removed },
+  ], p.live_total, 'live listings', 'Live during the period');
+  const named = rows => { let i = 0; return rows.map(x => ({ name: x.name, n: x.count, color: OV_FOLD[x.name] || OV_SLOTS[i++ % OV_SLOTS.length] })); };
+  ovDonut('ovSubPie',  'ovSubLegend',  named(d.by_subcategory || []), p.live_total, 'live listings');
+  ovDonut('ovAreaPie', 'ovAreaLegend', named(d.by_area || []),        p.live_total, 'live listings');
 }
 
 // ── The same numbers as a table (screen readers, print, colour-blind) ──

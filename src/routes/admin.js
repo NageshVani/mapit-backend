@@ -1,10 +1,11 @@
 // ============================================================
 // Admin Overview Routes — admin-only
-// GET  /api/admin/overview     — total users, active users (30d), region
-//   breakdown, and signup-rate (7d/30d + 8-week trend, for sizing the
-//   planned phone-OTP SMS volume against real data instead of guesses)
+// GET  /api/admin/overview     — users (total = email only + phone verified),
+//   active users (30d), listings live right now by Rent / Buy / Vehicles /
+//   Household (Release 10O; region + signup trend moved to /overview/trends)
 // GET  /api/admin/overview/trends — Release 10O: signups per week/month,
-//   why listings left the map (by close reason), live/sold/deleted pie
+//   why listings left the map (by close reason), live/sold/deleted pie,
+//   live-during-the-period by sub-category and by area
 // GET  /api/admin/cost-report  — Session 9F: last-7-days vs. trailing
 //   4-week-average cost/usage per metric, >30%-move flag, rule-based cause
 // POST /api/admin/map-load-ping — Session 9F: requireAuth only (NOT
@@ -19,15 +20,12 @@ const Sentry           = require('@sentry/node');
 const { supabaseAdmin } = require('../config/supabase');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { createError }  = require('../middleware/errorHandler');
-const { bucketAddress } = require('../utils/bangaloreAreas');
 const { logAuditEvent } = require('../utils/auditLog');
 const { getAnthropicCostUsd } = require('../utils/anthropicCost');
-const { buildLifetimes, buildTrends, localDay, isRealDay, GO_LIVE } = require('../utils/listingTrends');
+const { buildLifetimes, buildTrends, liveNowTiles, localDay, isRealDay, GO_LIVE } = require('../utils/listingTrends');
 
 const router = express.Router();
 
-const REGION_CAP = 6;  // top N regions shown individually; the rest collapse into "Other"
-const SIGNUP_WEEKS = 8; // trailing weeks shown in the signup sparkline
 
 // Mapbox has no usage/spend API at all (confirmed via Mapbox's own docs,
 // 2026-08-30 scoping) — this is a deliberate ESTIMATE, not a real figure,
@@ -40,49 +38,30 @@ const SIGNUP_WEEKS = 8; // trailing weeks shown in the signup sparkline
 const MAPBOX_TILES_PER_PING = 20;
 const MAPBOX_RATE_PER_1000  = 0.50;
 
-// Monday-start week bucket (UTC) for a given date/timestamp.
-function weekStartUTC(d) {
-  const dt = new Date(d);
-  const day = dt.getUTCDay(); // 0=Sun..6=Sat
-  const diff = (day === 0 ? -6 : 1) - day; // days back to that week's Monday
-  dt.setUTCDate(dt.getUTCDate() + diff);
-  dt.setUTCHours(0, 0, 0, 0);
-  return dt;
-}
-
 router.get('/overview', requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    // Trailing SIGNUP_WEEKS window (oldest week's Monday → now), used for
-    // both the 8-week sparkline and (since it's a superset) the 7d/30d tiles.
-    const currentWeekStart = weekStartUTC(new Date());
-    const weekStarts = Array.from({ length: SIGNUP_WEEKS }, (_, i) => {
-      const ws = new Date(currentWeekStart);
-      ws.setUTCDate(ws.getUTCDate() - (SIGNUP_WEEKS - 1 - i) * 7);
-      return ws;
-    });
-    const signupWindowStart = weekStarts[0].toISOString();
-
     const [
       { count: totalUsers, error: usersErr },
+      { count: verifiedUsers, error: verifiedErr },
       { data: recentListings, error: listingsErr },
       { data: recentMessages, error: messagesErr },
-      { data: allListings, error: addrErr },
-      { data: recentSignups, error: signupsErr },
+      liveListings,
     ] = await Promise.all([
       supabaseAdmin.from('profiles').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('profiles').select('*', { count: 'exact', head: true }).eq('phone_verified', true),
       supabaseAdmin.from('listings').select('seller_id').gte('created_at', thirtyDaysAgo),
       supabaseAdmin.from('chat_messages').select('sender_id').gte('sent_at', thirtyDaysAgo),
-      supabaseAdmin.from('listings').select('address'),
-      supabaseAdmin.from('profiles').select('created_at').gte('created_at', signupWindowStart),
+      // Paged: a plain select stops at 1000 rows (Release 10O, was all addresses).
+      selectAll(() => supabaseAdmin.from('listings')
+        .select('id, category, details, price_label').eq('status', 'active').order('id')),
     ]);
 
     if (usersErr)    return next(createError(usersErr.message));
+    if (verifiedErr) return next(createError(verifiedErr.message));
     if (listingsErr) return next(createError(listingsErr.message));
     if (messagesErr) return next(createError(messagesErr.message));
-    if (addrErr)      return next(createError(addrErr.message));
-    if (signupsErr)   return next(createError(signupsErr.message));
 
     // Active = posted a listing OR sent a chat message in the last 30 days.
     const activeUserIds = new Set([
@@ -90,48 +69,16 @@ router.get('/overview', requireAuth, requireAdmin, async (req, res, next) => {
       ...(recentMessages || []).map(m => m.sender_id).filter(Boolean),
     ]);
 
-    // Region breakdown — bucket every listing's free-text address, cap to
-    // the top N individually shown regions, fold the rest into "Other".
-    const counts = {};
-    (allListings || []).forEach(l => {
-      const region = bucketAddress(l.address);
-      counts[region] = (counts[region] || 0) + 1;
-    });
-    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    const top = sorted.slice(0, REGION_CAP).filter(([name]) => name !== 'Other');
-    const otherCount = sorted
-      .filter(([name], i) => name === 'Other' || i >= REGION_CAP)
-      .reduce((sum, [, c]) => sum + c, 0);
-    const regions = top.map(([name, count]) => ({ name, count }));
-    if (otherCount > 0) regions.push({ name: 'Other', count: otherCount });
-
-    // Signup rate — bucket into the SIGNUP_WEEKS trailing weeks for the
-    // sparkline, then derive 7d/30d rollups from the same fetched rows
-    // (the window already covers 56 days, a superset of both).
-    const weekly = weekStarts.map(ws => ({ week_start: ws.toISOString().slice(0, 10), count: 0 }));
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const thirtyDaysAgoMs = Date.parse(thirtyDaysAgo);
-    let signups7d = 0;
-    let signups30d = 0;
-    (recentSignups || []).forEach(p => {
-      if (!p.created_at) return;
-      const t = Date.parse(p.created_at);
-      if (t >= sevenDaysAgo) signups7d++;
-      if (t >= thirtyDaysAgoMs) signups30d++;
-      const key = weekStartUTC(p.created_at).toISOString().slice(0, 10);
-      const bucket = weekly.find(w => w.week_start === key);
-      if (bucket) bucket.count++;
-    });
-
+    // Release 10O (Nagesh 2026-12-08): Users = email only + email and phone
+    // verified (they always add up); Active (30d) is a separate measure.
+    // Listing tiles are live RIGHT NOW and don't follow the period picker;
+    // signups per week/month, area and sub-category moved to /overview/trends.
     res.json({
       total_users: totalUsers || 0,
+      users_email_only: (totalUsers || 0) - (verifiedUsers || 0),
+      users_phone_verified: verifiedUsers || 0,
       active_users: activeUserIds.size,
-      regions,
-      signups: {
-        last_7d: signups7d,
-        last_30d: signups30d,
-        weekly, // oldest → newest, Monday-start weeks, current week included (partial)
-      },
+      listings_now: liveNowTiles(liveListings),
     });
   } catch (err) { next(err); }
 });
@@ -181,9 +128,9 @@ router.get('/overview/trends', requireAuth, requireAdmin, async (req, res, next)
 
     const [listings, closes, created, profiles] = await Promise.all([
       selectAll(() => supabaseAdmin.from('listings')
-        .select('id, status, created_at, updated_at, expires_at').in('status', ['active', 'sold']).order('id')),
+        .select('id, status, created_at, updated_at, expires_at, subcategory, address').in('status', ['active', 'sold']).order('id')),
       selectAll(() => supabaseAdmin.from('listing_close_reasons')
-        .select('listing_id, action, reason, created_at').order('id')),
+        .select('listing_id, action, reason, created_at, subcategory').order('id')),
       selectAll(() => supabaseAdmin.from('audit_log')
         .select('listing_id:metadata->>listing_id, created_at').eq('event_type', 'listing_created').order('id')),
       selectAll(() => supabaseAdmin.from('profiles')

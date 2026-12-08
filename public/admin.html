@@ -195,8 +195,20 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
 .ov-spark-bar{width:100%;max-width:28px;background:var(--orange);border-radius:4px 4px 0 0;transition:height .2s ease;}
 .ov-spark-bar.zero{background:var(--border2);}
 .ov-spark-label{font-size:9.5px;color:var(--muted);white-space:nowrap;}
-/* Release 10O — period picker, reason clusters, live-listings pie */
-.ov-period{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px 4px;border-top:1px solid var(--border);}
+/* Release 10O — sections, split tiles, sticky period picker, donuts, reason clusters */
+.ov-sec-head{font-size:15px;font-weight:800;color:var(--text);padding:18px 16px 0;letter-spacing:.01em;}
+.ov-sec-head span{font-size:11px;font-weight:600;color:var(--muted);margin-left:8px;}
+.ov-sec-users{border-top:2px solid var(--border2);margin-top:8px;}
+.ov-tiles-split{display:flex;flex-wrap:wrap;align-items:stretch;}
+.ov-tiles-split>.ov-tile{flex:1 1 130px;}
+.ov-tile-main{background:#fff4ef;border-color:rgba(240,96,48,.35);}
+.ov-tile-group{flex:4 1 420px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;padding:10px;border:1px dashed var(--border2);border-radius:14px;}
+.ov-period{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--border);position:sticky;top:61px;z-index:5;background:var(--panel);box-shadow:0 6px 10px -8px rgba(0,0,0,.18);}
+@media (max-width:760px){ .ov-period{top:107px;} }
+.ov-donuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;}
+.ov-donut-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;}
+.ov-donut-card .ov-chart-title{margin:8px 0 8px;}
+.ov-donut{display:flex;justify-content:center;margin-bottom:10px;}
 .ov-period-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .ov-nav{padding:5px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--panel);font:600 12px 'Outfit',sans-serif;color:var(--text);cursor:pointer;min-height:32px;}
 .ov-nav:hover:not(:disabled){background:var(--card);}
@@ -334,15 +346,21 @@ button.ov-spark-col{background:none;border:0;padding:0;font:inherit;cursor:point
     <main class="adm-main">
     <div class="adm-box">
       <div id="admSectionOverview" class="adm-section">
-        <div class="ov-tiles">
-          <div class="ov-tile"><div class="ov-tile-num" id="ovTotalUsers">–</div><div class="ov-tile-label">Total Users</div></div>
-          <div class="ov-tile"><div class="ov-tile-num" id="ovActiveUsers">–</div><div class="ov-tile-label">Active Users (30d)</div></div>
-          <div class="ov-tile"><div class="ov-tile-num" id="ovSignups7d">–</div><div class="ov-tile-label">Signups (7d)</div></div>
-          <div class="ov-tile"><div class="ov-tile-num" id="ovSignups30d">–</div><div class="ov-tile-label">Signups (30d)</div></div>
-        </div>
-        <!-- Release 10O (FB-2026-002): one period picker for the three charts
-             below. Logic in /js/admin-trends.js. -->
+        <!-- Release 10O (FB-2026-002, layout by Nagesh 2026-12-08): Listings
+             first, then Users. Tiles = right now; everything under the period
+             picker follows it. Logic in /js/admin-trends.js. -->
         <div id="ovTrends">
+          <div class="ov-sec-head">🏠 Listings <span>tiles show what is live right now</span></div>
+          <div class="ov-tiles ov-tiles-split">
+            <div class="ov-tile ov-tile-main"><div class="ov-tile-num" id="ovLiveNow">–</div><div class="ov-tile-label">Live listings</div></div>
+            <div class="ov-tile-group" role="group" aria-label="Live listings by type">
+              <div class="ov-tile"><div class="ov-tile-num" id="ovLiveRent">–</div><div class="ov-tile-label">Rent Property</div></div>
+              <div class="ov-tile"><div class="ov-tile-num" id="ovLiveBuy">–</div><div class="ov-tile-label">Buy Property</div></div>
+              <div class="ov-tile"><div class="ov-tile-num" id="ovLiveVeh">–</div><div class="ov-tile-label">Vehicles</div></div>
+              <div class="ov-tile"><div class="ov-tile-num" id="ovLiveHh">–</div><div class="ov-tile-label">Household</div></div>
+            </div>
+          </div>
+
           <div class="ov-period">
             <div class="mr-modes" role="group" aria-label="Period type">
               <button type="button" class="fbv-filter on" id="ovUnitWeek" onclick="ovSetUnit('week')">Weeks</button>
@@ -355,34 +373,51 @@ button.ov-spark-col{background:none;border:0;padding:0;font:inherit;cursor:point
             </div>
           </div>
           <div class="ov-note" id="ovNote"></div>
+
+          <div class="ov-chart-wrap">
+            <div class="ov-donuts">
+              <div class="ov-donut-card">
+                <div class="ov-chart-title" id="ovPieTitle">🥧 Live during the period</div>
+                <div class="ov-donut" id="ovPie"></div>
+                <div class="ov-legend" id="ovPieLegend"></div>
+              </div>
+              <div class="ov-donut-card">
+                <div class="ov-chart-title">🏷️ By sub-category</div>
+                <div class="ov-donut" id="ovSubPie"></div>
+                <div class="ov-legend" id="ovSubLegend"></div>
+              </div>
+              <div class="ov-donut-card">
+                <div class="ov-chart-title">📍 By area</div>
+                <div class="ov-donut" id="ovAreaPie"></div>
+                <div class="ov-legend" id="ovAreaLegend"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ov-chart-wrap">
+            <div class="ov-chart-title" id="ovReasonsTitle">🏷️ Why listings left the map</div>
+            <div class="ov-reasons" id="ovReasons"></div>
+            <details class="ov-table-wrap">
+              <summary>Show the reasons as a table</summary>
+              <table class="ov-table" id="ovTable"></table>
+            </details>
+          </div>
+
+          <div class="ov-sec-head ov-sec-users">👥 Users</div>
+          <div class="ov-tiles ov-tiles-split">
+            <div class="ov-tile ov-tile-main"><div class="ov-tile-num" id="ovTotalUsers">–</div><div class="ov-tile-label">Users</div></div>
+            <div class="ov-tile-group" role="group" aria-label="Users by registration">
+              <div class="ov-tile"><div class="ov-tile-num" id="ovUsersEmail">–</div><div class="ov-tile-label">Email only</div></div>
+              <div class="ov-tile"><div class="ov-tile-num" id="ovUsersVerified">–</div><div class="ov-tile-label">Email + phone verified</div></div>
+            </div>
+            <div class="ov-tile"><div class="ov-tile-num" id="ovActiveUsers">–</div><div class="ov-tile-label">Active Users (30d)</div></div>
+          </div>
           <div class="ov-chart-wrap">
             <div class="ov-chart-title" id="ovSignupTitle">📈 Signups</div>
             <div class="ov-spark-row" id="ovSparkRow">
               <div style="padding:20px;text-align:center;color:var(--muted);">Loading…</div>
             </div>
           </div>
-          <div class="ov-chart-wrap">
-            <div class="ov-chart-title" id="ovReasonsTitle">🏷️ Why listings left the map</div>
-            <div class="ov-reasons" id="ovReasons"></div>
-          </div>
-          <div class="ov-chart-wrap">
-            <div class="ov-chart-title" id="ovPieTitle">🥧 Listings live during the period</div>
-            <div class="ov-chart-row">
-              <div id="ovPie"></div>
-              <div class="ov-legend" id="ovPieLegend"></div>
-            </div>
-            <details class="ov-table-wrap">
-              <summary>Show the reasons as a table</summary>
-              <table class="ov-table" id="ovTable"></table>
-            </details>
-          </div>
           <div class="ov-tip hide" id="ovTip" role="tooltip"></div>
-        </div>
-        <div class="ov-chart-wrap">
-          <div class="ov-chart-title">📍 Listings by Area</div>
-          <div class="ov-chart-row" id="ovChartRow">
-            <div style="padding:20px;text-align:center;color:var(--muted);">Loading…</div>
-          </div>
         </div>
       </div>
 
@@ -628,59 +663,34 @@ function switchAdmSection(section){
 }
 
 // ═══════════════════════════════════════════════
-// OVERVIEW — total/active users + region-wise listing breakdown.
-// Chart is a hand-rolled SVG donut (stroke-dasharray technique) — no
-// chart library dependency, consistent with the rest of the app.
+// OVERVIEW — Release 10O: live-now listing tiles + user tiles here; the
+// period picker and all charts (hand-rolled SVG, no chart library) are in
+// js/admin-trends.js.
 // ═══════════════════════════════════════════════
 let _ovLoaded = false;
-const OV_COLORS = ['#F06030','#3B82F6','#22C55E','#F59E0B','#EF4444','#8B5CF6','#6B7280'];
 
+// Tiles (right now). The charts under the period picker load separately
+// (loadOverviewTrends, js/admin-trends.js) so a slow one never blanks the other.
 async function loadOverview(){
   if(_ovLoaded) return;
+  _ovLoaded = true;
+  // admin-trends.js loads AFTER this inline script; a quick /api/auth/me
+  // answer can open the dashboard before it has arrived. Scripts in the page
+  // have all run by DOMContentLoaded, so wait for that if it hasn't fired.
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => loadOverviewTrends(), { once: true });
+  else loadOverviewTrends();
+  const set = (id, v) => { document.getElementById(id).textContent = (v ?? '–'); };
   try {
     const data = await apiGet('/api/admin/overview');
-    _ovLoaded = true;
-    document.getElementById('ovTotalUsers').textContent = data.total_users;
-    document.getElementById('ovActiveUsers').textContent = data.active_users;
-    document.getElementById('ovSignups7d').textContent = data.signups?.last_7d ?? '–';
-    document.getElementById('ovSignups30d').textContent = data.signups?.last_30d ?? '–';
-    loadOverviewTrends();   // Release 10O charts (js/admin-trends.js)
-    renderRegionDonut(data.regions || []);
+    const n = data.listings_now || {};
+    set('ovLiveNow', n.total);   set('ovLiveRent', n.rent);   set('ovLiveBuy', n.buy);
+    set('ovLiveVeh', n.vehicles); set('ovLiveHh', n.household);
+    set('ovTotalUsers', data.total_users); set('ovUsersEmail', data.users_email_only);
+    set('ovUsersVerified', data.users_phone_verified); set('ovActiveUsers', data.active_users);
   } catch(e){
-    document.getElementById('ovChartRow').innerHTML = `<div style="padding:20px;color:var(--red);">Error: ${e.message}</div>`;
-    document.getElementById('ovSparkRow').innerHTML = `<div style="padding:20px;color:var(--red);">Error: ${e.message}</div>`;
+    _ovLoaded = false;
+    toast('Could not load the Overview numbers: ' + e.message);
   }
-}
-
-// (Release 10O: the fixed 8-week signup sparkline moved to js/admin-trends.js,
-// which adds the Weeks/Months picker.)
-
-function renderRegionDonut(regions){
-  const row = document.getElementById('ovChartRow');
-  if(!regions.length){
-    row.innerHTML = '<div style="padding:20px;color:var(--muted);">No listings yet.</div>';
-    return;
-  }
-  const total = regions.reduce((s,r)=>s+r.count,0);
-  const size = 160, radius = 60, cx = size/2, cy = size/2;
-  const circumference = 2 * Math.PI * radius;
-  let offset = 0;
-  const circles = regions.map((reg, i)=>{
-    const len = (reg.count / total) * circumference;
-    const dashoffset = -offset;
-    offset += len;
-    const color = OV_COLORS[i % OV_COLORS.length];
-    return `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${color}" stroke-width="24" stroke-dasharray="${len} ${circumference-len}" stroke-dashoffset="${dashoffset}" transform="rotate(-90 ${cx} ${cy})"></circle>`;
-  }).join('');
-  const legend = regions.map((reg,i)=>`
-    <div class="ov-legend-item">
-      <span class="ov-legend-dot" style="background:${OV_COLORS[i % OV_COLORS.length]};"></span>
-      <span>${reg.name}</span>
-      <span class="ov-legend-count">${reg.count}</span>
-    </div>`).join('');
-  row.innerHTML = `
-    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0;">${circles}</svg>
-    <div class="ov-legend">${legend}</div>`;
 }
 
 // ═══════════════════════════════════════════════
@@ -1254,7 +1264,7 @@ async function bulkDeleteCleanup(){
 checkAdminAccess();
 </script>
 <script src="/js/admin-reports.js?v=10j"></script>
-<script src="/js/admin-trends.js?v=10o1"></script>
+<script src="/js/admin-trends.js?v=10o2"></script>
 <script src="/env-badge.js" defer></script>
 </body>
 </html>
