@@ -38,7 +38,7 @@ window.GUIDE_SHOTS = {
  "browse": {
   "w": 390,
   "h": 844,
-  "v": "muzvhiyu",
+  "v": "mxewpsuc",
   "marks": [
    {
     "n": 2,
@@ -52,7 +52,7 @@ window.GUIDE_SHOTS = {
     "x": 0,
     "y": 33.4,
     "w": 100,
-    "h": 8.8
+    "h": 10.9
    },
    {
     "n": 1,
@@ -87,13 +87,13 @@ window.GUIDE_SHOTS = {
  "radius": {
   "w": 390,
   "h": 844,
-  "v": "mvtn17sy",
+  "v": "mxewpwp4",
   "marks": [
    {
     "n": 1,
-    "x": 61.2,
+    "x": 53.6,
     "y": 7,
-    "w": 16.7,
+    "w": 24.3,
     "h": 4.1
    },
    {
@@ -108,7 +108,7 @@ window.GUIDE_SHOTS = {
  "explore": {
   "w": 390,
   "h": 844,
-  "v": "mvtn18zl",
+  "v": "mxewpyc6",
   "marks": [
    {
     "n": 1,
@@ -136,12 +136,12 @@ window.GUIDE_SHOTS = {
  "home": {
   "w": 390,
   "h": 844,
-  "v": "muzvhs3e",
+  "v": "mxewq4ms",
   "marks": [
    {
     "n": 2,
     "x": 5.1,
-    "y": 34.4,
+    "y": 39.3,
     "w": 89.7,
     "h": 4.9
    }
@@ -241,7 +241,7 @@ window.GUIDE_SHOTS = {
  "post": {
   "w": 390,
   "h": 844,
-  "v": "muzviiwx",
+  "v": "mxewqudi",
   "marks": [
    {
     "n": 3,

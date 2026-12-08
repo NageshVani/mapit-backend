@@ -97,6 +97,8 @@ const MARKS = list => `(() => { const out = [];
       ST.listings = [d, ...ST.listings.filter(l => l.id !== d.id)]; return src ? 1 : 0; })()`;
     const capture = async (topic, marks) => {
       if (ONLY.length && !ONLY.includes(topic)) return;
+      // The "LOCAL TEST" watermark (public/env-badge.js, since 14 Nov) must not end up in the public User Guide
+      await ev(`document.getElementById('env-watermark')?.remove(); 1`);
       const m = await ev(MARKS(marks));
       const r = await send('Page.captureScreenshot', { format: 'webp', quality: 80 });
       fs.writeFileSync(path.join(OUT, `${topic}.webp`), Buffer.from(r.result.data, 'base64'));
