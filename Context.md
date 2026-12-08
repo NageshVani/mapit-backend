@@ -10,7 +10,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-07 22:30 (UAE), END OF DAY checkpoint (**4 things LIVE today: brand logo (PR #46), Release 10K (PR #47: S1, B3, B4, B5, category reset, #10, admin price, whole city, B11, B22, B14, CLAUDE.md v6), B3 hotfix migration 026 (PR #48), prod report_events cleanup. smoke:prod 17/17. Open: Nagesh re-runs the comment-free 026 block on UAT + schema inventory → James re-compares; User Guide shots retake; auth-email logo header; ER_02 recreation; next release 10M chat pop-up.**)
+- **Last updated:** 2026-12-08 20:31 (UAE), END OF DAY checkpoint (**3 things LIVE today: Release 10N (PR #49: 📍 Use my current location in Post a Listing, Home location, My Locations; review Lakh/Crore; household 'type' labels), User Guide shots (PR #50); feedback log started (FB-2026-001..006). smoke:prod 17/17 both. Next: 10M chat pop-up after Nagesh's 2 answers (mockup refresh? Batch 2 in?). Open: 026 UAT re-run + compare (Nagesh), 10O questions for Arun.**)
+- **Last updated (previous):** 2026-12-07 22:30 (UAE), END OF DAY checkpoint (**4 things LIVE today: brand logo (PR #46), Release 10K (PR #47: S1, B3, B4, B5, category reset, #10, admin price, whole city, B11, B22, B14, CLAUDE.md v6), B3 hotfix migration 026 (PR #48), prod report_events cleanup. smoke:prod 17/17. Open: Nagesh re-runs the comment-free 026 block on UAT + schema inventory → James re-compares; User Guide shots retake; auth-email logo header; ER_02 recreation; next release 10M chat pop-up.**)
 - **Last updated (previous):** 2026-12-06 21:29 (UAE), checkpoint (**END OF DAY: NEW PRIORITY (Nagesh) — 'Whole city' as the default search radius, first thing tomorrow (today 5 km: core.js:117 rad:5, index.html:523 label + :528 'on' button). Also: 4 clashes ANSWERED by Nagesh (ER_18 codes only · D8 on-screen only · D7 Enter sends, keep in chat pop-up · ER_17/30 current-location button YES, on the Home location step). 10K remainder approved: B11 (10–2000) → B22 (show only > 0) → B14 (edit name + pin, active-location refresh) ; ER_02 waits for Nagesh's recreation. uat checks PASSED (admin prices, B5, S1) + #10 after-shot saved. No code today.**)
 - **Last updated (previous):** 2026-12-06 12:35 (UAE), checkpoint (**CLAUDE.md v6 INSTALLED: 193 → 47 lines + 6 path-scoped rules + 2 skills + 5 hooks. Nagesh's draft reviewed + fixed (backup C:\dev\mapit\MapIt-Claude-config-original), all 4 hooks proven live, committed `9c07469` on `docs/claude-md-v6` (pushed) → merged into uat `61054a9` (Vercel success) → uat merged into 10K `ee17728` (local, not pushed). Earlier: uat = 10K so far (`1848ed6`). Placeholders: 4 clash answers; uat:signout on hold.**)
 - **Last updated (previous):** 2026-12-06 10:44 (UAE), checkpoint (**Admin "₹ ₹" fix DONE in 10K (`529926e`, local, not pushed): option B — `admPriceText()` in admin.html, same price text as the map; localhost click-test PASSED (Nagesh); before/after screenshots saved. Local server stopped. Rest of 10K still ON HOLD pending the 4 clash answers.**)
@@ -177,6 +178,16 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-08, late night) — 10O Overview RE-LAID OUT to Nagesh's sketch (still local on `feat/release-10o-admin-charts`, click-test pending).** Listings first: tiles LIVE RIGHT NOW (Live = Rent Property + Buy Property + Vehicles + Household; don't follow the picker), sticky Weeks/Months picker, one row of 3 donuts that FOLLOW the picker (live during the period: status split / by sub-category top 6 + Other / by area top 6 + Other + Unknown area for deleted listings), then the reason bars. Users second: Users = Email only + Email + phone verified (always add up), Active (30d) separate; Signups chart follows the picker. Dropped: Signups 7d/30d tiles, all-time 'Listings by Area' donut (it counted sold/pending/rejected and stopped at 1000 rows). /api/admin/overview now returns users_email_only, users_phone_verified, listings_now (paged); listingTxn moved to src/utils/listingTxn.js (shared with the map filter). Fixed a load-order race: the dashboard could open before admin-trends.js arrived → charts start on DOMContentLoaded. Checks: 25/25 logic, 15/15 headless (SAMPLE data). admin-trends.js?v=10o2. Screenshots docs/screenshots/10O/ (after shots retaken with the new layout; before shots = old layout).
+
+**NOW (2026-12-08, night) — Release 10O BUILT on `feat/release-10o-admin-charts` (not pushed), waiting for Nagesh's localhost click-test as admin.** Admin Overview: one Weeks/Months picker (‹ Earlier / Later ›, IST Mon–Sun, from go-live 26 Oct) drives (1) Signups (8 weeks / 6 months up to the chosen one, click a column to pick it), (2) clustered bars "Why listings left the map" (Sold 3 + Not recorded / Deleted by seller 5 / Removed by admin 6, one bar per reason, shared scale), (3) donut: live during the period = still live at end + sold + deleted + removed. New GET /api/admin/overview/trends (requireAdmin, paged reads past Supabase's 1000-row cap, report_timezone from report_settings). Logic in src/utils/listingTrends.js (19/19 scratch unit checks); page in public/js/admin-trends.js?v=10o1; short bar labels in closeReasons.js. Headless admin.html check with SAMPLE data via API interception 12/12. No DB change, no new cost. Screenshots docs/screenshots/10O/: admin-overview-{desktop,phone}-{before,after}.png, admin-overview-early-week-desktop-after.png, admin-overview-month-desktop-after.png (sample data, not real numbers). Data limits shown on the page: reasons only from 21 Nov; pre-21-Nov deletes invisible; first close only; a delete while pending counts as deleted.
+
+**NOW (2026-12-08, 21:xx) — Schema compare done + Arun's 10O answers.** UAT vs prod inventory (json files *-2026-12-08.json): tables 23, columns 201, indexes 54, constraints 104, policies, triggers, grants, buckets, realtime all IDENTICAL; only `email_registered` (UAT keeps 2 comment lines) and `listings_within_radius` (CRLF) differ in text — logic + permissions identical after stripping comments/whitespace. No action needed. 10O answers (Arun): (1) clustered bar = one bar per reason, grouped Sold / Deleted / Removed by admin (his sample image); (2) pie = chosen period; (3) admin removals = their own separate group; (4) data start "31-Nov" ⏳ needs confirming (21 Nov or 1 Dec?); (5) weeks/months selector for BOTH signups and listings. Nagesh + Arun (same evening): Active = live at any time during the period, whatever the posting date; weeks Mon–Sun IST OK; charts start at go-live 2026-10-26 (close reasons only exist from 2026-11-21 — earlier weeks flagged on the chart). Pie proposal: total = live during period, split into still live at period end / sold / deleted / removed by admin in the period, so the slices don't overlap. ⏳ which first: 10M or 10O.
+
+**NOW (2026-12-08 20:31, END OF DAY) — Release 10N + User Guide shots LIVE; next: Release 10M (chat pop-up), waiting on 2 answers from Nagesh.** (1) Refresh the Oct mockups (`docs/screenshots/session-9-chat-popup/`) with the new logo first (+30 min) or build straight to them? (2) Batch 2 phone-number warning in 10M or out? Estimate ≈1½–2 working days (frontend only: centred window + backdrop, phone full screen, minimise pill, Enter sends, clearer bubbles ER_29, phone Back closes chat, Inbox entry; risk = iPhone keyboard on full-screen chat; needs a two-phone test on uat). Local server :3001 still running (10N branch) — stop when convenient. Local branch `feat/release-10n-current-location` has 1 unpushed docs commit + this checkpoint.
+
+**NOW (2026-12-08, late) — User Guide shots LIVE (PR #50, merge `cbbe1e6`, merged by Nagesh; smoke:prod 17/17; www shots.js + browse/radius/explore/home/post.webp byte-identical to the repo).** guide-shots.js now removes the LOCAL TEST watermark before each capture. Next: 10M chat pop-up (≈1½–2 working days; no DB/server change). ⏳ Nagesh: refresh the Oct mockups first (+30 min) or build straight to them? Batch 2 phone-number warning in or out? Still open: 026 UAT re-run + schema compare (Nagesh), 10O questions for Arun.
 
 **NOW (2026-12-08, evening) — RELEASE 10N LIVE ON PRODUCTION** (PR #49 uat → main, merge `862476a`, merged by Nagesh; Vercel success; uat `fab51e5` checked by Nagesh on a real phone first). No DB change. `npm run smoke:prod` 17/17 PASS. www serves app.css 10n1, config 10n1, geo 10n1, auth 10n1, post 10n2; geo.js + post.js byte-identical to the repo; all 3 📍 buttons in index.html; config has "Appliance type"; review.html has inrWords; User Guide mentions the button (3×). Feedback log: FB-2026-001/003/004/006 ✅ live. Next: ⏳ Nagesh go for User Guide shots retake (`npm run guide:shots -- browse radius explore home post`, creates + deletes one test account) · 026 UAT re-run + schema compare (Nagesh) · 10O questions for Arun · then 10M chat pop-up.
 
@@ -822,6 +833,10 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-08) Feedback log started** `docs/technical/feedback-log.md` (FB-YYYY-NNN, "Decided — not doing" table; feedback-triage skill checks it first and logs every item). Today: FB-2026-001..006.
+- ✅ **(2026-12-08) Release 10N LIVE:** PR #49 (`862476a`): 📍 Use my current location (Post a Listing, Home location, My Locations add/edit), review Lakh/Crore, household Appliance/Furniture/Home Decor type. No DB. Headless 28/28, Nagesh localhost + uat phone PASS, smoke:prod 17/17, www files = repo.
+- ✅ **(2026-12-08) User Guide shots LIVE:** PR #50 (`cbbe1e6`): browse/radius/explore/home/post retaken (whole city, 📍 button); guide-shots.js removes the LOCAL TEST watermark; smoke:prod 17/17; www = repo.
+- ✅ **(2026-12-08) FB-2026-005 closed:** phone-or-email sign-up NOT built; email registration + phone verification before posting stays (Nagesh + Arun).
 - ✅ **(2026-12-07) B3 hotfix LIVE:** migration 026 (older finished accounts = registered) on UAT (uat:signout 18/18) then PROD (56 registered, Index Scan); www pop-up confirmed by Nagesh; PR #48 merged (`9b5d36d`); main → uat (`c21f96b`) and → 10K (`512ed05`); 026 body without inline comments (`c08be67`).
 - ✅ **(2026-12-07) Release 10K LIVE:** PR #47 (`2db7af1`), PROD 025 first (re-run after a first attempt that didn't reach prod), schema MATCH, smoke:prod 17/17, uat:signout 16/16 on uat.
 - ✅ **(2026-12-07) 10K B11 `0ab01b8`, B22 `751eb7f`, B14 `1e012e7`** — all click-tested PASS by Nagesh; screenshots in `docs/screenshots/10K/`.
@@ -1702,6 +1717,10 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Release 10M — chat pop-up** | 🔜 NEXT; ⏳ Nagesh: mockup refresh? Batch 2 in? | — | ≈1½–2 days; frontend only; design agreed 2026-10-24 |
+| **Release 10O — admin charts (FB-2026-002)** | ⏳ 5 questions for Arun | — | bar: sold/deleted by reason; pie: active/sold/deleted; data from 21 Nov (10C) |
+| **Release 10N — current location + small fixes** | ✅ LIVE 2026-12-08 (PR #49 `862476a`); guide shots PR #50 | `public/js/geo.js` (new), `public/js/{post,auth,config}.js`, `public/index.html`, `public/css/app.css`, `public/review.html`, `public/user-guide.html`, `public/guide/*`, `scripts/guide-shots.js` | FB-001/003/004/006 |
+| **Feedback log** | ✅ started 2026-12-08 | `docs/technical/feedback-log.md`, `.claude/skills/feedback-triage/SKILL.md` | option A of the 5 Dec placeholder |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); ⏳ UAT re-run of the comment-free block + schema re-compare | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
 | **Release 10K — beta fixes** | ✅ LIVE 2026-12-07 (PR #47 `2db7af1`); ER_02 waits for Nagesh's recreation | see rows below + 10K entries in Key Files | v6 now on main too |
 | **CLAUDE.md v6 (lean CLAUDE.md + rules + skills + hooks)** | ✅ On uat + 10K branch; ⏳ main with the next uat → main PR | CLAUDE.md, .claude/{settings.json,rules/,hooks/,skills/feedback-triage,skills/prod-release}, .gitignore, docs/technical/claude-md-v6-*.md | `9c07469` → uat `61054a9` → 10K `ee17728` (local) |
@@ -1934,6 +1953,16 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+public/js/geo.js — NEW 2026-12-08 (10N): useMyLocation() shared GPS helper (secure context, 15 s, ±100 m rough, region check, error messages); loaded after core.js.
+public/js/post.js — 2026-12-08 (10N): usePostCurrentLocation (switches dropdown to manual, pending-fix if map not drawn), useAddPinCurrentLocation for My Locations add/edit.
+public/js/auth.js — 2026-12-08 (10N): useHomeCurrentLocation on the Home location step.
+public/js/config.js — 2026-12-08 (10N): hh 'Item' labels → Appliance type / Furniture type / Home Decor type (id `item` unchanged).
+public/review.html — 2026-12-08 (10N): priceText adds (₹N Lakh/Crore) from 1 lakh; detailLabel for hh item.
+public/index.html, public/css/app.css — 2026-12-08 (10N): 3 .geo-btn buttons + .geo-msg lines; geo.js script tag; ?v= config/auth/app.css/geo 10n1, post 10n2.
+public/user-guide.html, public/guide/{browse,radius,explore,home,post}.webp, shots.js — 2026-12-08: text + shots for whole city and the 📍 button.
+scripts/guide-shots.js — 2026-12-08: removes #env-watermark before each capture.
+docs/technical/feedback-log.md — NEW 2026-12-08; .claude/skills/feedback-triage/SKILL.md (log step); .claude/rules/frontend.md (14 scripts); backlog.md (log started); beta-coverage-2026-12.md (GPS correction); docs/index.html (link).
+docs/screenshots/10N/ — before/after: post-location, post-gps(-approx,-denied), home-location, home-gps, hh-label, mylocations-{add,edit}-gps.
 database/migrations/026-email-registered-older-accounts.sql — 2026-12-07: email_registered() = Terms date OR real full name + nickname; no comments inside the body (`c08be67`).
 database/scripts/026-rollback.sql, 026-checks.sql — 2026-12-07: rollback to the 025 rule; 3 read-only checks, one query at a time.
 scripts/uat/signout.suite.js — 2026-12-07: 4 email_registered cases (abandoned, name-no-nickname, older finished, ToS set) → 18 checks.
@@ -2469,6 +2498,10 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-08) Local .env can't be read by James (secrets hook)**, so it is not certain which Supabase project localhost uses; 10N tests ran signed out with no DB writes. guide:shots (existing tool) creates + deletes one account there.
+- **ℹ️ (2026-12-08) Review page rounds near the boundary:** ₹99,99,999 shows "(₹1 Crore)" (same as the main app's fmtINRWords). Change only if approvers need it exact.
+- **ℹ️ (2026-12-08) guide-shots 'post' marker 2 (category select) is off-screen** — pre-existing, not from 10N.
+- ✅ RESOLVED 2026-12-08 (PR #50): User Guide radius screenshots showed "5 km".
 - **⏳ (2026-12-07) Schema compare Run2 not a full match:** UAT's email_registered() body still has 2 comment lines (prod doesn't). Fix = Nagesh runs the comment-free 026 block on UAT, then inventory again.
 - **ℹ️ (2026-12-07) User Guide radius screenshots still show "5 km"** → `npm run guide:shots -- browse radius explore`.
 - **ℹ️ (2026-12-07) Local server still running on :3001** (10K branch, background) — stop when done.
@@ -2771,6 +2804,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-08, Nagesh + Arun) FB-001: 📍 Use my current location** in Post a Listing + Home location (then My Locations, FB-006, Nagesh); release 10N before 10M. One-shot getCurrentPosition (not watchPosition / IP lookup / Google-link paste); outside MAPIT_REGION_BOUNDS → message, no pin.
+- **(2026-12-08, Nagesh + Arun) FB-004:** household label = sub-category + " type"; Electronic Appliances → "Appliance type" (Nagesh). Label only.
+- **(2026-12-08, Nagesh + Arun) FB-005:** keep email-only registration; phone verification before posting stays (re-confirms 2026-07-16).
+- **(2026-12-08, Nagesh + Arun) FB-002 scope:** clustered bar (sold by reason, deleted by reason) + pie (active / sold / deleted) → 10O; details open.
+- **(2026-12-08, Nagesh) Feedback handling:** every item goes into docs/technical/feedback-log.md (option A); triage in one batch per session; only Nagesh + Arun can jump the release plan.
+- **(2026-12-08, Nagesh) User Guide shots shipped as their own small PR (#50)**, not bundled with 10M.
 - **(2026-12-07, Nagesh) B3 for older accounts = migration 026**, not a backfill of agreed_tos_at (that column is the legal record of Terms acceptance; invented dates would be false). Function body only, UAT first.
 - **(2026-12-07) SQL Editor practice:** run migrations from a fresh tab with nothing selected (it runs only highlighted text); read-only checks in their own file, one query at a time; always run the check after a prod migration; no comments inside function bodies (they break the schema compare).
 - **(2026-12-07, Nagesh) Logo = separate small release (Option A)** from main before 10K; Admin/Review wordmark switched to serif.
@@ -3306,6 +3345,14 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-08 20:31, END OF DAY — tomorrow start with /resume):**
+1. ⏳ Nagesh: answer for 10M — refresh the Oct chat mockups first? Batch 2 phone-number warning in or out?
+2. James: build Release 10M (chat pop-up) on a new branch from main → headless test with 2 throwaway UAT users → screenshots → Nagesh click-test → uat two-phone test (Android + iPhone) → PR.
+3. ⏳ Nagesh: comment-free 026 block on UAT (fresh tab) → schema inventory → James compares with prod Run2.
+4. ⏳ Arun: 10O questions (bar axis, pie period, admin removals, data from 21 Nov, signups selector) → then plan 10O.
+5. ⏳ Nagesh: Supabase auth-email logo header (UAT, then PROD); recreate ER_02.
+6. Later: wizard + 10E + V1 → 10L; backlog (ER_23, mp_165, ER_14, 50-listing cap, remember radius, settings.local.json untracking).
 
 **⬅ NOW (2026-12-07 22:30, END OF DAY — tomorrow start with /resume):**
 1. ⏳ Nagesh: run the comment-free 026 block on UAT (xesekrkxbtybbxpsvxuz, fresh tab, nothing selected) → schema inventory on UAT → James re-compares with prod Run2 (expect full match).
