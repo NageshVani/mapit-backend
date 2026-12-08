@@ -3,6 +3,8 @@
 // GET  /api/admin/overview     — total users, active users (30d), region
 //   breakdown, and signup-rate (7d/30d + 8-week trend, for sizing the
 //   planned phone-OTP SMS volume against real data instead of guesses)
+// GET  /api/admin/overview/trends — Release 10O: signups per week/month,
+//   why listings left the map (by close reason), live/sold/deleted pie
 // GET  /api/admin/cost-report  — Session 9F: last-7-days vs. trailing
 //   4-week-average cost/usage per metric, >30%-move flag, rule-based cause
 // POST /api/admin/map-load-ping — Session 9F: requireAuth only (NOT
@@ -20,6 +22,7 @@ const { createError }  = require('../middleware/errorHandler');
 const { bucketAddress } = require('../utils/bangaloreAreas');
 const { logAuditEvent } = require('../utils/auditLog');
 const { getAnthropicCostUsd } = require('../utils/anthropicCost');
+const { buildLifetimes, buildTrends, localDay, isRealDay, GO_LIVE } = require('../utils/listingTrends');
 
 const router = express.Router();
 
@@ -131,6 +134,73 @@ router.get('/overview', requireAuth, requireAdmin, async (req, res, next) => {
       },
     });
   } catch (err) { next(err); }
+});
+
+// ── Overview charts (Release 10O, FB-2026-002) ────────────────
+// GET /api/admin/overview/trends?unit=week|month&end=YYYY-MM-DD
+//   unit: week (Mon–Sun, default) or month. end: any day inside the chosen
+//   period (local date in the report time zone; default today).
+//   → signups for the chosen period and the ones before it (8 weeks /
+//     6 months), why listings left the map in the chosen period (one count
+//     per close reason), and the live / sold / deleted / removed pie.
+//   Counts only, no personal data. Rules + data limits: utils/listingTrends.js.
+//
+// Rows are read page by page: Supabase returns at most 1000 rows per select,
+// so one plain select would silently undercount once a table passes 1000.
+// Fine for today's volumes (hundreds of rows, a few page reads); if listings
+// or profiles reach tens of thousands, move the counting into SQL like the
+// 10J report_summary function.
+const PAGE = 1000;
+const MAX_PAGES = 50;   // 50,000 rows: stop rather than hang a serverless call
+async function selectAll(build) {
+  const rows = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { data, error } = await build().range(page * PAGE, page * PAGE + PAGE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE) return rows;
+  }
+  throw new Error(`more than ${MAX_PAGES * PAGE} rows — move this count into SQL`);
+}
+
+router.get('/overview/trends', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const unit = req.query.unit === undefined ? 'week' : req.query.unit;
+    if (unit !== 'week' && unit !== 'month') return next(createError('unit must be week or month', 400));
+    if (req.query.end !== undefined && !isRealDay(req.query.end)) {
+      return next(createError('end must be a date as YYYY-MM-DD', 400));
+    }
+
+    const { data: tzRow } = await supabaseAdmin
+      .from('report_settings').select('value').eq('key', 'report_timezone').maybeSingle();
+    const tz = (tzRow && tzRow.value) || 'Asia/Kolkata';
+    const today = localDay(Date.now(), tz);
+    let end = req.query.end || today;
+    if (end > today) end = today;
+    if (end < GO_LIVE) end = GO_LIVE;
+
+    const [listings, closes, created, profiles] = await Promise.all([
+      selectAll(() => supabaseAdmin.from('listings')
+        .select('id, status, created_at, updated_at, expires_at').in('status', ['active', 'sold']).order('id')),
+      selectAll(() => supabaseAdmin.from('listing_close_reasons')
+        .select('listing_id, action, reason, created_at').order('id')),
+      selectAll(() => supabaseAdmin.from('audit_log')
+        .select('listing_id:metadata->>listing_id, created_at').eq('event_type', 'listing_created').order('id')),
+      selectAll(() => supabaseAdmin.from('profiles')
+        .select('created_at').gte('created_at', `${GO_LIVE}T00:00:00Z`).order('id')),
+    ]);
+
+    const postedAt = new Map(created.filter(r => r.listing_id).map(r => [r.listing_id, r.created_at]));
+    const lifetimes = buildLifetimes({ listings, closes, postedAt }, tz);
+    const signupDays = profiles.filter(p => p.created_at).map(p => localDay(p.created_at, tz));
+
+    res.set('Cache-Control', 'no-store');
+    res.json({ timezone: tz, ...buildTrends({ unit, end, today, lifetimes, signupDays }) });
+  } catch (err) {
+    Sentry.captureException(err);
+    console.error('overview trends failed:', err.message);
+    next(createError('Could not load the charts. Please try again.', 500));
+  }
 });
 
 // ── Map-load ping (Session 9F) ────────────────────────────────

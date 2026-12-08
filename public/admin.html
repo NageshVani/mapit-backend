@@ -195,6 +195,41 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
 .ov-spark-bar{width:100%;max-width:28px;background:var(--orange);border-radius:4px 4px 0 0;transition:height .2s ease;}
 .ov-spark-bar.zero{background:var(--border2);}
 .ov-spark-label{font-size:9.5px;color:var(--muted);white-space:nowrap;}
+/* Release 10O — period picker, reason clusters, live-listings pie */
+.ov-period{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px 4px;border-top:1px solid var(--border);}
+.ov-period-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ov-nav{padding:5px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--panel);font:600 12px 'Outfit',sans-serif;color:var(--text);cursor:pointer;min-height:32px;}
+.ov-nav:hover:not(:disabled){background:var(--card);}
+.ov-nav:disabled{opacity:.4;cursor:default;}
+.ov-period-label{font-size:13px;font-weight:700;color:var(--text);min-width:190px;text-align:center;}
+.ov-note{font-size:11px;color:var(--muted);padding:2px 16px 6px;line-height:1.5;}
+#ovTrends.ov-busy .ov-chart-wrap{opacity:.55;transition:opacity .15s;}
+button.ov-spark-col{background:none;border:0;padding:0;font:inherit;cursor:pointer;}
+.ov-spark-col .ov-spark-bar{opacity:.45;}
+.ov-spark-col.sel .ov-spark-bar,.ov-spark-col:hover .ov-spark-bar{opacity:1;}
+.ov-spark-col.sel .ov-spark-label{color:var(--text);font-weight:700;}
+.ov-reasons{display:flex;flex-wrap:wrap;gap:18px 22px;padding:6px 2px 4px;}  /* phones: clusters wrap, never scroll sideways */
+.ov-cluster{display:flex;flex-direction:column;gap:8px;flex-shrink:0;}
+.ov-rbars{display:flex;align-items:flex-end;height:172px;}  /* same height in every cluster = one shared baseline */
+.ov-rcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:50px;outline:none;}
+.ov-rcol:focus-visible{box-shadow:0 0 0 2px var(--blue);border-radius:4px;}
+.ov-rcount{font-size:10.5px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.ov-rbar{width:26px;border-radius:4px 4px 0 0;}
+.ov-rbar.zero{background:var(--border2);border-radius:0;}
+.ov-rlabel{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.25;padding-top:5px;height:30px;width:50px;overflow:hidden;border-top:1px solid var(--border2);box-sizing:border-box;}
+.ov-cluster-name{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text);}
+.ov-cluster-name b{color:var(--muted);}
+.ov-pie-num{font:800 24px 'Outfit',sans-serif;fill:var(--text);}
+.ov-pie-sub{font:600 10.5px 'Outfit',sans-serif;fill:var(--muted);}
+.ov-legend-total{border-top:1px solid var(--border2);padding-top:6px;font-weight:700;}
+.ov-table-wrap{margin-top:14px;font-size:11.5px;}
+.ov-table-wrap summary{cursor:pointer;color:var(--muted2);font-weight:600;}
+.ov-table{border-collapse:collapse;margin-top:8px;min-width:320px;}
+.ov-table th,.ov-table td{padding:4px 10px;border-bottom:1px solid var(--border);text-align:left;}
+.ov-table .num{text-align:right;}
+.ov-tip{position:fixed;z-index:50;background:#111827;color:#fff;font-size:11.5px;padding:5px 9px;border-radius:6px;pointer-events:none;max-width:260px;}
+.ov-empty{padding:20px;color:var(--muted);}
+.ov-err{color:var(--red);}
 
 .adm-deny, .adm-loading{max-width:420px;min-height:100vh;margin:0 auto;text-align:center;padding:0 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .adm-deny h2{font-size:18px;margin-bottom:10px;}
@@ -305,11 +340,43 @@ html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--ink);
           <div class="ov-tile"><div class="ov-tile-num" id="ovSignups7d">–</div><div class="ov-tile-label">Signups (7d)</div></div>
           <div class="ov-tile"><div class="ov-tile-num" id="ovSignups30d">–</div><div class="ov-tile-label">Signups (30d)</div></div>
         </div>
-        <div class="ov-chart-wrap">
-          <div class="ov-chart-title">📈 Weekly Signups — last 8 weeks</div>
-          <div class="ov-spark-row" id="ovSparkRow">
-            <div style="padding:20px;text-align:center;color:var(--muted);">Loading…</div>
+        <!-- Release 10O (FB-2026-002): one period picker for the three charts
+             below. Logic in /js/admin-trends.js. -->
+        <div id="ovTrends">
+          <div class="ov-period">
+            <div class="mr-modes" role="group" aria-label="Period type">
+              <button type="button" class="fbv-filter on" id="ovUnitWeek" onclick="ovSetUnit('week')">Weeks</button>
+              <button type="button" class="fbv-filter" id="ovUnitMonth" onclick="ovSetUnit('month')">Months</button>
+            </div>
+            <div class="ov-period-nav">
+              <button type="button" class="ov-nav" id="ovPrev" onclick="ovShift(-1)" disabled>‹ Earlier</button>
+              <div class="ov-period-label" id="ovPeriodLabel" aria-live="polite">Loading…</div>
+              <button type="button" class="ov-nav" id="ovNext" onclick="ovShift(1)" disabled>Later ›</button>
+            </div>
           </div>
+          <div class="ov-note" id="ovNote"></div>
+          <div class="ov-chart-wrap">
+            <div class="ov-chart-title" id="ovSignupTitle">📈 Signups</div>
+            <div class="ov-spark-row" id="ovSparkRow">
+              <div style="padding:20px;text-align:center;color:var(--muted);">Loading…</div>
+            </div>
+          </div>
+          <div class="ov-chart-wrap">
+            <div class="ov-chart-title" id="ovReasonsTitle">🏷️ Why listings left the map</div>
+            <div class="ov-reasons" id="ovReasons"></div>
+          </div>
+          <div class="ov-chart-wrap">
+            <div class="ov-chart-title" id="ovPieTitle">🥧 Listings live during the period</div>
+            <div class="ov-chart-row">
+              <div id="ovPie"></div>
+              <div class="ov-legend" id="ovPieLegend"></div>
+            </div>
+            <details class="ov-table-wrap">
+              <summary>Show the reasons as a table</summary>
+              <table class="ov-table" id="ovTable"></table>
+            </details>
+          </div>
+          <div class="ov-tip hide" id="ovTip" role="tooltip"></div>
         </div>
         <div class="ov-chart-wrap">
           <div class="ov-chart-title">📍 Listings by Area</div>
@@ -577,7 +644,7 @@ async function loadOverview(){
     document.getElementById('ovActiveUsers').textContent = data.active_users;
     document.getElementById('ovSignups7d').textContent = data.signups?.last_7d ?? '–';
     document.getElementById('ovSignups30d').textContent = data.signups?.last_30d ?? '–';
-    renderSignupSparkline(data.signups?.weekly || []);
+    loadOverviewTrends();   // Release 10O charts (js/admin-trends.js)
     renderRegionDonut(data.regions || []);
   } catch(e){
     document.getElementById('ovChartRow').innerHTML = `<div style="padding:20px;color:var(--red);">Error: ${e.message}</div>`;
@@ -585,27 +652,8 @@ async function loadOverview(){
   }
 }
 
-// Hand-rolled bar sparkline (no chart library) — same "no CDN dependency"
-// convention as the region donut. Bar height is relative to the busiest
-// week in the window so a slow week still reads as a visible sliver.
-function renderSignupSparkline(weekly){
-  const row = document.getElementById('ovSparkRow');
-  if(!weekly.length){
-    row.innerHTML = '<div style="padding:20px;color:var(--muted);">No signup data yet.</div>';
-    return;
-  }
-  const max = Math.max(1, ...weekly.map(w=>w.count));
-  row.innerHTML = weekly.map(w=>{
-    const h = Math.max(4, Math.round((w.count / max) * 72));
-    const label = new Date(`${w.week_start}T00:00:00Z`).toLocaleDateString('en-IN',{month:'short',day:'numeric'});
-    return `
-      <div class="ov-spark-col">
-        <div class="ov-spark-count">${w.count}</div>
-        <div class="ov-spark-bar${w.count===0?' zero':''}" style="height:${h}px;"></div>
-        <div class="ov-spark-label">${label}</div>
-      </div>`;
-  }).join('');
-}
+// (Release 10O: the fixed 8-week signup sparkline moved to js/admin-trends.js,
+// which adds the Weeks/Months picker.)
 
 function renderRegionDonut(regions){
   const row = document.getElementById('ovChartRow');
@@ -1206,6 +1254,7 @@ async function bulkDeleteCleanup(){
 checkAdminAccess();
 </script>
 <script src="/js/admin-reports.js?v=10j"></script>
+<script src="/js/admin-trends.js?v=10o1"></script>
 <script src="/env-badge.js" defer></script>
 </body>
 </html>
