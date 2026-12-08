@@ -474,7 +474,9 @@
         <button id="cancelPinEditBtn" class="pin-action-btn hide" onclick="cancelPinEdit()" style="font-size:12px;padding:4px 10px;">Cancel edit</button>
       </div>
       <input type="text" id="newPinLabel" placeholder="Label, e.g. &quot;Office&quot; or &quot;Sister's Home&quot;" maxlength="40" autocomplete="off"
-        style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:10px;"/>
+        style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:2px;"/>
+      <button type="button" class="geo-btn" id="addPinGeoBtn" onclick="useAddPinCurrentLocation()">📍 Use my current location</button>
+      <div class="geo-msg" id="addPinGeoMsg" aria-live="polite"></div>
       <div style="position:relative;margin-bottom:4px;">
         <input type="text" id="addPinSearchIn" placeholder="Search area to jump there…" autocomplete="off"
           style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"
@@ -761,7 +763,7 @@
 <script src="/js/map.js?v=10k1"></script>
 <script src="/js/listings.js?v=10k6"></script>
 <script src="/js/chat.js?v=split1"></script>
-<script src="/js/post.js?v=10n1"></script>
+<script src="/js/post.js?v=10n2"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10k3"></script>

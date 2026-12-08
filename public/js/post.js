@@ -523,12 +523,15 @@ function updatePriceWords(){
 }
 
 let _addPinMap = null, _addPinMarker = null, _addPinCoords = null;
+let _addPinGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
 // B14 (10K, beta): editPin = a saved location to edit (name + pin pre-filled,
 // same panel as Add). Without it the panel is back to "Add New Location".
 function initAddPinMap(editPin){
   if(_addPinMap){ _addPinMap.remove(); _addPinMap = null; _addPinMarker = null; }
   _addPinCoords = null;
+  _addPinGeoPending = null;
+  document.getElementById('addPinGeoMsg').textContent = '';
   _setPinEditMode(editPin || null);
   document.getElementById('addPinAddr').textContent = '';
   document.getElementById('addPinHint').textContent = '👆 Tap anywhere on the map to drop a pin';
@@ -555,7 +558,21 @@ function initAddPinMap(editPin){
       _placeAddPin(editPin.lat, editPin.lng);
       document.getElementById('addPinHint').textContent = '✅ Drag the pin, tap the map, search or paste coordinates to move it';
     }
+    if(_addPinGeoPending){ const f = _addPinGeoPending; _addPinGeoPending = null; _applyAddPinGeoFix(f); }
   }, 120);
+}
+
+// Release 10N (FB-2026-006) — "📍 Use my current location" in My Locations,
+// for Add and for Edit (moves the pin; the name is kept).
+function useAddPinCurrentLocation(){
+  useMyLocation(document.getElementById('addPinGeoBtn'), document.getElementById('addPinGeoMsg'), f => {
+    if(_addPinMap) _applyAddPinGeoFix(f); else _addPinGeoPending = f;
+  });
+}
+
+function _applyAddPinGeoFix(f){
+  _addPinMap.setView([f.lat, f.lng], f.zoom);
+  _placeAddPin(f.lat, f.lng);
 }
 
 let _editPinId = null;
