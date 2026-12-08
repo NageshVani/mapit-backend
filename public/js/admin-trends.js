@@ -173,7 +173,7 @@ function ovDonut(pieId, legendId, slices, total, centre, totalLabel){
     <div class="ov-legend-item">
       <span class="ov-legend-dot" style="background:${s.color};"></span>
       <span>${ovEsc(s.name)}</span>
-      <span class="ov-legend-count">${s.n}${total ? ` · ${Math.round(s.n / total * 100)}%` : ''}</span>
+      <span class="ov-legend-count">${s.n}${total ? ` (${Math.round(s.n / total * 100)}%)` : ''}</span>
     </div>`).join('') : '<div class="ov-legend-item" style="color:var(--muted);">No live listings in this period.</div>') +
     (totalLabel ? `<div class="ov-legend-item ov-legend-total"><span>${ovEsc(totalLabel)}</span><span class="ov-legend-count">${total}</span></div>` : '');
 }
