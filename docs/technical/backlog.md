@@ -153,6 +153,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   side-by-side comparison, full FAQ / Help page, mass SMS/WhatsApp notifications.
 
 ## 3. Small fixes (🧹)
+- 🔜 (Nagesh 2026-12-08, found in 10O click-test) Admin Overview "By area" donut: ~63% of live listings fall in "Other" because `src/utils/bangaloreAreas.js` only matches known area names in the address text. Options: (a) extend the area list (quick); (b) match by map position (lat/lng → area polygons or nearest area centre) — more reliable, more work. Same limit hits any area-based report.
 - 🧹 **Listing results capped at the 50 nearest** (2026-12-07, from 10K Whole-city default): `/api/listings` returns
   `limit=50` sorted by distance; the page never asks for more. With Whole city now the default, past 50 live
   listings in range the farthest silently drop off and the header count reads 50. Raise the cap or add "load more"
