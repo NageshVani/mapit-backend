@@ -611,7 +611,19 @@ function esc(s) {
 function priceText(l) {
   if (!(l.price > 0)) return 'Price on request';
   const rent = l.category === 're' && (l.details?.transaction_type === 'Rent' || /per\s*month|\/\s*month|monthly/i.test(l.price_label || ''));
-  return '₹' + Number(l.price).toLocaleString('en-IN') + (rent ? ' /month' : '');
+  const words = inrWords(l.price);
+  return '₹' + Number(l.price).toLocaleString('en-IN') + (words ? ` (${words})` : '') + (rent ? ' /month' : '');
+}
+// Release 10N (FB-2026-003) — Lakh / Crore in brackets from 1 lakh up, so a
+// missing or extra zero is obvious. Same rule as fmtINRWords() in
+// public/js/core.js (this page doesn't load the main app's scripts).
+function inrWords(v) {
+  const n = Number(v);
+  if (!isFinite(n) || n < 1e5) return '';
+  const trim = x => String(+x.toFixed(2));
+  if (n >= 1e7) return `₹${trim(n / 1e7)} Crore`;
+  const lakh = trim(n / 1e5);
+  return lakh === '100' ? '₹1 Crore' : `₹${lakh} Lakh`;
 }
 function ago(iso) {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -620,6 +632,9 @@ function ago(iso) {
   return h < 48 ? `${h} h` : `${Math.round(h / 24)} days`;
 }
 const label = k => k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+// Release 10N (FB-2026-004) — same household labels as public/js/config.js
+const HH_ITEM_LABEL = { 'Electronic Appliances': 'Appliance type', 'Furniture': 'Furniture type', 'Home Decor': 'Home Decor type' };
+const detailLabel = (l, k) => (l.category === 'hh' && k === 'item' && HH_ITEM_LABEL[l.subcategory]) || label(k);
 
 function setCount(remaining) {
   const pill = document.getElementById('countPill');
@@ -675,7 +690,7 @@ function renderCard(l) {
     : '<div class="no-photo">No photos</div>';
   const details = Object.entries(l.details || {})
     .filter(([k, v]) => !HIDE_DETAILS.has(k) && v !== null && v !== '' && typeof v !== 'object')
-    .map(([k, v]) => `<div>${esc(label(k))}<b>${esc(v)}</b></div>`).join('');
+    .map(([k, v]) => `<div>${esc(detailLabel(l, k))}<b>${esc(v)}</b></div>`).join('');
   document.getElementById('card').innerHTML = `
     ${photoHtml}
     ${l.flagged ? `<div class="flag">🚩 Flagged by the automatic check${l.flag_reason ? ': ' + esc(l.flag_reason) : ''}</div>` : ''}

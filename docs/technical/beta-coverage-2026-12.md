@@ -107,7 +107,7 @@ the wizard and V1 replace most of it.
 | ER_02 close the location list after a choice | 🐞 Genuine, new | Small. 10K. |
 | ER_14 closing the price filter reloads | 🔍 Reproduce | The tester used **10D** (live 29 Nov). Recreate on www first; it may already behave correctly. |
 | ER_22 default tab when choosing a module | 🔍 Check | 10K's "Saved / My Listings → category All" may already cover it. Recheck after 10K. |
-| ER_17 / ER_30 / ER_06 current location + area name | ⚠️ Clash | **F16 (8 Jul 2026, Arun's instruction):** the "Use My Current Location" option was deliberately **removed** from Add Location. Posting already offers GPS (the wizard keeps "search, GPS or tap"). Confirm with Arun before adding a button back anywhere. |
+| ER_17 / ER_30 / ER_06 current location + area name | ⚠️ Clash | **F16 (8 Jul 2026, Arun's instruction):** the "Use My Current Location" option was deliberately **removed** from Add Location. Posting already offers GPS (the wizard keeps "search, GPS or tap"). **Correction 2026-12-08:** no GPS is built anywhere today; "search, GPS or tap" is the planned wizard design. The F16 removal was reversed on 2026-12-06; see feedback-log FB-2026-001. Confirm with Arun before adding a button back anywhere. |
 | B15 typed coordinates · B16 GPS not refreshing · B17 circle drift (MP_001, Mp_024, Mp_32) | ⛔ Closed | Nagesh and Arun rechecked on 4 Dec: the location is fine. The tester probably expected the exact location. |
 | mp_114 / B18 exact address | ⛔ No change | D6: approximate stays. |
 | mp_165 map with mobile data off | 🐞 Genuine, new (small) | No earlier plan. A "You're offline" message. Add to the backlog; low priority. |

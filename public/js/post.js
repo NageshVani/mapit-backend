@@ -45,6 +45,7 @@ async function openPostModal(){
 function toggleManualListingLoc(){
   const show = document.getElementById('postLocation').value === '__manual__';
   document.getElementById('manualListingLocGroup').style.display = show ? '' : 'none';
+  document.getElementById('postGeoMsg').textContent = '';
   if(show) initPostPickerMap();
   else if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; _postPickerCoords = null; }
 }
@@ -58,10 +59,12 @@ function toggleManualListingLoc(){
 // long-press) paste GPS coordinates directly — both converge on the same
 // pin/marker state and get reverse-geocoded.
 let _postPickerCoords = null;
+let _postGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
 function initPostPickerMap(){
   if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; }
   _postPickerCoords = null;
+  _postGeoPending = null;
   document.getElementById('postLocSearchIn').value = '';
   document.getElementById('postLocSearchDD').classList.add('hide');
   document.getElementById('postLocSearchDD').innerHTML = '';
@@ -70,6 +73,7 @@ function initPostPickerMap(){
   document.getElementById('postLocCoordsHint').textContent = 'Tip: open Google Maps, long-press your location and copy the coordinates shown.';
   document.getElementById('postPickerHint').textContent = "👆 Tap anywhere on the map to drop your listing's pin";
   document.getElementById('postPickerAddr').textContent = '';
+  document.getElementById('postGeoMsg').textContent = '';
   setTimeout(()=>{
     const el = document.getElementById('postPickerMap');
     if(!el) return;
@@ -85,7 +89,25 @@ function initPostPickerMap(){
     _postPickerMap.invalidateSize();
     _applyRegionBounds(_postPickerMap);
     _pingMapLoad('post');
+    if(_postGeoPending){ const f = _postGeoPending; _postGeoPending = null; _applyPostGeoFix(f); }
   }, 120);
+}
+
+// Release 10N (FB-2026-001) — works from any dropdown choice: switches to
+// "Select location manually", opens the map and drops the pin at the GPS fix.
+function usePostCurrentLocation(){
+  const sel = document.getElementById('postLocation');
+  if(sel.value !== '__manual__'){ sel.value = '__manual__'; toggleManualListingLoc(); }
+  useMyLocation(document.getElementById('postGeoBtn'), document.getElementById('postGeoMsg'), f => {
+    if(document.getElementById('postLocation').value !== '__manual__') return; // seller switched away meanwhile
+    if(_postPickerMap) _applyPostGeoFix(f); else _postGeoPending = f;
+  });
+}
+
+function _applyPostGeoFix(f){
+  _placePostLocPin(f.lat, f.lng);
+  _postPickerMap.setView([f.lat, f.lng], f.zoom);
+  _resolvePostLocAddr(f.lat, f.lng);
 }
 
 function _placePostLocPin(lat, lng){
@@ -501,12 +523,15 @@ function updatePriceWords(){
 }
 
 let _addPinMap = null, _addPinMarker = null, _addPinCoords = null;
+let _addPinGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
 // B14 (10K, beta): editPin = a saved location to edit (name + pin pre-filled,
 // same panel as Add). Without it the panel is back to "Add New Location".
 function initAddPinMap(editPin){
   if(_addPinMap){ _addPinMap.remove(); _addPinMap = null; _addPinMarker = null; }
   _addPinCoords = null;
+  _addPinGeoPending = null;
+  document.getElementById('addPinGeoMsg').textContent = '';
   _setPinEditMode(editPin || null);
   document.getElementById('addPinAddr').textContent = '';
   document.getElementById('addPinHint').textContent = '👆 Tap anywhere on the map to drop a pin';
@@ -533,7 +558,21 @@ function initAddPinMap(editPin){
       _placeAddPin(editPin.lat, editPin.lng);
       document.getElementById('addPinHint').textContent = '✅ Drag the pin, tap the map, search or paste coordinates to move it';
     }
+    if(_addPinGeoPending){ const f = _addPinGeoPending; _addPinGeoPending = null; _applyAddPinGeoFix(f); }
   }, 120);
+}
+
+// Release 10N (FB-2026-006) — "📍 Use my current location" in My Locations,
+// for Add and for Edit (moves the pin; the name is kept).
+function useAddPinCurrentLocation(){
+  useMyLocation(document.getElementById('addPinGeoBtn'), document.getElementById('addPinGeoMsg'), f => {
+    if(_addPinMap) _applyAddPinGeoFix(f); else _addPinGeoPending = f;
+  });
+}
+
+function _applyAddPinGeoFix(f){
+  _addPinMap.setView([f.lat, f.lng], f.zoom);
+  _placeAddPin(f.lat, f.lng);
 }
 
 let _editPinId = null;
