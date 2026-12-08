@@ -564,6 +564,7 @@ async function verifyPhoneOtp(){
 
 // ── Home location picker ─────────────────────────────────────────
 let _homeLocMap = null, _homeLocMarker = null, _homeLocCoords = null;
+let _homeGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
 function initHomeLocMap(){
   if(_homeLocMap){ _homeLocMap.remove(); _homeLocMap = null; _homeLocMarker = null; _homeLocCoords = null; }
@@ -574,6 +575,8 @@ function initHomeLocMap(){
   document.getElementById('homeLocSearchDD').innerHTML = '';
   document.getElementById('homeLocCoordsIn').value = '';
   document.getElementById('homeLocCoordsHint').textContent = 'Tip: open Google Maps, long-press your location and copy the coordinates shown.';
+  document.getElementById('homeGeoMsg').textContent = '';
+  _homeGeoPending = null;
   _homeLocSearchResults = [];
   const center = ST.activePin ? [ST.activePin.lat, ST.activePin.lng] : [12.9716, 77.5946];
   setTimeout(()=>{
@@ -588,7 +591,21 @@ function initHomeLocMap(){
     _homeLocMap.invalidateSize();
     _applyRegionBounds(_homeLocMap);
     _pingMapLoad('home');
+    if(_homeGeoPending){ const f = _homeGeoPending; _homeGeoPending = null; _applyHomeGeoFix(f); }
   }, 120);
+}
+
+// Release 10N (FB-2026-001) — "📍 Use my current location" (useMyLocation in geo.js)
+function useHomeCurrentLocation(){
+  useMyLocation(document.getElementById('homeGeoBtn'), document.getElementById('homeGeoMsg'), f => {
+    if(_homeLocMap) _applyHomeGeoFix(f); else _homeGeoPending = f;
+  });
+}
+
+function _applyHomeGeoFix(f){
+  _placeHomeLocPin(f.lat, f.lng);
+  _homeLocMap.setView([f.lat, f.lng], f.zoom);
+  _resolveHomeLocAddr(f.lat, f.lng);
 }
 
 // Shared by map-click, marker-drag, and typed-GPS-coordinate entry — one pin,

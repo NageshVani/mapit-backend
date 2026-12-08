@@ -45,6 +45,7 @@ async function openPostModal(){
 function toggleManualListingLoc(){
   const show = document.getElementById('postLocation').value === '__manual__';
   document.getElementById('manualListingLocGroup').style.display = show ? '' : 'none';
+  document.getElementById('postGeoMsg').textContent = '';
   if(show) initPostPickerMap();
   else if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; _postPickerCoords = null; }
 }
@@ -58,10 +59,12 @@ function toggleManualListingLoc(){
 // long-press) paste GPS coordinates directly — both converge on the same
 // pin/marker state and get reverse-geocoded.
 let _postPickerCoords = null;
+let _postGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
 function initPostPickerMap(){
   if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; }
   _postPickerCoords = null;
+  _postGeoPending = null;
   document.getElementById('postLocSearchIn').value = '';
   document.getElementById('postLocSearchDD').classList.add('hide');
   document.getElementById('postLocSearchDD').innerHTML = '';
@@ -70,6 +73,7 @@ function initPostPickerMap(){
   document.getElementById('postLocCoordsHint').textContent = 'Tip: open Google Maps, long-press your location and copy the coordinates shown.';
   document.getElementById('postPickerHint').textContent = "👆 Tap anywhere on the map to drop your listing's pin";
   document.getElementById('postPickerAddr').textContent = '';
+  document.getElementById('postGeoMsg').textContent = '';
   setTimeout(()=>{
     const el = document.getElementById('postPickerMap');
     if(!el) return;
@@ -85,7 +89,25 @@ function initPostPickerMap(){
     _postPickerMap.invalidateSize();
     _applyRegionBounds(_postPickerMap);
     _pingMapLoad('post');
+    if(_postGeoPending){ const f = _postGeoPending; _postGeoPending = null; _applyPostGeoFix(f); }
   }, 120);
+}
+
+// Release 10N (FB-2026-001) — works from any dropdown choice: switches to
+// "Select location manually", opens the map and drops the pin at the GPS fix.
+function usePostCurrentLocation(){
+  const sel = document.getElementById('postLocation');
+  if(sel.value !== '__manual__'){ sel.value = '__manual__'; toggleManualListingLoc(); }
+  useMyLocation(document.getElementById('postGeoBtn'), document.getElementById('postGeoMsg'), f => {
+    if(document.getElementById('postLocation').value !== '__manual__') return; // seller switched away meanwhile
+    if(_postPickerMap) _applyPostGeoFix(f); else _postGeoPending = f;
+  });
+}
+
+function _applyPostGeoFix(f){
+  _placePostLocPin(f.lat, f.lng);
+  _postPickerMap.setView([f.lat, f.lng], f.zoom);
+  _resolvePostLocAddr(f.lat, f.lng);
 }
 
 function _placePostLocPin(lat, lng){

@@ -309,17 +309,17 @@ const LISTING_FIELDS = {
   },
   hh: {
     'Electronic Appliances':[
-      { id:'item',        label:'Item',                      type:'text',   starred:true  },
+      { id:'item',        label:'Appliance type',             type:'text',   starred:true  }, // 10N FB-2026-004
       { id:'age',         label:'Age (years)',                type:'number', starred:true  },
       { id:'total_price', label:'Price (₹)',                  type:'number', starred:true  },
     ],
     'Furniture':          [
-      { id:'item',        label:'Item',                      type:'text',   starred:true  },
+      { id:'item',        label:'Furniture type',             type:'text',   starred:true  }, // 10N FB-2026-004
       { id:'age',         label:'Age (years)',                type:'number', starred:true  },
       { id:'total_price', label:'Price (₹)',                  type:'number', starred:true  },
     ],
     'Home Decor':         [
-      { id:'item',        label:'Item',                      type:'text',   starred:true  },
+      { id:'item',        label:'Home Decor type',            type:'text',   starred:true  }, // 10N FB-2026-004
       { id:'age',         label:'Age (years)',                type:'number', starred:true  },
       { id:'total_price', label:'Price (₹)',                  type:'number', starred:true  },
     ],
