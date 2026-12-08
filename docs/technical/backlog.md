@@ -119,7 +119,9 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   before Approve. James recommends A + B (~1 day each). NOTED by Nagesh 2026-11-29; no slot yet.
 - ✅ **Admin role in `staff_members`**: shipped in Release 10H (migration 023, isActiveAdmin in
   src/middleware/auth.js; hard-coded emails removed). Marked done 2026-12-05.
-- ⏳ **[PLACEHOLDER] Feedback change log** (Nagesh 2026-12-05, decide later): record every change
+- ✅ **Feedback change log — option A STARTED 2026-12-08 (Nagesh):** `docs/technical/feedback-log.md`
+  (FB-YYYY-NNN, "Decided — not doing" table, linked from the feedback-triage skill). Option B/C later
+  if volume justifies it. Original placeholder: record every change
   made from feedback (Supabase `feedback` table, beta sheets, agency), with the judgement (done /
   planned earlier / misunderstanding / genuine new / clash), the earlier decision it was checked
   against, and the release + commit, so later feedback is checked against these too. Options:

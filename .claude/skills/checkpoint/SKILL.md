@@ -18,6 +18,7 @@ Then update **every section** of `CONTEXT.md` based on our conversation so far:
 Do NOT remove previous completed items — keep a full running history.
 Be concise: each entry should be one line wherever possible.
 After writing the file, print a short 3-bullet summary of what changed so I can confirm.
+End the reply with this line: "Now type `/compact` as its own message (a skill can't run it, and compacting before the checkpoint would lose detail)."
 
 ---
 

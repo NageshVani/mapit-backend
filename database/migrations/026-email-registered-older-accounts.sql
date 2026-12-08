@@ -25,6 +25,11 @@
 -- Not chosen: filling agreed_tos_at in for the older accounts — that column
 --   records when a person accepted the Terms, so invented dates would be false.
 --
+-- Index: auth.users stores emails lower-case; the function compares the bare
+--   column (u.email = lower(trim(p_email))) so idx_users_email is used.
+--   No comments INSIDE the function body: they are stored with it and made the
+--   prod/UAT schema compare differ (2026-12-07).
+--
 -- Safety: only the function body changes (CREATE OR REPLACE, same name,
 --   arguments and return type). No table or row changed. Still returns only
 --   true/false and stays server-only (grants repeated below).
@@ -42,8 +47,6 @@ AS $$
     SELECT 1
     FROM auth.users u
     JOIN public.profiles p ON p.id = u.id
-    -- auth.users stores emails lower-case; comparing the bare column keeps
-    -- the email index usable (lower(u.email) would force a full scan)
     WHERE u.email = lower(trim(p_email))
       AND (
         p.agreed_tos_at IS NOT NULL
