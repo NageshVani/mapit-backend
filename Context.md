@@ -178,6 +178,8 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-08, late) — User Guide shots LIVE (PR #50, merge `cbbe1e6`, merged by Nagesh; smoke:prod 17/17; www shots.js + browse/radius/explore/home/post.webp byte-identical to the repo).** guide-shots.js now removes the LOCAL TEST watermark before each capture. Next: 10M chat pop-up (≈1½–2 working days; no DB/server change). ⏳ Nagesh: refresh the Oct mockups first (+30 min) or build straight to them? Batch 2 phone-number warning in or out? Still open: 026 UAT re-run + schema compare (Nagesh), 10O questions for Arun.
+
 **NOW (2026-12-08, evening) — RELEASE 10N LIVE ON PRODUCTION** (PR #49 uat → main, merge `862476a`, merged by Nagesh; Vercel success; uat `fab51e5` checked by Nagesh on a real phone first). No DB change. `npm run smoke:prod` 17/17 PASS. www serves app.css 10n1, config 10n1, geo 10n1, auth 10n1, post 10n2; geo.js + post.js byte-identical to the repo; all 3 📍 buttons in index.html; config has "Appliance type"; review.html has inrWords; User Guide mentions the button (3×). Feedback log: FB-2026-001/003/004/006 ✅ live. Next: ⏳ Nagesh go for User Guide shots retake (`npm run guide:shots -- browse radius explore home post`, creates + deletes one test account) · 026 UAT re-run + schema compare (Nagesh) · 10O questions for Arun · then 10M chat pop-up.
 
 **NOW (2026-12-08) — RELEASE 10N BUILT on `feat/release-10n-current-location` (from the 10K branch = main + docs), commit `f8e2f46`, NOT pushed; ⏳ Nagesh localhost click-test.** From today's feedback (Arun + digital team), triaged and logged in the NEW `docs/technical/feedback-log.md` (FB-2026-001..005; feedback-triage skill now checks its "Decided — not doing" table first and logs every item).
