@@ -58,7 +58,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
      DECIDED 2026-11-23 (Nagesh): **orange + white** (screenshots in `docs/screenshots/10F/`).
    - **"Whole city" is the default view** (today 5 km). The listings API returns max 50 (nearest first) →
      raise the cap for whole-city mode in the same release. Trigger to revisit the default: ~200 listings.
-5d. 🔜 **Release 10G, list follows the visible map (NoBroker-style)** (2026-11-21).
+5d. ⏸ **Release 10G, list follows the visible map (NoBroker-style)** (2026-11-21). **ON HOLD (Nagesh + Arun, 2026-12-09):** Whole city is now the default (10K); build this later, after more user feedback. Planned last.
    - Option A (recommended now, ½–1 day, $0): load the whole city once, filter the list to `map.getBounds()`
      on every pan/zoom ("N listings in this map area"). Uses the shown (fuzzed) point. Depends on 10F.
    - Option B (later, 2–3 days): server-side map-area query (migration, PostGIS envelope + GiST index,
@@ -154,24 +154,26 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 
 ## 3. Small fixes (🧹)
 - 🔜 (Nagesh 2026-12-08, found in 10O click-test) Admin Overview "By area" donut: ~63% of live listings fall in "Other" because `src/utils/bangaloreAreas.js` only matches known area names in the address text. Options: (a) extend the area list (quick); (b) match by map position (lat/lng → area polygons or nearest area centre) — more reliable, more work. Same limit hits any area-based report.
-- 🧹 **Listing results capped at the 50 nearest** (2026-12-07, from 10K Whole-city default): `/api/listings` returns
-  `limit=50` sorted by distance; the page never asks for more. With Whole city now the default, past 50 live
-  listings in range the farthest silently drop off and the header count reads 50. Raise the cap or add "load more"
-  BEFORE ~40 live listings on production. Also: every default load is now the 65 km query (fine at today's volume).
+- ✅ **Listing results capped at the 50 nearest** → raised to **200** (Nagesh 2026-12-09, branch `fix/small-fixes-2026-12-09`);
+  `limit` clamped to 1–200, `offset` ≥ 0 (BROWSE_MAX_LIMIT in src/routes/listings.js).
+- 🔔 **PLACEHOLDER — check the browse cap at 150 live listings** (Nagesh 2026-12-09): watch admin Overview → Live tile.
+  At ~150, decide: "load more" in the list, or the server-side map-area query (10G option B). Past 200 the farthest
+  listings silently drop off again. Every default load is the 65 km query (fine at today's volume).
 - 💡 **Remember each user's last radius** (2026-12-07): today every visit starts at Whole city; saving the last
   choice in the browser is optional, decide after campaign feedback.
 - 🧹 **User Guide screenshots show "5 km"** (2026-12-07): retake with `npm run guide:shots -- browse radius explore`
   after the 10K merge (Whole city is now the default).
 - ✅ **MapIt never renews its sign-in token**: fixed in Release 10K S1 (`771b81e`, token renewal +
   logout revokes this device's session). Live once 10K ships. Marked done 2026-12-05.
-- 🧹 Multer errors (file over 5 MB, more than 5 files) return 500. Add error-mapping middleware that returns a friendly 400.
-- 🧹 `compare-schema-inventory.js` reports a false "match" on wrapped input. Make it auto-unwrap, and fail if `tables` is missing.
-- 🧹 Remove the unused `uuid` dependency (the last moderate `npm audit` finding).
+- ✅ (2026-12-09) Multer errors (file over 5 MB, more than 5 files) returned 500 → now 400 with the friendly text (MulterError mapped in src/middleware/errorHandler.js).
+- ✅ (2026-12-09) `compare-schema-inventory.js` false "match" on wrapped input → auto-unwraps SQL Editor exports; exit 2 if `tables` is missing.
+- ✅ (2026-12-09) Unused `uuid` dependency removed. ⚠️ New `npm audit` findings the same day: `ws` 8.21 (high, prod dependency), `cross-spawn` (critical) + `minimatch` (moderate) via nodemon (dev only); `npm audit fix` available (semver-compatible) — own small fix, Nagesh to OK.
 - 🧹 Rename `Context.md` → `CONTEXT.md` in git (two-step via a temp name on Windows).
 - ✅ Old admin "Pending" section deleted in Release 10A (orphaned-photos clean-up moved to Cleanup).
 - ✅ (Release 10H) Transfer server route + uat:transfer removed. Was: 🧹 Transfer removed from the Admin page in 10A (Nagesh: no listings posted on behalf of others). Its server route
   `/api/admin/handover/*` and `uat:transfer` suite are now unused; remove them in a later clean-up.
-- 🧹 (10H) `scripts/uat/review-queue.suite.js` still names an admin login email (test sign-in only, not an admin check) — move it to a .env value (UAT_ADMIN_EMAIL) in a clean-up.
+- ✅ (2026-12-09) `scripts/uat/review-queue.suite.js` admin login email → `UAT_ADMIN_EMAIL` in .env (suite stops if missing). ⏳ Nagesh adds `UAT_ADMIN_EMAIL=` to .env.example and the value to .env (James can't open .env files).
+- ✅ (2026-12-09) GET /api/listings/:id returned pending/rejected listings to any signed-in user with the ID → now 404 unless seller or active staff (uat:review V1–V3).
 - 🧹 Review Supabase Advisors: 15 Warnings / 14 Info.
 - ✅ FIXED in Release 10D.1 (2026-11-29) — (Nagesh, local + uat, pre-existing, NOT Mapbox) **Map sometimes shows tiles only in a strip, rest grey.** Leaflet requests tiles for the size it last measured; #map grew without invalidateSize() (only header resize, side-panel collapse and List/Map switch call it; Leaflet itself only tracks window resize). Fix (~5 lines, ride with 10F): ResizeObserver on #map → map.invalidateSize(), and fold in the console-error fix below. Workaround: resize/zoom the browser window.
 - ✅ FIXED in Release 10D.1 — (found in 10D, 2026-11-29, pre-existing) Console error on every page load: `map.invalidateSize is not a
@@ -192,7 +194,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🔜 Production auth redirect URLs: exact www and bare-domain entries.
 - 🔜 Remove `SUPABASE_DB_PASSWORD` from the Vercel env.
 - 👤 Gmail filter: forward Sentry alerts from mapit.backend@ to Nagesh.
-- 👤 Arun: reconsider naming the Grievance Officer (IT Rules 2021 r.3(2)).
+- ✅ DECIDED (Nagesh 2026-12-09): Grievance Officer stays published WITHOUT a name (designation + phone only). Was: Arun to reconsider naming (IT Rules 2021 r.3(2)).
 
 ## 4b. Claude Code skills (dev tooling, APPROVED by Nagesh 2026-12-08)
 Not product features: no user-facing change, no DB, no cost. Order agreed by Nagesh:
