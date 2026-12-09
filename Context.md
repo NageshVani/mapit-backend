@@ -10,7 +10,9 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-08 20:31 (UAE), END OF DAY checkpoint (**3 things LIVE today: Release 10N (PR #49: 📍 Use my current location in Post a Listing, Home location, My Locations; review Lakh/Crore; household 'type' labels), User Guide shots (PR #50); feedback log started (FB-2026-001..006). smoke:prod 17/17 both. Next: 10M chat pop-up after Nagesh's 2 answers (mockup refresh? Batch 2 in?). Open: 026 UAT re-run + compare (Nagesh), 10O questions for Arun.**)
+- **Last updated:** 2026-12-09 20:19 (UAE), END OF DAY checkpoint (**2 releases LIVE today, no DB change: PR #52 small fixes (listing by ID hides pending/rejected, browse cap 200, upload 400s, uuid, schema-compare unwrap, uat:review UAT_ADMIN_EMAIL) and PR #53 npm audit fix (ws 8.23.1, cross-spawn 7.1.2); smoke:prod 17/17 after each. Supabase auth-email logo header done by Nagesh on UAT + PROD. Grievance Officer stays unnamed; 10G on hold. Tomorrow: context-trim → 10M → posting wizard.**)
+- **Last updated (previous):** 2026-12-08 23:55 (UAE), LATE checkpoint (**Release 10O LIVE (PR #51 `17dd04b`): admin Overview rebuilt to Nagesh's sketch — listings first, live-now tiles, Weeks/Months picker, 3 donuts, close-reason bars, users split; smoke:prod 17/17. Schema UAT = prod. context-trim approved (cut-off = go-live 26 Oct); open-issues review table waiting for Nagesh. Next: Nagesh's review → context-trim dry run → skill; then 10M.**)
+- **Last updated (previous):** 2026-12-08 20:31 (UAE), END OF DAY checkpoint (**3 things LIVE today: Release 10N (PR #49: 📍 Use my current location in Post a Listing, Home location, My Locations; review Lakh/Crore; household 'type' labels), User Guide shots (PR #50); feedback log started (FB-2026-001..006). smoke:prod 17/17 both. Next: 10M chat pop-up after Nagesh's 2 answers (mockup refresh? Batch 2 in?). Open: 026 UAT re-run + compare (Nagesh), 10O questions for Arun.**)
 - **Last updated (previous):** 2026-12-07 22:30 (UAE), END OF DAY checkpoint (**4 things LIVE today: brand logo (PR #46), Release 10K (PR #47: S1, B3, B4, B5, category reset, #10, admin price, whole city, B11, B22, B14, CLAUDE.md v6), B3 hotfix migration 026 (PR #48), prod report_events cleanup. smoke:prod 17/17. Open: Nagesh re-runs the comment-free 026 block on UAT + schema inventory → James re-compares; User Guide shots retake; auth-email logo header; ER_02 recreation; next release 10M chat pop-up.**)
 - **Last updated (previous):** 2026-12-06 21:29 (UAE), checkpoint (**END OF DAY: NEW PRIORITY (Nagesh) — 'Whole city' as the default search radius, first thing tomorrow (today 5 km: core.js:117 rad:5, index.html:523 label + :528 'on' button). Also: 4 clashes ANSWERED by Nagesh (ER_18 codes only · D8 on-screen only · D7 Enter sends, keep in chat pop-up · ER_17/30 current-location button YES, on the Home location step). 10K remainder approved: B11 (10–2000) → B22 (show only > 0) → B14 (edit name + pin, active-location refresh) ; ER_02 waits for Nagesh's recreation. uat checks PASSED (admin prices, B5, S1) + #10 after-shot saved. No code today.**)
 - **Last updated (previous):** 2026-12-06 12:35 (UAE), checkpoint (**CLAUDE.md v6 INSTALLED: 193 → 47 lines + 6 path-scoped rules + 2 skills + 5 hooks. Nagesh's draft reviewed + fixed (backup C:\dev\mapit\MapIt-Claude-config-original), all 4 hooks proven live, committed `9c07469` on `docs/claude-md-v6` (pushed) → merged into uat `61054a9` (Vercel success) → uat merged into 10K `ee17728` (local, not pushed). Earlier: uat = 10K so far (`1848ed6`). Placeholders: 4 clash answers; uat:signout on hold.**)
@@ -179,11 +181,16 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-09 20:19, END OF DAY — tomorrow start with /resume):** 2 releases LIVE today (PR #52 small fixes, PR #53 npm audit fix; smoke:prod 17/17 each; no DB). Supabase auth-email logo header done (UAT + PROD). Last night's 2 checkpoint commits (10O live + late checkpoint), which had stayed on feat/release-10o-admin-charts, are now merged into this docs branch. Tomorrow, in order: (1) ⏳ Nagesh's review of docs/technical/context-trim-open-issues-review.md → context-trim dry run → archive → context-trim skill; (2) Release 10M chat pop-up (⏳ 2 answers: refresh Oct mockups first? Batch 2 phone-number warning in?); (3) posting wizard (+10E + V1). 10G ON HOLD (last).
+
 **NOW (2026-12-09, evening) — npm audit fix on uat → PR to main; Supabase auth-email logo header DONE on UAT + PROD (Nagesh).** `ws` 8.21.0 → 8.23.1 (high) and `cross-spawn` 7.0.6 → 7.1.2 (critical, via @vercel/functions); lockfile only. `minimatch` (moderate, via nodemon, dev only) left: npm's fix downgrades nodemon. uat `6e08afb` checked by Nagesh; uat:photos 13/13, uat:review 67/67 (UAT_ADMIN_EMAIL now in Nagesh's .env). Tomorrow: context-trim → 10M → posting wizard.
 
 **NOW (2026-12-09) — SMALL FIXES LIVE ON PRODUCTION** (PR #52 uat → main, merge `1a63d5a`, merged by Nagesh; Vercel success; uat `82664b8` checked by Nagesh first: map, listing opens, large photo uploads — browser shrinks it to 238 KB, so no alert is correct). No DB change. `npm run smoke:prod` 17/17 PASS; www /api/listings/:id and /api/listings → 401 without login. Next: ⏳ Nagesh: UAT_ADMIN_EMAIL in .env(.example), Supabase email logo header, OK for `npm audit fix`. Tomorrow: context-trim → 10M → posting wizard.
 
 **NOW (2026-12-09) — SMALL FIXES on `fix/small-fixes-2026-12-09` (from main, NOT pushed yet).** Nagesh busy with office work; context-trim review moved to tomorrow. Built + tested locally against UAT: (1) upload limits 500 → 400 (MulterError mapped in errorHandler); (2) GET /api/listings/:id hides pending/rejected unless seller or active staff (404); (3) browse cap 50 → 200, limit/offset clamped; (4) uuid removed; (5) schema compare unwraps exports + exit 2 without tables; (6) review-queue suite admin email → UAT_ADMIN_EMAIL. Tests: uat:review 67/67 (new V1–V3), uat:photos 13/13, multer 3/3, logic 16/16, browse limit check 4/4 (UAT 32 listings). No DB change, no cost. Decisions today (Nagesh): Grievance Officer stays unnamed; 10G ON HOLD (after more user feedback, last); cap placeholder at 150 live listings; tomorrow's order = context-trim → 10M chat pop-up → posting wizard.
+**NOW (2026-12-08 23:55, LATE CHECKPOINT — tomorrow start with /resume):** Release 10O is LIVE (PR #51). Current work = **context-trim** (backlog §4b #1): ⏳ Nagesh reviews `docs/technical/context-trim-open-issues-review.md` (296 open issues: A 94 resolved, B 106 probably resolved — cross out any still open, ? 11 to decide, C 30 stay, D 33 → new Working notes section, E 22 archive) → James: dry run (cut-off 2026-10-26 go-live, live file ≈265 KB → lower after issues move) → archive to docs/context-archive/YYYY-MM.md + docs/technical/decisions.md → line-count no-loss check → skill + /checkpoint size warning. Then Release 10M (⏳ 2 answers).
+
+**NOW (2026-12-08, late night) — RELEASE 10O LIVE ON PRODUCTION** (PR #51 uat → main, merge `17dd04b`, merged by Nagesh; Vercel success; uat `bab071e` checked by Nagesh first). No DB change. `npm run smoke:prod` 17/17 PASS. www /admin and /js/admin-trends.js?v=10o3 byte-identical to the repo (new tiles, sub-category donut, users split present); api.mapit.co.in /api/admin/overview + /overview/trends → 401 without admin token. Feedback log: FB-2026-002 ✅ live. Next: context-trim skill (backlog 4b #1), then 10M chat pop-up (⏳ Nagesh's 2 answers: refresh Oct mockups? Batch 2 phone warning in?).
 
 **NOW (2026-12-08, late night) — Release 10O ON UAT** (merge `bab071e`, Vercel success; Nagesh's localhost click-test as admin passed; legends show % in brackets, divider lines between donuts). ⏳ Nagesh: check uat.mapit.co.in/admin (UAT data), then I open PR uat → main. No DB change. Backlog: area donut "Other" ~63% (extend area list or match by map position); Claude Code skills (context-trim first, after 10O live).
 
@@ -841,11 +848,17 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-09) npm audit fix LIVE:** PR #53 (`5a02ac4`), Vercel success, smoke:prod 17/17.
+- ✅ **(2026-12-09) Missing checkpoint commits recovered:** `17ef821` (10O live) + `59ca2a8` (late checkpoint) were only on feat/release-10o-admin-charts → merged into docs/context-2026-12-09-eod.
 - ✅ **(2026-12-09) Supabase auth-email logo header** (Confirm signup, Magic Link, Reset Password) added by Nagesh on UAT then PROD (dashboard, docs/technical/supabase-email-templates.md).
 - ✅ **(2026-12-09) npm audit fix** `f179a23`: ws 8.23.1, cross-spawn 7.1.2; uat `6e08afb`; minimatch (dev-only) left.
 - ✅ **(2026-12-09) Small fixes LIVE:** PR #52 (`1a63d5a`): listing by ID hides pending/rejected (seller + active staff only), browse cap 200 (clamped), upload limits 400, uuid removed, schema compare unwrap, uat:review UAT_ADMIN_EMAIL + V1–V3. No DB. smoke:prod 17/17.
 - ✅ **(2026-12-09) Small fixes built on `fix/small-fixes-2026-12-09`:** `0848b64` uploads 400, `303fd64` listing by ID + cap 200, `1e7b87d` uuid, `1a0bad7` schema compare unwrap, `a96ea47` review suite (UAT_ADMIN_EMAIL + V1–V3). uat:review 67/67, uat:photos 13/13 on localhost (UAT DB).
 - ✅ **(2026-12-09) Decisions (Nagesh):** Grievance Officer stays unnamed; 10G on hold (planned last, wait for user feedback); browse cap 200 with a check at 150 live listings; tomorrow context-trim → 10M → posting wizard.
+- ✅ **(2026-12-08) Schema compare UAT vs prod (json files *-2026-12-08):** tables 23, columns 201, indexes 54, constraints 104, policies, triggers, grants, buckets identical; 2 functions differ only in comments/CRLF → no action.
+- ✅ **(2026-12-08) Release 10O LIVE:** PR #51 (`17dd04b`): admin Overview — live-now tiles (Live = Rent + Buy + Vehicles + Household; Users = Email only + Email+phone verified; Active 30d apart), Weeks/Months picker (IST Mon–Sun, from 26 Oct, sticky), 3 donuts (live during period / sub-category / area, % in brackets, divider lines), close-reason clustered bars, signups follow the picker. New GET /api/admin/overview/trends. No DB. 25/25 logic + 15/15 headless; Nagesh localhost + uat checks PASS; smoke:prod 17/17; www admin.html + admin-trends.js byte-identical.
+- ✅ **(2026-12-08) Claude Code skills plan in backlog §4b** (context-trim → ui-shots → mockup → release-plan → schema-compare → stakeholder-update; pattern cookbook for teach).
+- ✅ **(2026-12-08) context-trim prep:** size analysis (1.2 MB / 4,771 lines; Overview 149 KB of old 'Last updated' lines, 87 NOW entries) + open-issues review table (all 296 entries grouped, coverage-checked).
 - ✅ **(2026-12-08) Feedback log started** `docs/technical/feedback-log.md` (FB-YYYY-NNN, "Decided — not doing" table; feedback-triage skill checks it first and logs every item). Today: FB-2026-001..006.
 - ✅ **(2026-12-08) Release 10N LIVE:** PR #49 (`862476a`): 📍 Use my current location (Post a Listing, Home location, My Locations add/edit), review Lakh/Crore, household Appliance/Furniture/Home Decor type. No DB. Headless 28/28, Nagesh localhost + uat phone PASS, smoke:prod 17/17, www files = repo.
 - ✅ **(2026-12-08) User Guide shots LIVE:** PR #50 (`cbbe1e6`): browse/radius/explore/home/post retaken (whole city, 📍 button); guide-shots.js removes the LOCAL TEST watermark; smoke:prod 17/17; www = repo.
@@ -1730,8 +1743,14 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Small fixes 2026-12-09** | ✅ LIVE (PR #52 `1a63d5a`) | `src/routes/{listings,uploads}.js`, `src/middleware/errorHandler.js`, `database/scripts/compare-schema-inventory.js`, `scripts/uat/review-queue.suite.js`, package.json | no DB; uat:review 67/67, uat:photos 13/13 |
+| **npm audit fix** | ✅ LIVE (PR #53 `5a02ac4`) | package-lock.json | minimatch (dev-only) left |
+| **Supabase auth-email logo header** | ✅ DONE (Nagesh, UAT + PROD) | dashboard only | docs/technical/supabase-email-templates.md |
+| **context-trim (skill + one-off trim)** | 🔜 TOMORROW first; ⏳ Nagesh's open-issues review | `docs/technical/context-trim-open-issues-review.md` (untracked working file) | cut-off 26 Oct; move, never delete |
+| **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
 | **Release 10M — chat pop-up** | 🔜 NEXT; ⏳ Nagesh: mockup refresh? Batch 2 in? | — | ≈1½–2 days; frontend only; design agreed 2026-10-24 |
-| **Release 10O — admin charts (FB-2026-002)** | ⏳ 5 questions for Arun | — | bar: sold/deleted by reason; pie: active/sold/deleted; data from 21 Nov (10C) |
+| **context-trim (skill + one-off trim)** | 🔜 NOW; ⏳ Nagesh reviewing open-issues table | `docs/technical/context-trim-open-issues-review.md` (uncommitted working file) | cut-off 26 Oct; archive word for word; no-loss line check; then skill |
+| **Release 10O — admin Overview charts (FB-2026-002)** | ✅ LIVE 2026-12-08 (PR #51 `17dd04b`) | `src/utils/{listingTrends,listingTxn}.js` (new), `src/routes/{admin,listings}.js`, `src/config/closeReasons.js`, `public/admin.html`, `public/js/admin-trends.js` (new) | layout = Nagesh's sketch; screenshots docs/screenshots/10O/ (sample data) |
 | **Release 10N — current location + small fixes** | ✅ LIVE 2026-12-08 (PR #49 `862476a`); guide shots PR #50 | `public/js/geo.js` (new), `public/js/{post,auth,config}.js`, `public/index.html`, `public/css/app.css`, `public/review.html`, `public/user-guide.html`, `public/guide/*`, `scripts/guide-shots.js` | FB-001/003/004/006 |
 | **Feedback log** | ✅ started 2026-12-08 | `docs/technical/feedback-log.md`, `.claude/skills/feedback-triage/SKILL.md` | option A of the 5 Dec placeholder |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); ⏳ UAT re-run of the comment-free block + schema re-compare | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
@@ -1966,6 +1985,21 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## 📂 Key Files Modified
+src/routes/listings.js — 2026-12-09: GET /:id hides pending/rejected unless seller or active staff (staffFor); PUBLIC_DETAIL_STATUSES; BROWSE_MAX_LIMIT 200 with limit/offset clamp.
+src/middleware/errorHandler.js — 2026-12-09: MulterError → 400 with friendly texts (size / count).
+src/routes/uploads.js — 2026-12-09: dead multer catch branch removed (comment points to errorHandler).
+database/scripts/compare-schema-inventory.js — 2026-12-09: unwrap() for SQL Editor exports; exit 2 if no tables.
+scripts/uat/review-queue.suite.js — 2026-12-09: ADMIN_EMAIL from UAT_ADMIN_EMAIL (abort if unset); V1–V3 listing-by-ID visibility.
+package.json / package-lock.json — 2026-12-09: uuid removed (PR #52); ws 8.23.1, cross-spawn 7.1.2 (PR #53).
+.claude/rules/database.md — 2026-12-09: schema compare unwraps "Copy as JSON" itself.
+src/utils/listingTrends.js — NEW 2026-12-08 (10O): pure counting — IST periods, listing lifetimes (approval = expires_at − 30 d; deleted rows from close records + audit listing_created), first close only, pie / reasons / sub-category / area, liveNowTiles.
+src/utils/listingTxn.js — NEW 2026-12-08 (10O): Rent/Sell rule moved out of routes/listings.js (shared by the map filter and the admin tiles).
+src/routes/admin.js — 2026-12-08 (10O): GET /overview/trends (requireAdmin, paged selectAll past the 1000-row cap); /overview now users split + listings_now (regions + fixed signup weeks removed).
+src/config/closeReasons.js — 2026-12-08 (10O): `short` chart labels (admin only; not sent to the page config).
+public/admin.html — 2026-12-08 (10O): Overview = Listings section (tiles, sticky picker, 3 donuts, reason bars + table) then Users (tiles, signups); charts start on DOMContentLoaded (load-order race fix).
+public/js/admin-trends.js — NEW 2026-12-08 (10O, ?v=10o3): picker, signups columns, reason clusters, ovDonut(), tooltips, table view. Loaded by admin.html only.
+docs/technical/context-trim-open-issues-review.md — NEW 2026-12-08 (uncommitted): 296 open issues grouped A/B/?/C/D/E for Nagesh's review.
+docs/technical/backlog.md — 2026-12-08: §4b Claude Code skills; §3 area-donut 'Other' item.
 public/js/geo.js — NEW 2026-12-08 (10N): useMyLocation() shared GPS helper (secure context, 15 s, ±100 m rough, region check, error messages); loaded after core.js.
 public/js/post.js — 2026-12-08 (10N): usePostCurrentLocation (switches dropdown to manual, pending-fix if map not drawn), useAddPinCurrentLocation for My Locations add/edit.
 public/js/auth.js — 2026-12-08 (10N): useHomeCurrentLocation on the Home location step.
@@ -2513,11 +2547,16 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ## 🐛 Open Issues / Blockers
 - **ℹ️ (2026-12-09) npm audit: 2 moderate left** (`minimatch` via nodemon, dev only). Revisit when nodemon ships a fixed release.
 - **⏳ (2026-12-09) Nagesh: commit his .env.example line** (`UAT_ADMIN_EMAIL=`, no value) — James can't read .env files.
-- **⏳ (2026-12-09) Nagesh: add `UAT_ADMIN_EMAIL=` to .env.example and the value to .env** (James can't open .env files; uat:review stops without it).
+- ✅ RESOLVED 2026-12-09 (.env has it; .env.example line pending, see above) — was: **⏳ (2026-12-09) Nagesh: add `UAT_ADMIN_EMAIL=` to .env.example and the value to .env** (James can't open .env files; uat:review stops without it).
 - ✅ RESOLVED 2026-12-09 (npm audit fix, see above): New npm audit findings ws/cross-spawn.
 - **🔔 (2026-12-09) Browse cap now 200:** revisit ("load more" or map-area query) at ~150 live listings (admin Overview → Live tile). Backlog §3.
 - **ℹ️ (2026-12-09) Behaviour change (accepted):** while an edited listing is re-reviewed (pending), buyers who saved it see "no longer available".
 - ✅ RESOLVED 2026-12-09 (LIVE, PR #52): GET /api/listings/:id returned pending/rejected listings to any signed-in user.
+- **⏳ (2026-12-08) context-trim waits on Nagesh's review** of docs/technical/context-trim-open-issues-review.md (B: cross out still-open; ?: 11 to decide).
+- **ℹ️ (2026-12-08) Admin 'By area' donut ~63% Other** (address text vs bangaloreAreas list) → backlog §3.
+- ✅ RESOLVED 2026-12-09 (PR #52) — was: **⚠️ (2026-12-08, re-checked) GET /api/listings/:id still returns pending/rejected listings to any signed-in user with the ID** (low risk, unguessable UUIDs) — small fix candidate.
+- ✅ RESOLVED 2026-12-08: schema compare Run2 mismatch — 8 Dec inventories differ only in comments/CRLF.
+- ✅ RESOLVED 2026-12-09 (no server on :3001; today's test servers stopped) — was: **ℹ️ (2026-12-08) Local server running on :3001** (feat/release-10o-admin-charts code, background) — stop when done.
 - **ℹ️ (2026-12-08) Local .env can't be read by James (secrets hook)**, so it is not certain which Supabase project localhost uses; 10N tests ran signed out with no DB writes. guide:shots (existing tool) creates + deletes one account there.
 - **ℹ️ (2026-12-08) Review page rounds near the boundary:** ₹99,99,999 shows "(₹1 Crore)" (same as the main app's fmtINRWords). Change only if approvers need it exact.
 - **ℹ️ (2026-12-08) guide-shots 'post' marker 2 (category select) is off-screen** — pre-existing, not from 10N.
@@ -2824,6 +2863,19 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-09, Nagesh) Grievance Officer stays published WITHOUT a name** (designation + phone only).
+- **(2026-12-09, Nagesh + Arun) 10G ON HOLD:** Whole city default is enough for now; build list-follows-map after more user feedback, last in the plan.
+- **(2026-12-09, Nagesh) Browse cap 200** (server clamps 1–200); placeholder to revisit at ~150 live listings ("load more" or map-area query).
+- **(2026-12-09, Nagesh) Listing by ID:** pending/rejected only for seller + active staff; same 404 as a missing ID. Accepted side effect: saved-listing buyers see "no longer available" while an edit is re-reviewed.
+- **(2026-12-09, James) Upload limit errors mapped centrally** in errorHandler (multer throws before the route's catch).
+- **(2026-12-09) npm audit:** semver-compatible `npm audit fix` only; minimatch via nodemon left (fix = nodemon downgrade).
+- **(2026-12-09, Nagesh) Order from 2026-12-10:** context-trim → 10M chat pop-up → posting wizard.
+- **(2026-12-08, Arun + Nagesh) 10O charts:** one bar per close reason, clusters Sold / Deleted by seller / Removed by admin (separate group); pie for the chosen period; weeks/months selector for signups AND listings; data from go-live 26 Oct (reasons exist from 21 Nov — flagged on the page).
+- **(2026-12-08, Nagesh + Arun) 'Active' = live at any time during the period**; pie total = live during the period, slices still live at end / sold / deleted / removed (no overlap). Weeks Mon–Sun IST.
+- **(2026-12-08, Nagesh) Overview layout:** Listings first; tiles = live right now (not the picker); 3 donuts in one row follow the picker (sub-category, not the 4 categories); Users = Email only + Email+phone verified, Active (30d) separate; % in brackets; divider lines between donuts.
+- **(2026-12-08, James) 10O built without a DB change:** counts in Node with paged reads (Supabase 1000-row cap); move into SQL (like 10J report_summary) if listings/profiles reach tens of thousands. Hand-drawn SVG, no chart library (no CSP/CDN change).
+- **(2026-12-08, Nagesh) Claude Code skills order:** context-trim (after 10O) → ui-shots → mockup → release-plan → schema-compare → stakeholder-update.
+- **(2026-12-08, Nagesh) context-trim cut-off = go-live 2026-10-26;** archive word for word (never delete, never summarise); open issues archived only after Nagesh's review.
 - **(2026-12-08, Nagesh + Arun) FB-001: 📍 Use my current location** in Post a Listing + Home location (then My Locations, FB-006, Nagesh); release 10N before 10M. One-shot getCurrentPosition (not watchPosition / IP lookup / Google-link paste); outside MAPIT_REGION_BOUNDS → message, no pin.
 - **(2026-12-08, Nagesh + Arun) FB-004:** household label = sub-category + " type"; Electronic Appliances → "Appliance type" (Nagesh). Label only.
 - **(2026-12-08, Nagesh + Arun) FB-005:** keep email-only registration; phone verification before posting stays (re-confirms 2026-07-16).
@@ -3366,11 +3418,28 @@ session-log.html           — Session 7: 6 historical session entries imported;
 
 ## 🔜 Next Steps (Queued)
 
+**⬅ NOW (2026-12-09 20:19, END OF DAY — tomorrow start with /resume):**
+1. ⏳ Nagesh: review docs/technical/context-trim-open-issues-review.md (B: cross out still-open; ?: open or archive).
+2. James: context-trim dry run (cut-off 26 Oct) → Nagesh OK → archive to docs/context-archive/YYYY-MM.md + docs/technical/decisions.md + Working notes → no-loss line check → commit; then the context-trim skill (+ /checkpoint size warning, /resume + context-docs rule mention the archive). Rename Context.md → CONTEXT.md in git in the same go.
+3. ⏳ Nagesh: 10M answers (refresh Oct mockups first? Batch 2 phone-number warning in?) → build Release 10M (chat pop-up).
+4. Posting wizard (+ 10E + V1), then 10L.
+5. ⏳ Nagesh: commit his .env.example line (`UAT_ADMIN_EMAIL=`, no value); recreate ER_02.
+6. James: get docs/context-2026-12-09-eod to main with the next release (it holds today's EOD + last night's 2 checkpoint commits).
+7. Later: area-donut 'Other' (needs address samples), updated_at trigger + view_count drop (migrations), Supabase Advisors, admin user lookup / review-mistake alert (decisions), skills ui-shots → mockup → release-plan → schema-compare → stakeholder-update. 10G on hold.
+
 **⬅ NOW (2026-12-09):**
 1. ✅ DONE: small fixes live (PR #52 `1a63d5a`, smoke:prod 17/17).
 2. ✅ DONE (Nagesh): Supabase auth-email logo header on UAT + PROD.
 3. ✅ npm audit fix on uat → PR to main; ⏳ Nagesh commits the .env.example line (.env done).
 4. Tomorrow: ⏳ Nagesh's open-issues review → context-trim dry run → archive → context-trim skill; then 10M chat pop-up (⏳ 2 answers); then posting wizard (+10E + V1).
+**⬅ NOW (2026-12-08 23:55, LATE CHECKPOINT — tomorrow start with /resume):**
+1. ⏳ Nagesh: review docs/technical/context-trim-open-issues-review.md (B: cross out still-open; ?: open or archive).
+2. James: context-trim dry run (cut-off 26 Oct) → Nagesh OK → move to docs/context-archive/YYYY-MM.md + docs/technical/decisions.md + Working notes section → no-loss line check → commit.
+3. James: context-trim skill (.claude/skills/context-trim), /checkpoint size warning + 'move, never delete' wording, /resume + context-docs rule mention the archive.
+4. ⏳ Nagesh: 10M answers (refresh Oct mockups first? Batch 2 phone-number warning in?) → build Release 10M (chat pop-up).
+5. Small fix candidates: GET /api/listings/:id status check; area-donut 'Other' (backlog §3).
+6. ⏳ Nagesh: Supabase auth-email logo header (UAT, then PROD); recreate ER_02.
+7. Then skills ui-shots → mockup → release-plan → schema-compare → stakeholder-update; wizard + 10E + V1 → 10L; backlog.
 
 **⬅ NOW (2026-12-08 20:31, END OF DAY — tomorrow start with /resume):**
 1. ⏳ Nagesh: answer for 10M — refresh the Oct chat mockups first? Batch 2 phone-number warning in or out?
