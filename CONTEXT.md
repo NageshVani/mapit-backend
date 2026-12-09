@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-09 20:19 (UAE), END OF DAY checkpoint (**2 releases LIVE today, no DB change: PR #52 small fixes (listing by ID hides pending/rejected, browse cap 200, upload 400s, uuid, schema-compare unwrap, uat:review UAT_ADMIN_EMAIL) and PR #53 npm audit fix (ws 8.23.1, cross-spawn 7.1.2); smoke:prod 17/17 after each. Supabase auth-email logo header done by Nagesh on UAT + PROD. Grievance Officer stays unnamed; 10G on hold. Tomorrow: context-trim → 10M → posting wizard.**)
+- **Last updated:** 2026-12-09 20:52 (UAE), checkpoint (**context-trim step 2 DONE on `docs/context-trim`: CONTEXT.md 1218 KB → 179 KB (archive word for word, no-loss check PASS), renamed Context.md → CONTEXT.md in git. Open-issues "?" group answered by Nagesh. Next: step 3 context-trim skill, step 4 Open Issues (needs Nagesh's B review).**)
+- **Last updated (previous):** 2026-12-09 20:19 (UAE), END OF DAY checkpoint (**2 releases LIVE today, no DB change: PR #52 small fixes (listing by ID hides pending/rejected, browse cap 200, upload 400s, uuid, schema-compare unwrap, uat:review UAT_ADMIN_EMAIL) and PR #53 npm audit fix (ws 8.23.1, cross-spawn 7.1.2); smoke:prod 17/17 after each. Supabase auth-email logo header done by Nagesh on UAT + PROD. Grievance Officer stays unnamed; 10G on hold. Tomorrow: context-trim → 10M → posting wizard.**)
 **Drafted Help-modal wording (kept for later, not yet added — Nagesh's explicit call to defer):**
   - 💬 **Chat:** once a seller replies to your interest note, keep the conversation going in Chat — tap the message icon in the header to see all your ongoing chats
   - 🚩 **Report a listing:** something looks wrong or suspicious? Open the listing and tap 🚩 **Report** to flag it for review
@@ -23,6 +24,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-09 20:52) — context-trim: step 2 DONE, step 3 (the skill) next.** `docs/context-trim` (from `docs/context-2026-12-09-eod`, not pushed to uat): `dab8ac9` trim (1218 KB → 179 KB; snapshots = latest only, history = last 30 days, older decisions → docs/technical/decisions.md, rest → docs/context-archive/YYYY-MM.md), `0b2f4ea` rename Context.md → CONTEXT.md, then docs (CLAUDE.md + context-docs rule name, 5 backlog lines). Open Issues untouched until Nagesh finishes group B.
 
 **NOW (2026-12-09 20:19, END OF DAY — tomorrow start with /resume):** 2 releases LIVE today (PR #52 small fixes, PR #53 npm audit fix; smoke:prod 17/17 each; no DB). Supabase auth-email logo header done (UAT + PROD). Last night's 2 checkpoint commits (10O live + late checkpoint), which had stayed on feat/release-10o-admin-charts, are now merged into this docs branch. Tomorrow, in order: (1) ⏳ Nagesh's review of docs/technical/context-trim-open-issues-review.md → context-trim dry run → archive → context-trim skill; (2) Release 10M chat pop-up (⏳ 2 answers: refresh Oct mockups first? Batch 2 phone-number warning in?); (3) posting wizard (+10E + V1). 10G ON HOLD (last).
 
@@ -35,6 +38,8 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-09) context-trim step 2:** `dab8ac9` trim by `scripts/maintenance/context-trim.js` (dry run → preview copy → apply; no-loss + on-disk checks PASS; 8 archive files + decisions.md with 432 decisions); `0b2f4ea` Context.md → CONTEXT.md (git mv); CLAUDE.md + context-docs rule no longer mention Context.md.
+- ✅ **(2026-12-09) Open-issues review, "?" group answered by Nagesh:** closed #114, #115, #120, #126, #129 (checked: membership from the visible point since PR #26), #188 (checked in Supabase), #199, #215, #217; still open #131 favicon (→ backlog §3), #181 keyword search only covers the visible map.
 - ✅ **(2026-12-09) npm audit fix LIVE:** PR #53 (`5a02ac4`), Vercel success, smoke:prod 17/17.
 - ✅ **(2026-12-09) Missing checkpoint commits recovered:** `17ef821` (10O live) + `59ca2a8` (late checkpoint) were only on feat/release-10o-admin-charts → merged into docs/context-2026-12-09-eod.
 - ✅ **(2026-12-09) Supabase auth-email logo header** (Confirm signup, Magic Link, Reset Password) added by Nagesh on UAT then PROD (dashboard, docs/technical/supabase-email-templates.md).
@@ -158,7 +163,7 @@
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **context-trim (skill + one-off trim)** | 🔜 TOMORROW first; ⏳ Nagesh's open-issues review | `docs/technical/context-trim-open-issues-review.md` (untracked working file) | cut-off 26 Oct; move, never delete |
+| **context-trim (skill + one-off trim)** | ▶ Step 2 DONE (`dab8ac9`, `0b2f4ea`); step 3 skill next; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
 | **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
 | **Release 10M — chat pop-up** | 🔜 NEXT; ⏳ Nagesh: mockup refresh? Batch 2 in? | — | ≈1½–2 days; frontend only; design agreed 2026-10-24 |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); ⏳ UAT re-run of the comment-free block + schema re-compare | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
@@ -181,6 +186,12 @@
 ---
 
 ## 📂 Key Files Modified
+scripts/maintenance/context-trim.js — NEW 2026-12-09: dry run by default, --apply, --days 30, --root <copy> preview, --report; no-loss check refuses to write if any line would go missing.
+docs/context-archive/2026-06.md … 2026-12.md, undated.md — NEW 2026-12-09: entries moved word for word from CONTEXT.md, by month.
+docs/technical/decisions.md — NEW 2026-12-09: decisions register (older than the 30-day window), newest first by month.
+CONTEXT.md — 2026-12-09: trimmed to 179 KB and renamed from Context.md (git mv).
+CLAUDE.md, .claude/rules/context-docs.md — 2026-12-09: Context.md name removed.
+docs/technical/backlog.md — 2026-12-09: favicon fix (§3), Vercel region sin1 + keep-warm/audit_log purge (§4), emoji avatar picker + location video (§2) from stale In Progress rows.
 src/routes/listings.js — 2026-12-09: GET /:id hides pending/rejected unless seller or active staff (staffFor); PUBLIC_DETAIL_STATUSES; BROWSE_MAX_LIMIT 200 with limit/offset clamp.
 src/middleware/errorHandler.js — 2026-12-09: MulterError → 400 with friendly texts (size / count).
 src/routes/uploads.js — 2026-12-09: dead multer catch branch removed (comment points to errorHandler).
@@ -332,7 +343,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 - **🔔 (2026-12-09) Browse cap now 200:** revisit ("load more" or map-area query) at ~150 live listings (admin Overview → Live tile). Backlog §3.
 - **ℹ️ (2026-12-09) Behaviour change (accepted):** while an edited listing is re-reviewed (pending), buyers who saved it see "no longer available".
 - ✅ RESOLVED 2026-12-09 (LIVE, PR #52): GET /api/listings/:id returned pending/rejected listings to any signed-in user.
-- **⏳ (2026-12-08) context-trim waits on Nagesh's review** of docs/technical/context-trim-open-issues-review.md (B: cross out still-open; ?: 11 to decide).
+- **⏳ (2026-12-09) context-trim step 4 waits on Nagesh's group B review** of docs/technical/context-trim-open-issues-review.md. "?" group answered (see Completed 2026-12-09); #131 and #181 stay open.
+- **🔴 (2026-12-09, #131) Favicon still the old logo** (favicon.svg / favicon-32.png / apple-touch-icon.png from 20 Oct) → backlog §3.
 - **ℹ️ (2026-12-08) Admin 'By area' donut ~63% Other** (address text vs bangaloreAreas list) → backlog §3.
 - ✅ RESOLVED 2026-12-09 (PR #52) — was: **⚠️ (2026-12-08, re-checked) GET /api/listings/:id still returns pending/rejected listings to any signed-in user with the ID** (low risk, unguessable UUIDs) — small fix candidate.
 - ✅ RESOLVED 2026-12-08: schema compare Run2 mismatch — 8 Dec inventories differ only in comments/CRLF.
@@ -643,6 +655,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-09, Nagesh) context-trim rules:** snapshot sections keep only the latest (1 Last updated, newest Current Goal / Next Steps block + 🔔 standing reminders, open In Progress rows incl. ⏸/🔜 of any age); history sections keep the last 30 days; older decisions → docs/technical/decisions.md; the rest → docs/context-archive/YYYY-MM.md. Replaces the fixed 26 Oct cut-off (that alone left ~480 KB).
+- **(2026-12-09, James) context-trim is a script, not hand edits:** repeatable by the skill, and it proves nothing is lost (every line counted before/after; refuses to write otherwise).
 - **(2026-12-09, Nagesh) Grievance Officer stays published WITHOUT a name** (designation + phone only).
 - **(2026-12-09, Nagesh + Arun) 10G ON HOLD:** Whole city default is enough for now; build list-follows-map after more user feedback, last in the plan.
 - **(2026-12-09, Nagesh) Browse cap 200** (server clamps 1–200); placeholder to revisit at ~150 live listings ("load more" or map-area query).
@@ -753,6 +767,12 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-09 20:52):**
+1. James: context-trim step 3 — `.claude/skills/context-trim/SKILL.md` (when: CONTEXT.md > 250 KB or monthly; dry run → Nagesh OK → --apply → commit), /checkpoint size warning + "move, never delete", /resume + context-docs rule mention the archive.
+2. ⏳ Nagesh: finish group B of docs/technical/context-trim-open-issues-review.md → James step 4: Open Issues (A/B/E → archive, D → Working notes section, C stays).
+3. James: get `docs/context-trim` (incl. docs/context-2026-12-09-eod) to main with the next release (via uat).
+4. Then 10M chat pop-up (⏳ 2 answers) → posting wizard (+ 10E + V1); favicon fix (backlog §3) as a small fix.
 
 **⬅ NOW (2026-12-09 20:19, END OF DAY — tomorrow start with /resume):**
 1. ⏳ Nagesh: review docs/technical/context-trim-open-issues-review.md (B: cross out still-open; ?: open or archive).

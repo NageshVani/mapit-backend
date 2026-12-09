@@ -15,7 +15,7 @@ Detailed conventions load automatically from .claude/rules/ when you open files 
 - Get explicit confirmation before schema changes or destructive operations.
 
 ## Every session
-- Nagesh starts with /resume (reads CONTEXT.md, git: Context.md) and saves with /checkpoint. If he didn't, ask "Which release are we working on?" (e.g. Release 10K), read CONTEXT.md and confirm current vs expected state.
+- Nagesh starts with /resume (reads CONTEXT.md) and saves with /checkpoint. If he didn't, ask "Which release are we working on?" (e.g. Release 10K), read CONTEXT.md and confirm current vs expected state.
 - Stay inside the release plan. Anything else → docs/technical/backlog.md, then carry on.
 - Tester / agency / user feedback → use the feedback-triage skill before writing any code.
 

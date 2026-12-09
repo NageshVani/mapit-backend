@@ -147,12 +147,18 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
   ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
 - ✅ **DB-aware `/health`**: shipped in Release 10D as `/health/db` (src/server.js). Marked done 2026-12-05.
+- 💡 (from old In Progress, 2026-10-07) **9C.1 emoji avatar picker**: decided, not started; needs a migration.
+  Details: docs/context-archive/2026-10.md.
+- 💡 (idea, Nagesh 2026-10-17) **Short video "Why approximate location is safer"** for sellers. Details: docs/context-archive/2026-10.md.
 - 💡 **Native mobile app**: wait for real user response after go-live.
 - 💡 **New market (USA)**: only after a decision based on response in India.
 - 💡 Out of scope until agreed: trust badges, seller public profiles, paid boosts / Razorpay,
   side-by-side comparison, full FAQ / Help page, mass SMS/WhatsApp notifications.
 
 ## 3. Small fixes (🧹)
+- 🔜 (Nagesh 2026-12-09, open issue #131) **Favicon still shows the old logo**: `public/favicon.svg`, `favicon-32.png`,
+  `apple-touch-icon.png` are from 20 Oct; the 7 Dec brand release put the new pin (`public/mapit-icon.svg`) in the app
+  only. Make the 3 files from the new pin, bump the `?v=` on the `<link rel="icon">` tags. Frontend only, no cost.
 - 🔜 (Nagesh 2026-12-08, found in 10O click-test) Admin Overview "By area" donut: ~63% of live listings fall in "Other" because `src/utils/bangaloreAreas.js` only matches known area names in the address text. Options: (a) extend the area list (quick); (b) match by map position (lat/lng → area polygons or nearest area centre) — more reliable, more work. Same limit hits any area-based report.
 - ✅ **Listing results capped at the 50 nearest** → raised to **200** (Nagesh 2026-12-09, branch `fix/small-fixes-2026-12-09`);
   `limit` clamped to 1–200, `offset` ≥ 0 (BROWSE_MAX_LIMIT in src/routes/listings.js).
@@ -190,6 +196,10 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   inflated counts appear. Today `/view` is only limited by the `/api/` rate limiter.
 
 ## 4. Security / ops clean-up (post-9L)
+- ⏸ (from old In Progress, moved to the archive 2026-12-09) **Vercel function region → `sin1`** (Mumbai/Singapore,
+  closer to India users): scheduled "for later" by Nagesh 2026-10-05, never done. Details: docs/context-archive/2026-10.md.
+- 💡 (from old In Progress, 2026-10-15) **Keep-warm ping + audit_log purge cron**: not started. Keep-warm only if
+  cold starts are measured as a problem; purge = retention rule for audit_log. Details: docs/context-archive/2026-10.md.
 - 🔜 Swap the Resend full-access key for a sending-only key.
 - 🔜 Production auth redirect URLs: exact www and bare-domain entries.
 - 🔜 Remove `SUPABASE_DB_PASSWORD` from the Vercel env.
