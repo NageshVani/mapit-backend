@@ -156,13 +156,9 @@ router.post('/listing/:listing_id', requireAuth, upload.array('photos', 5), asyn
       ...(unsupported && { unsupported, warning: UNSUPPORTED_PHOTO_MSG }),
     });
   } catch (err) {
-    // Handle multer errors
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return next(createError('File too large. Maximum size is 5MB per photo.'));
-    }
-    if (err.code === 'LIMIT_FILE_COUNT') {
-      return next(createError('Too many files. Maximum 5 photos per upload.'));
-    }
+    // Multer limit errors (size / count) never reach here: they are thrown
+    // by upload.array() before this handler runs and are mapped to 400 in
+    // src/middleware/errorHandler.js.
     next(err);
   }
 });

@@ -12,7 +12,28 @@ if (!expectedPath || !actualPath) {
   process.exit(2);
 }
 
-const load = (p) => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, ''));
+// Accepts the bare inventory object, or the SQL Editor's export of the result
+// row(s): [{"schema_inventory": {...}}], {"schema_inventory": "..."} (value
+// as a JSON string), or any mix of those. Unwraps until it finds `tables`.
+// Without this, a wrapped file had no sections and every section compared
+// as "empty = empty", printing a false "Schemas match".
+function unwrap(v, p) {
+  for (let i = 0; i < 5; i++) {
+    if (typeof v === 'string') { v = JSON.parse(v); continue; }
+    if (Array.isArray(v)) { v = v[0]; continue; }
+    if (v && typeof v === 'object' && !('tables' in v)) {
+      const keys = Object.keys(v);
+      if (keys.length === 1) { v = v[keys[0]]; continue; }
+    }
+    break;
+  }
+  if (!v || typeof v !== 'object' || !Array.isArray(v.tables) || v.tables.length === 0) {
+    console.error(`❌ ${p}: no "tables" list found. Is this the output of session-9k-schema-inventory.sql?`);
+    process.exit(2);
+  }
+  return v;
+}
+const load = (p) => unwrap(JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, '')), p);
 const expected = load(expectedPath);
 const actual = load(actualPath);
 

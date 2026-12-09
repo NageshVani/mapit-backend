@@ -19,10 +19,15 @@ const { createClient } = require(path.join(ROOT, 'node_modules/@supabase/supabas
 const { supabaseAdmin } = require(path.join(ROOT, 'src/config/supabase'));
 const BASE = 'http://localhost:3001';
 const UAT_REF = 'xesekrkxbtybbxpsvxuz';
-const ADMIN_EMAIL = 'nagesh.aadi@gmail.com';
+// UAT admin account used for the magic-link session (test sign-in only).
+const ADMIN_EMAIL = process.env.UAT_ADMIN_EMAIL;
 
 if (!(process.env.SUPABASE_URL || '').includes(UAT_REF)) {
   console.error('ABORT: .env is not the UAT project. This suite writes test data.');
+  process.exit(1);
+}
+if (!ADMIN_EMAIL) {
+  console.error('ABORT: set UAT_ADMIN_EMAIL in .env (an active admin on the UAT project).');
   process.exit(1);
 }
 
@@ -247,6 +252,13 @@ const reviewRows = async id =>
     check('R31c reject → "Not approved: …" for seller, history reason spam', r.status === 200 && db.status === 'rejected'
       && db.rejection_reason === 'Not approved: Looks like spam or a fake listing' && hist[0]?.reason_code === 'spam', db.rejection_reason);
 
+    // ── Listing by ID: pending / rejected hidden from other users (2026-12-09) ──
+    const byId = async (u, id) => (await call(u.token, 'GET', `/api/listings/${id}`)).status;
+    let v = [await byId(X, L2), await byId(S, L2), await byId(P, L2)];
+    check('V1 pending listing by ID: stranger 404, seller 200, active approver 200', v.join() === '404,200,200', v.join('/'));
+    v = [await byId(X, Lown), await byId(P, Lown), await byId(X, L4)];
+    check('V2 rejected: stranger 404, seller 200; active listing: stranger 200', v.join() === '404,200,200', v.join('/'));
+
     // ── Two approvers at once (part 2 C) ──
     // Requests fire together with Promise.all. A pass is strong evidence, not
     // proof (the requests may not overlap inside the DB); the real guard is
@@ -306,6 +318,8 @@ const reviewRows = async id =>
     check('R32 audit rows for activate + revoke (IDs only)', mine.length === 2 && !JSON.stringify(mine).includes('@'), mine.length);
     r = await call(P.token, 'POST', '/api/review/next', {});
     check('R33 revoked approver /next → 403 at once', r.status === 403 && r.data.access === 'revoked', r.status);
+    r = await call(P.token, 'GET', `/api/listings/${L2}`);
+    check('V3 revoked approver cannot open another seller hidden listing by ID → 404', r.status === 404, r.status);
     r = await call(P.token, 'POST', '/api/review/access-request', { display_name: 'Priya Again' });
     check('R34 revoked approver cannot re-request their way back', r.data.access === 'revoked', r.data.access);
     r = await call(admin.token, 'POST', `/api/review/team/${X.id}`, { status: 'active' });

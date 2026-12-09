@@ -179,6 +179,8 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-09) — SMALL FIXES on `fix/small-fixes-2026-12-09` (from main, NOT pushed yet).** Nagesh busy with office work; context-trim review moved to tomorrow. Built + tested locally against UAT: (1) upload limits 500 → 400 (MulterError mapped in errorHandler); (2) GET /api/listings/:id hides pending/rejected unless seller or active staff (404); (3) browse cap 50 → 200, limit/offset clamped; (4) uuid removed; (5) schema compare unwraps exports + exit 2 without tables; (6) review-queue suite admin email → UAT_ADMIN_EMAIL. Tests: uat:review 67/67 (new V1–V3), uat:photos 13/13, multer 3/3, logic 16/16, browse limit check 4/4 (UAT 32 listings). No DB change, no cost. Decisions today (Nagesh): Grievance Officer stays unnamed; 10G ON HOLD (after more user feedback, last); cap placeholder at 150 live listings; tomorrow's order = context-trim → 10M chat pop-up → posting wizard.
+
 **NOW (2026-12-08, late night) — Release 10O ON UAT** (merge `bab071e`, Vercel success; Nagesh's localhost click-test as admin passed; legends show % in brackets, divider lines between donuts). ⏳ Nagesh: check uat.mapit.co.in/admin (UAT data), then I open PR uat → main. No DB change. Backlog: area donut "Other" ~63% (extend area list or match by map position); Claude Code skills (context-trim first, after 10O live).
 
 **NOW (2026-12-08, late night) — 10O Overview RE-LAID OUT to Nagesh's sketch (still local on `feat/release-10o-admin-charts`, click-test pending).** Listings first: tiles LIVE RIGHT NOW (Live = Rent Property + Buy Property + Vehicles + Household; don't follow the picker), sticky Weeks/Months picker, one row of 3 donuts that FOLLOW the picker (live during the period: status split / by sub-category top 6 + Other / by area top 6 + Other + Unknown area for deleted listings), then the reason bars. Users second: Users = Email only + Email + phone verified (always add up), Active (30d) separate; Signups chart follows the picker. Dropped: Signups 7d/30d tiles, all-time 'Listings by Area' donut (it counted sold/pending/rejected and stopped at 1000 rows). /api/admin/overview now returns users_email_only, users_phone_verified, listings_now (paged); listingTxn moved to src/utils/listingTxn.js (shared with the map filter). Fixed a load-order race: the dashboard could open before admin-trends.js arrived → charts start on DOMContentLoaded. Checks: 25/25 logic, 15/15 headless (SAMPLE data). admin-trends.js?v=10o2. Screenshots docs/screenshots/10O/ (after shots retaken with the new layout; before shots = old layout).
@@ -835,6 +837,8 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-09) Small fixes built on `fix/small-fixes-2026-12-09`:** `0848b64` uploads 400, `303fd64` listing by ID + cap 200, `1e7b87d` uuid, `1a0bad7` schema compare unwrap, `a96ea47` review suite (UAT_ADMIN_EMAIL + V1–V3). uat:review 67/67, uat:photos 13/13 on localhost (UAT DB).
+- ✅ **(2026-12-09) Decisions (Nagesh):** Grievance Officer stays unnamed; 10G on hold (planned last, wait for user feedback); browse cap 200 with a check at 150 live listings; tomorrow context-trim → 10M → posting wizard.
 - ✅ **(2026-12-08) Feedback log started** `docs/technical/feedback-log.md` (FB-YYYY-NNN, "Decided — not doing" table; feedback-triage skill checks it first and logs every item). Today: FB-2026-001..006.
 - ✅ **(2026-12-08) Release 10N LIVE:** PR #49 (`862476a`): 📍 Use my current location (Post a Listing, Home location, My Locations add/edit), review Lakh/Crore, household Appliance/Furniture/Home Decor type. No DB. Headless 28/28, Nagesh localhost + uat phone PASS, smoke:prod 17/17, www files = repo.
 - ✅ **(2026-12-08) User Guide shots LIVE:** PR #50 (`cbbe1e6`): browse/radius/explore/home/post retaken (whole city, 📍 button); guide-shots.js removes the LOCAL TEST watermark; smoke:prod 17/17; www = repo.
@@ -2500,6 +2504,11 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⏳ (2026-12-09) Nagesh: add `UAT_ADMIN_EMAIL=` to .env.example and the value to .env** (James can't open .env files; uat:review stops without it).
+- **⚠️ (2026-12-09) New npm audit findings:** `ws` 8.21 high (prod dep), `cross-spawn` critical + `minimatch` moderate via nodemon (dev only); `npm audit fix` (semver-compatible) proposed as its own small fix — Nagesh to OK.
+- **🔔 (2026-12-09) Browse cap now 200:** revisit ("load more" or map-area query) at ~150 live listings (admin Overview → Live tile). Backlog §3.
+- **ℹ️ (2026-12-09) Behaviour change (accepted):** while an edited listing is re-reviewed (pending), buyers who saved it see "no longer available".
+- ✅ RESOLVED 2026-12-09 (branch, not live yet): GET /api/listings/:id returned pending/rejected listings to any signed-in user.
 - **ℹ️ (2026-12-08) Local .env can't be read by James (secrets hook)**, so it is not certain which Supabase project localhost uses; 10N tests ran signed out with no DB writes. guide:shots (existing tool) creates + deletes one account there.
 - **ℹ️ (2026-12-08) Review page rounds near the boundary:** ₹99,99,999 shows "(₹1 Crore)" (same as the main app's fmtINRWords). Change only if approvers need it exact.
 - **ℹ️ (2026-12-08) guide-shots 'post' marker 2 (category select) is off-screen** — pre-existing, not from 10N.
@@ -3347,6 +3356,12 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-09):**
+1. James: push `fix/small-fixes-2026-12-09` → merge into uat → Vercel check → ⏳ Nagesh quick uat check → PR uat → main (Nagesh merges) → smoke:prod. No DB step.
+2. ⏳ Nagesh: Supabase auth-email logo header (docs/technical/supabase-email-templates.md; UAT xesekrkxbtybbxpsvxuz first, then PROD jneoxwumccmjwaojfazh). www/email-logo.png checked: 200, image/png.
+3. ⏳ Nagesh: UAT_ADMIN_EMAIL in .env.example + .env; OK for `npm audit fix`.
+4. Tomorrow: ⏳ Nagesh's open-issues review → context-trim dry run → archive → context-trim skill; then 10M chat pop-up (⏳ 2 answers); then posting wizard (+10E + V1).
 
 **⬅ NOW (2026-12-08 20:31, END OF DAY — tomorrow start with /resume):**
 1. ⏳ Nagesh: answer for 10M — refresh the Oct chat mockups first? Batch 2 phone-number warning in or out?
