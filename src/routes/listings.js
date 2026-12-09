@@ -16,7 +16,7 @@
 const express         = require('express');
 const crypto          = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
-const { requireAuth, requireAdmin, isActiveAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin, isActiveAdmin, staffFor } = require('../middleware/auth');
 const { createError } = require('../middleware/errorHandler');
 const { fuzzLocation, haversineM } = require('../utils/geo');
 const { areaName } = require('../utils/areaName');
@@ -35,6 +35,14 @@ const router = express.Router();
 // Valid categories and statuses
 const VALID_CATEGORIES = ['re', 'veh', 'hh', 'furn', 'electronics']; // furn kept for legacy data
 const VALID_STATUSES   = ['active', 'sold', 'expired'];
+// Statuses any signed-in user may open by ID (GET /:id). Everything else
+// (pending, rejected) only for the seller and active staff.
+const PUBLIC_DETAIL_STATUSES = ['active', 'sold', 'expired'];
+// Browse cap (2026-12-09, Nagesh): the radius query already loads every listing
+// in range; only this many (nearest first) are sent. Was 50, which with the
+// Whole-city default would silently drop the farthest. Revisit ("load more" or
+// a map-area query) when live listings reach ~150 (backlog §3).
+const BROWSE_MAX_LIMIT = 200;
 // Seller phone numbers are never shown (Nagesh + Arun, 2026-10-24): the post
 // form no longer offers a choice and the server always stores 'never'. The
 // show_phone column is kept (no migration) in case the decision changes.
@@ -421,9 +429,14 @@ router.get('/', requireAuth, async (req, res, next) => {
       subcategory,
       txn,                // 'Rent' | 'Sell' — Real Estate only (Session 9G)
       q,                  // search query
-      limit     = 50,
-      offset    = 0,
+      limit:  rawLimit,
+      offset: rawOffset,
     } = req.query;
+    // Clamp paging input: 1..BROWSE_MAX_LIMIT (default the max), offset >= 0.
+    const limitN  = parseInt(rawLimit, 10);
+    const offsetN = parseInt(rawOffset, 10);
+    const limit   = Number.isFinite(limitN) && limitN > 0 ? Math.min(limitN, BROWSE_MAX_LIMIT) : BROWSE_MAX_LIMIT;
+    const offset  = Number.isFinite(offsetN) && offsetN > 0 ? offsetN : 0;
 
     let listings;
 
@@ -514,7 +527,7 @@ router.get('/', requireAuth, async (req, res, next) => {
 
     // Paginate
     const total     = listings.length;
-    const paginated = listings.slice(parseInt(offset), parseInt(offset) + parseInt(limit));
+    const paginated = listings.slice(offset, offset + limit);
 
     // Get photos for each listing (cover photo only for list view)
     const listingIds = paginated.map(l => l.id);
@@ -548,7 +561,7 @@ router.get('/', requireAuth, async (req, res, next) => {
       seller:      sellersMap[l.seller_id] || null,
     }));
 
-    res.json({ listings: result, total, limit: parseInt(limit), offset: parseInt(offset) });
+    res.json({ listings: result, total, limit, offset });
   } catch (err) { next(err); }
 });
 
@@ -609,6 +622,15 @@ router.get('/:id', requireAuth, async (req, res, next) => {
       .single();
 
     if (error || !listing) return next(createError('Listing not found.', 404));
+
+    // Only listings buyers may see (active / sold / expired) are open to every
+    // signed-in user. Pending (new or edited, not yet reviewed) and rejected
+    // listings: seller and active staff only. Same 404 as a missing ID, so the
+    // answer never confirms that a hidden listing exists. (2026-12-09)
+    if (!PUBLIC_DETAIL_STATUSES.includes(listing.status) && listing.seller_id !== req.user.id) {
+      const staff = await staffFor(req);
+      if (staff?.status !== 'active') return next(createError('Listing not found.', 404));
+    }
 
     // Photos (all, sorted)
     const { data: photos } = await supabaseAdmin
