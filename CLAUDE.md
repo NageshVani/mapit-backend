@@ -15,7 +15,7 @@ Detailed conventions load automatically from .claude/rules/ when you open files 
 - Get explicit confirmation before schema changes or destructive operations.
 
 ## Every session
-- Nagesh starts with /resume (reads CONTEXT.md, git: Context.md) and saves with /checkpoint. If he didn't, ask "Which release are we working on?" (e.g. Release 10K), read CONTEXT.md and confirm current vs expected state.
+- Nagesh starts with /resume (reads CONTEXT.md) and saves with /checkpoint. If he didn't, ask "Which release are we working on?" (e.g. Release 10K), read CONTEXT.md and confirm current vs expected state.
 - Stay inside the release plan. Anything else → docs/technical/backlog.md, then carry on.
 - Tester / agency / user feedback → use the feedback-triage skill before writing any code.
 
@@ -36,6 +36,7 @@ Trust badges, seller public profiles, paid boosts/Razorpay · side-by-side compa
 - `npm run uat:9c | uat:review | uat:photos | uat:admin | uat:price | uat:reports | uat:signout` — UAT regressions (uat:9c at most once per hour)
 - `npm run security:client-check` — UAT only: what the anon key / a user token can do straight against Supabase
 - `npm run guide:shots` — retake User Guide phone screenshots after a UI change (local server must be running)
+- `npm run context:trim` — dry run of the CONTEXT.md trim (context-trim skill; `-- --apply` only after Nagesh OKs)
 
 ## Where things are
 src/server.js (entry, Helmet CSP, CORS) · src/middleware/auth.js · src/config/supabase.js · src/routes/

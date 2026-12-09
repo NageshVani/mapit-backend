@@ -2,7 +2,9 @@
 description: Resume work from CONTEXT.md after a /clear or starting a new session. Always run this at the start of a new chat to restore full context.
 ---
 
-Read `CONTEXT.md` from the project root.
+Read `CONTEXT.md` from the project root. It holds current state and the last 30 days; older history is in
+docs/context-archive/YYYY-MM.md and older decisions in docs/technical/decisions.md. Don't read those at resume;
+search them only when something in CONTEXT.md points back further.
 
 Then do the following:
 
