@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-09 20:58 (UAE), checkpoint (**context-trim steps 2 + 3 DONE and on uat (merge `fba13e9`, Vercel success): CONTEXT.md 1218 KB → ~185 KB, archive + decisions.md, renamed CONTEXT.md, context-trim skill + `npm run context:trim`. No app change. Next: step 4 Open Issues after Nagesh's group B review; then 10M (⏳ 2 answers).**)
+- **Last updated:** 2026-12-09 21:18 (UAE), checkpoint (**schema-compare skill DONE and on uat (merge `3c8b2c3`, Vercel success): `npm run schema:compare` picks the newest UAT + prod export, plain-words report, comment-only function differences ignored. 9 Dec exports ✅ MATCH (apart from the known email_registered() comments). No app or DB change. Next: ui-shots skill; step 4 Open Issues after Nagesh's group B review; 10M (⏳ 2 answers).**)
+- **Last updated (previous):** 2026-12-09 20:58 (UAE), checkpoint (**context-trim steps 2 + 3 DONE and on uat (merge `fba13e9`, Vercel success): CONTEXT.md 1218 KB → ~185 KB, archive + decisions.md, renamed CONTEXT.md, context-trim skill + `npm run context:trim`. No app change. Next: step 4 Open Issues after Nagesh's group B review; then 10M (⏳ 2 answers).**)
 - **Last updated (previous):** 2026-12-09 20:52 (UAE), checkpoint (**context-trim step 2 DONE on `docs/context-trim`: CONTEXT.md 1218 KB → 179 KB (archive word for word, no-loss check PASS), renamed Context.md → CONTEXT.md in git. Open-issues "?" group answered by Nagesh. Next: step 3 context-trim skill, step 4 Open Issues (needs Nagesh's B review).**)
 - **Last updated (previous):** 2026-12-09 20:19 (UAE), END OF DAY checkpoint (**2 releases LIVE today, no DB change: PR #52 small fixes (listing by ID hides pending/rejected, browse cap 200, upload 400s, uuid, schema-compare unwrap, uat:review UAT_ADMIN_EMAIL) and PR #53 npm audit fix (ws 8.23.1, cross-spawn 7.1.2); smoke:prod 17/17 after each. Supabase auth-email logo header done by Nagesh on UAT + PROD. Grievance Officer stays unnamed; 10G on hold. Tomorrow: context-trim → 10M → posting wizard.**)
 **Drafted Help-modal wording (kept for later, not yet added — Nagesh's explicit call to defer):**
@@ -25,6 +26,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-09 21:18) — schema-compare skill ON UAT** (merge `3c8b2c3`, Vercel success; tooling only, nothing to click-test). Next skill in backlog §4b: ui-shots. Still waiting: Nagesh's group B review → context-trim step 4; 10M answers. Next uat → main PR carries context-trim + schema-compare + the 8/9 Dec checkpoints.
 
 **NOW (2026-12-09 20:58) — context-trim steps 2 + 3 ON UAT** (merge `fba13e9`, Vercel success; docs + tooling only, nothing to click-test). Goes to main with the next uat → main PR (also carries the 9 Dec EOD + 8 Dec checkpoint commits). Waiting: Nagesh's group B review → step 4 (Open Issues, ~94 KB → archive / Working notes). Then 10M chat pop-up (⏳ mockup refresh? Batch 2 phone warning?).
 
@@ -41,6 +44,8 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-09) schema-compare skill (backlog §4b #5):** `14da851` on `feat/schema-compare` → uat `3c8b2c3` (Vercel success). compare-schema-inventory.js rewritten: no args = newest UAT + prod export in `../json files` by generated_at (`--dir` / SCHEMA_JSON_DIR), plain-words report (only on UAT / only on prod / different with the differing lines), comment-only function differences ignored, missing table folded into one line, plain errors for Markdown / double-pasted / non-inventory files, >2 h gap warning; `npm run schema:compare`; `.claude/skills/schema-compare/SKILL.md`; database rule, prod-release, CLAUDE.md, backlog updated. Tested on 9 Dec, 20 Nov (wrapped) and 8 Dec UAT vs 29 Nov prod (3 tables + 2 functions + 2 changes found) + string-with-`--` case.
+- ✅ **(2026-12-09) Schema compare 9 Dec exports: ✅ MATCH** (UAT vs prod), apart from the known 2 comment lines in UAT's email_registered(); Postgres UAT 17.11 · prod 17.6 (Supabase-managed).
 - ✅ **(2026-12-09) docs/context-trim merged into uat** (`fba13e9`, clean merge, Vercel success); CONTEXT.md is the tracked name on uat.
 - ✅ **(2026-12-09) context-trim step 3:** skill `.claude/skills/context-trim/SKILL.md` (when > 250 KB; dry run → Nagesh OK → --apply → commit; Open Issues by hand), `npm run context:trim`; /checkpoint warns over 250 KB + dated entries + never delete; /resume + context-docs rule point to the archive; CLAUDE.md command line.
 - ✅ **(2026-12-09) context-trim step 2:** `dab8ac9` trim by `scripts/maintenance/context-trim.js` (dry run → preview copy → apply; no-loss + on-disk checks PASS; 8 archive files + decisions.md with 432 decisions); `0b2f4ea` Context.md → CONTEXT.md (git mv); CLAUDE.md + context-docs rule no longer mention Context.md.
@@ -168,10 +173,11 @@
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **Dev-tooling skills (backlog §4b)** | ✅ context-trim, ✅ schema-compare (uat `3c8b2c3`); 🔜 ui-shots next, then mockup → release-plan → stakeholder-update | `.claude/skills/`, `database/scripts/compare-schema-inventory.js`, `package.json` | to main with the next uat → main PR |
 | **context-trim (skill + one-off trim)** | ▶ Steps 2 + 3 DONE, on uat `fba13e9`; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
 | **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
 | **Release 10M — chat pop-up** | 🔜 NEXT; ⏳ Nagesh: mockup refresh? Batch 2 in? | — | ≈1½–2 days; frontend only; design agreed 2026-10-24 |
-| **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); ⏳ UAT re-run of the comment-free block + schema re-compare | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
+| **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); 2026-12-09 schema-compare = MATCH apart from comments (now ignored); UAT comment-free re-run optional | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
 | **CLAUDE.md v6 (lean CLAUDE.md + rules + skills + hooks)** | ✅ On uat + 10K branch; ⏳ main with the next uat → main PR | CLAUDE.md, .claude/{settings.json,rules/,hooks/,skills/feedback-triage,skills/prod-release}, .gitignore, docs/technical/claude-md-v6-*.md | `9c07469` → uat `61054a9` → 10K `ee17728` (local) |
 | **Feedback change log (idea 2026-12-05)** | ⏸ PLACEHOLDER — decide later | `docs/technical/backlog.md` §2 | Options A (md log in git, recommended) / B (DB table + Admin UI) / C (A now, column later) |
 | **Beta coverage check (2026-12-05)** | ✅ Built; ⏳ Nagesh + Arun review + answer 4 clashes | `docs/technical/beta-coverage-2026-12.md/.html`, CLAUDE.md, docs/index.html | Commits `f45e842`, `ac2de5a`; 10K remainder ON HOLD until reviewed |
@@ -191,6 +197,9 @@
 ---
 
 ## 📂 Key Files Modified
+database/scripts/compare-schema-inventory.js — 2026-12-09 (schema-compare): newest-pair picking, plain-words report, comment-only function diffs ignored, folded missing tables, plain errors for broken exports.
+.claude/skills/schema-compare/SKILL.md — NEW 2026-12-09: when/how to compare UAT vs prod schema; never fix prod drift yourself.
+package.json, CLAUDE.md, .claude/rules/database.md, .claude/skills/prod-release/SKILL.md, docs/technical/backlog.md — 2026-12-09: `npm run schema:compare` + skill references; backlog §4b #5 ✅.
 CONTEXT.md — 2026-12-09 20:58: checkpoint (context-trim on uat).
 scripts/maintenance/context-trim.js — NEW 2026-12-09: dry run by default, --apply, --days 30, --root <copy> preview, --report; no-loss check refuses to write if any line would go missing.
 docs/context-archive/2026-06.md … 2026-12.md, undated.md — NEW 2026-12-09: entries moved word for word from CONTEXT.md, by month.
@@ -362,7 +371,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 - **ℹ️ (2026-12-08) Review page rounds near the boundary:** ₹99,99,999 shows "(₹1 Crore)" (same as the main app's fmtINRWords). Change only if approvers need it exact.
 - **ℹ️ (2026-12-08) guide-shots 'post' marker 2 (category select) is off-screen** — pre-existing, not from 10N.
 - ✅ RESOLVED 2026-12-08 (PR #50): User Guide radius screenshots showed "5 km".
-- **⏳ (2026-12-07) Schema compare Run2 not a full match:** UAT's email_registered() body still has 2 comment lines (prod doesn't). Fix = Nagesh runs the comment-free 026 block on UAT, then inventory again.
+- **ℹ️ (2026-12-09) Old exports in `C:\dev\mapit\json files` can't be read:** schema-prod-2026-11-14.json (Markdown table), scehma-uat-2026-10-28.json (two results pasted); schema:compare skips them with a note. Nagesh may delete/rename; harmless.
+- **ℹ️ UPDATED 2026-12-09: now reported as comment-only and ignored by schema:compare (9 Dec = MATCH); re-run optional. Was: ⏳ (2026-12-07) Schema compare Run2 not a full match:** UAT's email_registered() body still has 2 comment lines (prod doesn't). Fix = Nagesh runs the comment-free 026 block on UAT, then inventory again.
 - **ℹ️ (2026-12-07) User Guide radius screenshots still show "5 km"** → `npm run guide:shots -- browse radius explore`.
 - **ℹ️ (2026-12-07) Local server still running on :3001** (10K branch, background) — stop when done.
 - **ℹ️ (2026-12-06) Old docs/comments still say "Rule 8", "Rule 9 (CLAUDE.md)"** (~30 files: smoke/UAT script comments, UAT reports) — left as history; claude-md-v6-migration.md maps old rule → new home.
@@ -664,6 +674,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-09, Nagesh) Skills order: schema-compare before ui-shots** (quickest win; script already half done).
+- **(2026-12-09, James) schema:compare ignores comments only in function code,** stripping `--` / `/* */` outside quoted strings; views, policies and triggers are compared exactly because Postgres normalises them. Files are picked by the generated_at inside them, not by name or file date. The exports folder stays outside the repo (default `../json files`, override `--dir` / SCHEMA_JSON_DIR; .env.example not touched).
 - **(2026-12-09, James) context-trim warning threshold 250 KB** (~1–2 weeks of busy days from ~185 KB) rather than a fixed monthly trim; checked at every /checkpoint.
 - **(2026-12-09, Nagesh) context-trim rules:** snapshot sections keep only the latest (1 Last updated, newest Current Goal / Next Steps block + 🔔 standing reminders, open In Progress rows incl. ⏸/🔜 of any age); history sections keep the last 30 days; older decisions → docs/technical/decisions.md; the rest → docs/context-archive/YYYY-MM.md. Replaces the fixed 26 Oct cut-off (that alone left ~480 KB).
 - **(2026-12-09, James) context-trim is a script, not hand edits:** repeatable by the skill, and it proves nothing is lost (every line counted before/after; refuses to write otherwise).
@@ -777,6 +789,14 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-09 21:18):**
+1. James: ui-shots skill (scripts/frontend/shots.js, mocked API, phone + desktop before/after) when Nagesh has time.
+2. ⏳ Nagesh: finish group B of docs/technical/context-trim-open-issues-review.md → James step 4: Open Issues (A/B/E → archive word for word, D → Working notes, C stays).
+3. ⏳ Nagesh: 10M answers (refresh Oct mockups first? Batch 2 phone-number warning in?) → build Release 10M (chat pop-up); mockup skill could come first for it.
+4. Next uat → main PR carries context-trim + schema-compare + the 8/9 Dec checkpoints (tooling/docs only; schema:compare must say MATCH).
+5. Posting wizard (+ 10E + V1), then 10L; favicon to the new pin (backlog §3).
+6. ⏳ Nagesh: commit his .env.example line (`UAT_ADMIN_EMAIL=`); recreate ER_02; optionally tidy the 2 broken exports in json files.
 
 **⬅ NOW (2026-12-09 20:58):**
 1. ⏳ Nagesh: finish group B of docs/technical/context-trim-open-issues-review.md → James step 4: Open Issues (A/B/E → archive word for word, D → Working notes section, C stays) → commit → uat.
