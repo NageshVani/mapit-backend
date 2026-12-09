@@ -179,6 +179,10 @@
 
 ## 🎯 Current Goal
 
+**NOW (2026-12-09, evening) — npm audit fix on uat → PR to main; Supabase auth-email logo header DONE on UAT + PROD (Nagesh).** `ws` 8.21.0 → 8.23.1 (high) and `cross-spawn` 7.0.6 → 7.1.2 (critical, via @vercel/functions); lockfile only. `minimatch` (moderate, via nodemon, dev only) left: npm's fix downgrades nodemon. uat `6e08afb` checked by Nagesh; uat:photos 13/13, uat:review 67/67 (UAT_ADMIN_EMAIL now in Nagesh's .env). Tomorrow: context-trim → 10M → posting wizard.
+
+**NOW (2026-12-09) — SMALL FIXES LIVE ON PRODUCTION** (PR #52 uat → main, merge `1a63d5a`, merged by Nagesh; Vercel success; uat `82664b8` checked by Nagesh first: map, listing opens, large photo uploads — browser shrinks it to 238 KB, so no alert is correct). No DB change. `npm run smoke:prod` 17/17 PASS; www /api/listings/:id and /api/listings → 401 without login. Next: ⏳ Nagesh: UAT_ADMIN_EMAIL in .env(.example), Supabase email logo header, OK for `npm audit fix`. Tomorrow: context-trim → 10M → posting wizard.
+
 **NOW (2026-12-09) — SMALL FIXES on `fix/small-fixes-2026-12-09` (from main, NOT pushed yet).** Nagesh busy with office work; context-trim review moved to tomorrow. Built + tested locally against UAT: (1) upload limits 500 → 400 (MulterError mapped in errorHandler); (2) GET /api/listings/:id hides pending/rejected unless seller or active staff (404); (3) browse cap 50 → 200, limit/offset clamped; (4) uuid removed; (5) schema compare unwraps exports + exit 2 without tables; (6) review-queue suite admin email → UAT_ADMIN_EMAIL. Tests: uat:review 67/67 (new V1–V3), uat:photos 13/13, multer 3/3, logic 16/16, browse limit check 4/4 (UAT 32 listings). No DB change, no cost. Decisions today (Nagesh): Grievance Officer stays unnamed; 10G ON HOLD (after more user feedback, last); cap placeholder at 150 live listings; tomorrow's order = context-trim → 10M chat pop-up → posting wizard.
 
 **NOW (2026-12-08, late night) — Release 10O ON UAT** (merge `bab071e`, Vercel success; Nagesh's localhost click-test as admin passed; legends show % in brackets, divider lines between donuts). ⏳ Nagesh: check uat.mapit.co.in/admin (UAT data), then I open PR uat → main. No DB change. Backlog: area donut "Other" ~63% (extend area list or match by map position); Claude Code skills (context-trim first, after 10O live).
@@ -837,6 +841,9 @@ Also still pending: Arun's sign-off + `ANTHROPIC_API_KEY` creation for Session 5
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-09) Supabase auth-email logo header** (Confirm signup, Magic Link, Reset Password) added by Nagesh on UAT then PROD (dashboard, docs/technical/supabase-email-templates.md).
+- ✅ **(2026-12-09) npm audit fix** `f179a23`: ws 8.23.1, cross-spawn 7.1.2; uat `6e08afb`; minimatch (dev-only) left.
+- ✅ **(2026-12-09) Small fixes LIVE:** PR #52 (`1a63d5a`): listing by ID hides pending/rejected (seller + active staff only), browse cap 200 (clamped), upload limits 400, uuid removed, schema compare unwrap, uat:review UAT_ADMIN_EMAIL + V1–V3. No DB. smoke:prod 17/17.
 - ✅ **(2026-12-09) Small fixes built on `fix/small-fixes-2026-12-09`:** `0848b64` uploads 400, `303fd64` listing by ID + cap 200, `1e7b87d` uuid, `1a0bad7` schema compare unwrap, `a96ea47` review suite (UAT_ADMIN_EMAIL + V1–V3). uat:review 67/67, uat:photos 13/13 on localhost (UAT DB).
 - ✅ **(2026-12-09) Decisions (Nagesh):** Grievance Officer stays unnamed; 10G on hold (planned last, wait for user feedback); browse cap 200 with a check at 150 live listings; tomorrow context-trim → 10M → posting wizard.
 - ✅ **(2026-12-08) Feedback log started** `docs/technical/feedback-log.md` (FB-YYYY-NNN, "Decided — not doing" table; feedback-triage skill checks it first and logs every item). Today: FB-2026-001..006.
@@ -2504,11 +2511,13 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-09) npm audit: 2 moderate left** (`minimatch` via nodemon, dev only). Revisit when nodemon ships a fixed release.
+- **⏳ (2026-12-09) Nagesh: commit his .env.example line** (`UAT_ADMIN_EMAIL=`, no value) — James can't read .env files.
 - **⏳ (2026-12-09) Nagesh: add `UAT_ADMIN_EMAIL=` to .env.example and the value to .env** (James can't open .env files; uat:review stops without it).
-- **⚠️ (2026-12-09) New npm audit findings:** `ws` 8.21 high (prod dep), `cross-spawn` critical + `minimatch` moderate via nodemon (dev only); `npm audit fix` (semver-compatible) proposed as its own small fix — Nagesh to OK.
+- ✅ RESOLVED 2026-12-09 (npm audit fix, see above): New npm audit findings ws/cross-spawn.
 - **🔔 (2026-12-09) Browse cap now 200:** revisit ("load more" or map-area query) at ~150 live listings (admin Overview → Live tile). Backlog §3.
 - **ℹ️ (2026-12-09) Behaviour change (accepted):** while an edited listing is re-reviewed (pending), buyers who saved it see "no longer available".
-- ✅ RESOLVED 2026-12-09 (branch, not live yet): GET /api/listings/:id returned pending/rejected listings to any signed-in user.
+- ✅ RESOLVED 2026-12-09 (LIVE, PR #52): GET /api/listings/:id returned pending/rejected listings to any signed-in user.
 - **ℹ️ (2026-12-08) Local .env can't be read by James (secrets hook)**, so it is not certain which Supabase project localhost uses; 10N tests ran signed out with no DB writes. guide:shots (existing tool) creates + deletes one account there.
 - **ℹ️ (2026-12-08) Review page rounds near the boundary:** ₹99,99,999 shows "(₹1 Crore)" (same as the main app's fmtINRWords). Change only if approvers need it exact.
 - **ℹ️ (2026-12-08) guide-shots 'post' marker 2 (category select) is off-screen** — pre-existing, not from 10N.
@@ -3358,9 +3367,9 @@ session-log.html           — Session 7: 6 historical session entries imported;
 ## 🔜 Next Steps (Queued)
 
 **⬅ NOW (2026-12-09):**
-1. James: push `fix/small-fixes-2026-12-09` → merge into uat → Vercel check → ⏳ Nagesh quick uat check → PR uat → main (Nagesh merges) → smoke:prod. No DB step.
-2. ⏳ Nagesh: Supabase auth-email logo header (docs/technical/supabase-email-templates.md; UAT xesekrkxbtybbxpsvxuz first, then PROD jneoxwumccmjwaojfazh). www/email-logo.png checked: 200, image/png.
-3. ⏳ Nagesh: UAT_ADMIN_EMAIL in .env.example + .env; OK for `npm audit fix`.
+1. ✅ DONE: small fixes live (PR #52 `1a63d5a`, smoke:prod 17/17).
+2. ✅ DONE (Nagesh): Supabase auth-email logo header on UAT + PROD.
+3. ✅ npm audit fix on uat → PR to main; ⏳ Nagesh commits the .env.example line (.env done).
 4. Tomorrow: ⏳ Nagesh's open-issues review → context-trim dry run → archive → context-trim skill; then 10M chat pop-up (⏳ 2 answers); then posting wizard (+10E + V1).
 
 **⬅ NOW (2026-12-08 20:31, END OF DAY — tomorrow start with /resume):**
