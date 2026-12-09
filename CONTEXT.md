@@ -38,6 +38,7 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-09) context-trim step 3:** skill `.claude/skills/context-trim/SKILL.md` (when > 250 KB; dry run → Nagesh OK → --apply → commit; Open Issues by hand), `npm run context:trim`; /checkpoint warns over 250 KB + dated entries + never delete; /resume + context-docs rule point to the archive; CLAUDE.md command line.
 - ✅ **(2026-12-09) context-trim step 2:** `dab8ac9` trim by `scripts/maintenance/context-trim.js` (dry run → preview copy → apply; no-loss + on-disk checks PASS; 8 archive files + decisions.md with 432 decisions); `0b2f4ea` Context.md → CONTEXT.md (git mv); CLAUDE.md + context-docs rule no longer mention Context.md.
 - ✅ **(2026-12-09) Open-issues review, "?" group answered by Nagesh:** closed #114, #115, #120, #126, #129 (checked: membership from the visible point since PR #26), #188 (checked in Supabase), #199, #215, #217; still open #131 favicon (→ backlog §3), #181 keyword search only covers the visible map.
 - ✅ **(2026-12-09) npm audit fix LIVE:** PR #53 (`5a02ac4`), Vercel success, smoke:prod 17/17.
@@ -163,7 +164,7 @@
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
-| **context-trim (skill + one-off trim)** | ▶ Step 2 DONE (`dab8ac9`, `0b2f4ea`); step 3 skill next; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
+| **context-trim (skill + one-off trim)** | ▶ Steps 2 + 3 DONE (skill + npm script); step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
 | **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
 | **Release 10M — chat pop-up** | 🔜 NEXT; ⏳ Nagesh: mockup refresh? Batch 2 in? | — | ≈1½–2 days; frontend only; design agreed 2026-10-24 |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); ⏳ UAT re-run of the comment-free block + schema re-compare | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
@@ -190,7 +191,10 @@ scripts/maintenance/context-trim.js — NEW 2026-12-09: dry run by default, --ap
 docs/context-archive/2026-06.md … 2026-12.md, undated.md — NEW 2026-12-09: entries moved word for word from CONTEXT.md, by month.
 docs/technical/decisions.md — NEW 2026-12-09: decisions register (older than the 30-day window), newest first by month.
 CONTEXT.md — 2026-12-09: trimmed to 179 KB and renamed from Context.md (git mv).
-CLAUDE.md, .claude/rules/context-docs.md — 2026-12-09: Context.md name removed.
+CLAUDE.md, .claude/rules/context-docs.md — 2026-12-09: Context.md name removed; archive + decisions.md line (append-only).
+.claude/skills/context-trim/SKILL.md — NEW 2026-12-09: when/how to trim, Open Issues by hand, never delete.
+.claude/skills/{checkpoint,resume}/SKILL.md — 2026-12-09: 250 KB warning, dated entries, never delete / archive pointer.
+package.json — 2026-12-09: npm run context:trim.
 docs/technical/backlog.md — 2026-12-09: favicon fix (§3), Vercel region sin1 + keep-warm/audit_log purge (§4), emoji avatar picker + location video (§2) from stale In Progress rows.
 src/routes/listings.js — 2026-12-09: GET /:id hides pending/rejected unless seller or active staff (staffFor); PUBLIC_DETAIL_STATUSES; BROWSE_MAX_LIMIT 200 with limit/offset clamp.
 src/middleware/errorHandler.js — 2026-12-09: MulterError → 400 with friendly texts (size / count).
@@ -769,7 +773,7 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ## 🔜 Next Steps (Queued)
 
 **⬅ NOW (2026-12-09 20:52):**
-1. James: context-trim step 3 — `.claude/skills/context-trim/SKILL.md` (when: CONTEXT.md > 250 KB or monthly; dry run → Nagesh OK → --apply → commit), /checkpoint size warning + "move, never delete", /resume + context-docs rule mention the archive.
+1. ✅ DONE: context-trim step 3 (skill, npm script, /checkpoint + /resume + rule updated).
 2. ⏳ Nagesh: finish group B of docs/technical/context-trim-open-issues-review.md → James step 4: Open Issues (A/B/E → archive, D → Working notes section, C stays).
 3. James: get `docs/context-trim` (incl. docs/context-2026-12-09-eod) to main with the next release (via uat).
 4. Then 10M chat pop-up (⏳ 2 answers) → posting wizard (+ 10E + V1); favicon fix (backlog §3) as a small fix.
