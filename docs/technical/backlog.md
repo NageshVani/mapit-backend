@@ -224,7 +224,7 @@ Also: a pattern cookbook (docs/technical/patterns.md) for the existing `teach` s
   Nagesh — 4 'listing_approved' rows deleted (report_events ids 4, 6, 7, 8; the other 4 listings were
   never approved, so had none), check = 0. Tester accounts KEPT (Nagesh: they may post genuine listings).
   Daily view totals can't be split per listing → Marketing Reports start date 7 Dec.
-- ⏳ **Supabase auth-email templates: add the MapIt logo header** (2026-12-07, after the brand release
+- ✅ DONE 2026-12-09 (Nagesh, UAT + PROD): **Supabase auth-email templates: add the MapIt logo header** (2026-12-07, after the brand release
   went live): manual Supabase dashboard step, steps in `docs/technical/supabase-email-templates.md`,
   UAT first, then PROD. Owner: Nagesh.
 
