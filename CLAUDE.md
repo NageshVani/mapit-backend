@@ -37,6 +37,7 @@ Trust badges, seller public profiles, paid boosts/Razorpay · side-by-side compa
 - `npm run security:client-check` — UAT only: what the anon key / a user token can do straight against Supabase
 - `npm run guide:shots` — retake User Guide phone screenshots after a UI change (local server must be running)
 - `npm run context:trim` — dry run of the CONTEXT.md trim (context-trim skill; `-- --apply` only after Nagesh OKs)
+- `npm run schema:compare` — UAT vs prod schema from the newest exports in ../json files (schema-compare skill)
 
 ## Where things are
 src/server.js (entry, Helmet CSP, CORS) · src/middleware/auth.js · src/config/supabase.js · src/routes/

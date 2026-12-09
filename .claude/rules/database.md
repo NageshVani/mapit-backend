@@ -10,7 +10,7 @@ paths:
 - Schema changes go in database/migrations/ as numbered files (next: check the highest number, then +1). 000-baseline.sql builds an empty DB; 001–017 are history, never edit or re-run them.
 - Order: UAT first, test, then production. Production DB changes go in BEFORE the code that needs them, and must be additive.
 - Expand-then-contract: add columns/tables, release code that uses them, remove old ones only in a later release. Never rename or drop in the same release as the code change.
-- After each migration, run database/scripts/session-9k-schema-inventory.sql on both projects and compare with compare-schema-inventory.js (copy the single result cell; a "Copy as JSON" export is unwrapped by the script, which stops if `tables` is missing).
+- After each migration, run database/scripts/session-9k-schema-inventory.sql on both projects and compare with `npm run schema:compare` (schema-compare skill: newest UAT + prod export, plain-words report, comment-only function differences ignored).
 - Every DELETE or UPDATE has a WHERE clause (hook blocks it otherwise).
 - Check the schema first; never assume a column exists.
 - New query → EXPLAIN ANALYZE and confirm an Index Scan, not a Seq Scan.
