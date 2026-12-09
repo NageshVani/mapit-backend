@@ -212,7 +212,7 @@ Not product features: no user-facing change, no DB, no cost. Order agreed by Nag
 2. 🔜 **ui-shots** — scripts/frontend/shots.js: headless Chrome with mocked API answers (any role, SAMPLE data, no DB) for before/after phone + desktop screenshots; skill says when to run it and where shots go. Replaces the throwaway test-10n.js / test-10o.js scratch scripts.
 3. 🔜 **mockup** — clickable HTML phone/desktop mockups in MapIt colours + logo before code, saved to docs/mockups/<release>/ with screenshots for Arun. First use: 10M chat pop-up.
 4. 🔜 **release-plan** — one-page plan per agreed feedback item (why, alternatives, impact, risks, data limits, questions for Arun, estimate, files) in docs/plans/<release>.md.
-5. 🔜 **schema-compare** — saved script comparing UAT vs prod schema JSON (ignores comments / CRLF), plain-words report; run after every migration.
+5. ✅ **schema-compare** — DONE 2026-12-09 (`feat/schema-compare`): `npm run schema:compare` picks the newest UAT + prod export, ignores comment-only / CRLF differences in function code, folds missing tables into one line, plain-words errors for broken exports; skill + database rule + prod-release updated. Was: saved script comparing UAT vs prod schema JSON (ignores comments / CRLF), plain-words report; run after every migration.
 6. 🔜 **stakeholder-update** — short plain-language note for Arun / the digital team on what went live (screenshots, IST times); closes the feedback-log loop.
 Also: a pattern cookbook (docs/technical/patterns.md) for the existing `teach` skill — real MapIt patterns with short code samples.
 
