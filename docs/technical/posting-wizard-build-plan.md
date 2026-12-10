@@ -193,6 +193,11 @@ Estimate: about 2–3 working sessions.
    - Next looks disabled until the screen is complete, on every screen. The line under it says what's missing. It stays tappable: a tap shows the red message at the field, so a seller is never stuck without knowing why.
    - Real Estate Sell price label: **"Total selling price (₹)"**, in the form and in the buyer panel (`priceFieldLabel()` in core.js, shared by both).
    - Preview = the buyer's listing panel, from the same code (`listingDetailHtml()` taken out of `renderSidebar()` in listings.js). Built as step 4. Screenshots: `docs/screenshots/wizard-a/4-*.png`.
+8. **Third click-test (Nagesh, 2026-12-10, after step 4):** the Preview is approved.
+   - Sell / Rent is centred.
+   - The seller must see which location is being used. The control in use is highlighted (the dropdown for a saved location, the GPS button for the current location). The dropdown's 📍 option reads "My current location" after GPS. A green line says "✓ Using: …".
+   - Fixed a race: a slow address lookup no longer overwrites the line under the map after the seller picks another location.
+   - Screenshots: `docs/screenshots/wizard-a/5-*.png`.
 
 ### The questions as asked
 

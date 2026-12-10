@@ -59,6 +59,32 @@ function _showChosenPostLoc(){
   _placePostLocPin(o.lat, o.lng, { saved:true });
   _postPickerMap.setView([o.lat, o.lng], 15);
   document.getElementById('postPickerAddr').textContent = '📍 ' + (o.label || 'Saved location');
+  _setPostLocSrc('saved');
+}
+
+// 10P (Nagesh, click-test 2026-12-10): the seller must see which location is used.
+// 'saved' = an option of the dropdown (a saved location, or in Edit the listing's
+// current spot), 'gps' = Use my current location, 'pin' = tapped / dragged on the
+// map, 'none' = nothing yet. The control in use is highlighted, the "📍" option of
+// the dropdown says "My current location" after GPS, and #wzLocNow says it in words.
+let _postLocSrc = 'none';
+function _setPostLocSrc(src){
+  _postLocSrc = src;
+  const sel = document.getElementById('postLocation');
+  const btn = document.getElementById('postGeoBtn');
+  const manual = sel.querySelector('option[value="__manual__"]');
+  if(manual) manual.textContent = src === 'gps' ? '📍 My current location' : '📍 Pin on the map';
+  sel.classList.toggle('wz-on', src === 'saved');
+  btn.classList.toggle('wz-on', src === 'gps');
+  if(!btn.disabled) btn.innerHTML = src === 'gps' ? '✓ Using my current location' : '📍 Use my current location';
+  const opt = (sel.selectedOptions[0]?.textContent || '').replace(/^📍\s*/, '').replace(/\s*\((Active|keep)\)\s*$/, '').trim();
+  const keep = / \(keep\)$/.test(sel.selectedOptions[0]?.textContent || '');
+  const now = document.getElementById('wzLocNow');
+  now.classList.toggle('none', src === 'none');
+  now.innerHTML = src === 'saved' ? (keep ? '✓ Using: <b>the listing\'s current location</b>' : `✓ Using your saved location: <b>${escHtml(opt)}</b>`)
+    : src === 'gps' ? '✓ Using: <b>your current location</b>'
+    : src === 'pin' ? '✓ Using: <b>the pin you placed on the map</b>'
+    : 'Not chosen yet: use your current location, pick a saved location, or tap the map.';
 }
 
 // Tap-to-drop-pin location picker for the seller's listing — mirrors the
@@ -80,6 +106,7 @@ function initPostPickerMap(){
   if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; }
   _postPickerCoords = null;
   _postGeoPending = null;
+  _setPostLocSrc('none');
   document.getElementById('postLocSearchIn').value = '';
   document.getElementById('postLocSearchDD').classList.add('hide');
   document.getElementById('postLocSearchDD').innerHTML = '';
@@ -111,7 +138,7 @@ function initPostPickerMap(){
 // "Pin on the map" and drops the pin at the GPS fix.
 function usePostCurrentLocation(){
   const sel = document.getElementById('postLocation');
-  if(sel.value !== '__manual__'){ sel.value = '__manual__'; toggleManualListingLoc(); }
+  if(sel.value !== '__manual__'){ sel.value = '__manual__'; toggleManualListingLoc(); _setPostLocSrc(_postPickerCoords ? 'pin' : 'none'); }
   useMyLocation(document.getElementById('postGeoBtn'), document.getElementById('postGeoMsg'), f => {
     if(document.getElementById('postLocation').value !== '__manual__') return; // seller switched away meanwhile
     if(_postPickerMap) _applyPostGeoFix(f); else _postGeoPending = f;
@@ -120,18 +147,20 @@ function usePostCurrentLocation(){
 
 function _applyPostGeoFix(f){
   _placePostLocPin(f.lat, f.lng);
+  _setPostLocSrc('gps');
   _postPickerMap.setView([f.lat, f.lng], f.zoom);
   _resolvePostLocAddr(f.lat, f.lng);
 }
 
 function _placePostLocPin(lat, lng, { saved = false } = {}){
-  if(!saved) _usePinOnMap();
+  if(!saved){ _usePinOnMap(); _setPostLocSrc('pin'); }   // GPS then sets 'gps'
   _postPickerCoords = { lat, lng };
   if(_postPickerMarker) _postPickerMarker.setLatLng([lat, lng]);
   else {
     _postPickerMarker = L.marker([lat, lng], {draggable: true}).addTo(_postPickerMap);
     _postPickerMarker.on('dragend', async ev => {
       _usePinOnMap();
+      _setPostLocSrc('pin');
       const p = ev.target.getLatLng();
       _postPickerCoords = { lat: p.lat, lng: p.lng };
       await _resolvePostLocAddr(p.lat, p.lng);
@@ -198,13 +227,18 @@ function _pickPostLocSearchResult(i){
 
 async function _resolvePostLocAddr(lat, lng){
   document.getElementById('postPickerAddr').textContent = 'Getting address…';
+  // 10P: the answer is slow; if the seller picked a saved location or moved the pin
+  // meanwhile, a late answer must not overwrite the line under the map.
+  const stale = () => document.getElementById('postLocation').value !== '__manual__' || _postPickerCoords?.lat !== lat || _postPickerCoords?.lng !== lng;
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
     const g = await r.json();
+    if(stale()) return;
     const addr = g.display_name?.split(',').slice(0,3).map(x=>x.trim()).join(', ') || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
     _postPickerCoords.address = addr;
     document.getElementById('postPickerAddr').textContent = '📍 ' + addr;
   } catch(_){
+    if(stale()) return;
     _postPickerCoords.address = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
     document.getElementById('postPickerAddr').textContent = '📍 ' + _postPickerCoords.address;
   }
