@@ -6,7 +6,7 @@ description: Use when preparing or verifying a production release, merging uat t
 
 ## Before release
 - Any DB change has already been run on UAT, tested, then given to Nagesh to run on production BEFORE the code ships (additive only, expand-then-contract).
-- Schema inventory compared on both projects (see .claude/rules/database.md).
+- Schema inventory compared on both projects: schema-compare skill, `npm run schema:compare` must say ✅ MATCH.
 - Nagesh/Arun signed off on uat.mapit.co.in. Open the PR uat → main; only Nagesh or Arun merge it.
 
 ## Confirming a deploy (uat or production)

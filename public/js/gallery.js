@@ -99,39 +99,11 @@ async function initApp(){
   loadMyAdsCount();
   checkShareUrl();
   checkMyListingsLink();
-  // Load conversations — builds the unread badge count, the listing_id →
-  // conversation map (buyer's own conversation per listing — drives the
-  // "I'm Interested" vs "💬 Chat" button branch), and the full id →
-  // conversation map (every conversation, buyer or seller side — used by
-  // the inbox to open the right thread with the right "other party" name).
-  apiGet('/api/conversations').then(d=>{
-    const convs = d.conversations||[];
-    ST.allConversations = new Map(convs.map(c=>[c.id, c]));
-    // Only conversations where the current user is the buyer — a listing_id
-    // can have multiple conversations (one per interested buyer), so this map
-    // is only safe to key by listing_id from the buyer's own point of view.
-    ST.conversationsByListing = new Map(
-      convs.filter(c=>c.buyer_id===ST.user?.id).map(c=>[c.listing_id, c])
-    );
-    const unread = convs.reduce((n,c)=>n+(c.unread_count||0),0);
-    // Also fold in unread admin feedback-reply count (see openInboxModal —
-    // these live in messages_legacy, a separate table from real chat).
-    apiGet('/api/messages/legacy/mine').then(td=>{
-      const teamUnread = (td.messages||[]).filter(m=>!m.is_read).length;
-      const badge = document.getElementById('inboxBadge');
-      const total = unread + teamUnread;
-      if(badge){
-        if(total>0){ badge.textContent=total; badge.style.display='inline'; }
-        else badge.style.display='none';
-      }
-    }).catch(()=>{
-      const badge = document.getElementById('inboxBadge');
-      if(badge){
-        if(unread>0){ badge.textContent=unread; badge.style.display='inline'; }
-        else badge.style.display='none';
-      }
-    });
-  }).catch(()=>{});
+  // Load conversations — the unread badge, the buyer's listing → conversation
+  // map ("I'm Interested" vs "💬 Chat with seller"), every conversation by id
+  // (Inbox + chat pop-up) and the My Listings chat alerts. Release 10M moved
+  // this into refreshConversations() (chat.js), unchanged in what it builds.
+  refreshConversations().catch(()=>{});
 
   // Splash end logic — per-user flag so onboarding shows only at first-time registration
   const isFirstLogin = !localStorage.getItem(`mapit_welcomed_${ST.user?.id}`);

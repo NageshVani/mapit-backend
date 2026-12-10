@@ -121,6 +121,7 @@ let ST = {
   price:null,           // Release 10D — { band, min, max } or null (pricefilter.js)
   selId:null, tab:'browse', editingId:null, sharedListing:null,
   chatOpen:false, chatMsgs:[], chatConvId:null, chatChannel:null,
+  chatMin:false, chatUnread:0, teamUnread:0,   // 10M pop-up: minimised, new while minimised; unread team replies
   conversationsByListing: new Map(), // listing_id -> conversation, buyer's own conversations only
   allConversations: new Map(),       // conversation_id -> conversation, every conversation (buyer or seller side)
   listings:[],          // from API (browse — excludes the current user's own listings)
@@ -281,6 +282,7 @@ let _suspendedSignoutInProgress = false;
 function forceSuspendedSignOut(){
   if(_suspendedSignoutInProgress) return;
   _suspendedSignoutInProgress = true;
+  try { closeChat(); } catch(_){}   // 10M
   try { apiPost('/api/auth/logout', {}).catch(()=>{}); } catch(_){}
   localStorage.removeItem('mapit_invite');
   localStorage.removeItem('mapit_created_for');

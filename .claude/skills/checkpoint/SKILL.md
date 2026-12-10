@@ -15,9 +15,11 @@ Then update **every section** of `CONTEXT.md` based on our conversation so far:
 7. **Next Steps** — rewrite as an ordered list of what comes next, most immediate first.
 8. **Last updated** — set to today's date and current time.
 
-Do NOT remove previous completed items — keep a full running history.
+Never delete or summarise entries: only the context-trim skill moves old ones, word for word, to docs/context-archive/.
+Start each new entry with its date, e.g. `- ✅ **(2026-12-09) …**` (context-trim files entries by date).
 Be concise: each entry should be one line wherever possible.
 After writing the file, print a short 3-bullet summary of what changed so I can confirm.
+If CONTEXT.md is now over 250 KB, add a fourth bullet: "CONTEXT.md is <N> KB: time for a context-trim (dry run first)."
 End the reply with this line: "Now type `/compact` as its own message (a skill can't run it, and compacting before the checkpoint would lose detail)."
 
 ---

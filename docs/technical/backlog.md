@@ -147,12 +147,18 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 - 🔔 **Nonce-based CSP**: remove the inline onclick= handlers and style= attributes so 'unsafe-inline' can go.
   ~2–3 days, high regression risk. Nagesh 2026-11-29: "remind me" — raise again at each release planning.
 - ✅ **DB-aware `/health`**: shipped in Release 10D as `/health/db` (src/server.js). Marked done 2026-12-05.
+- 💡 (from old In Progress, 2026-10-07) **9C.1 emoji avatar picker**: decided, not started; needs a migration.
+  Details: docs/context-archive/2026-10.md.
+- 💡 (idea, Nagesh 2026-10-17) **Short video "Why approximate location is safer"** for sellers. Details: docs/context-archive/2026-10.md.
 - 💡 **Native mobile app**: wait for real user response after go-live.
 - 💡 **New market (USA)**: only after a decision based on response in India.
 - 💡 Out of scope until agreed: trust badges, seller public profiles, paid boosts / Razorpay,
   side-by-side comparison, full FAQ / Help page, mass SMS/WhatsApp notifications.
 
 ## 3. Small fixes (🧹)
+- 🔜 (Nagesh 2026-12-09, open issue #131) **Favicon still shows the old logo**: `public/favicon.svg`, `favicon-32.png`,
+  `apple-touch-icon.png` are from 20 Oct; the 7 Dec brand release put the new pin (`public/mapit-icon.svg`) in the app
+  only. Make the 3 files from the new pin, bump the `?v=` on the `<link rel="icon">` tags. Frontend only, no cost.
 - 🔜 (Nagesh 2026-12-08, found in 10O click-test) Admin Overview "By area" donut: ~63% of live listings fall in "Other" because `src/utils/bangaloreAreas.js` only matches known area names in the address text. Options: (a) extend the area list (quick); (b) match by map position (lat/lng → area polygons or nearest area centre) — more reliable, more work. Same limit hits any area-based report.
 - ✅ **Listing results capped at the 50 nearest** → raised to **200** (Nagesh 2026-12-09, branch `fix/small-fixes-2026-12-09`);
   `limit` clamped to 1–200, `offset` ≥ 0 (BROWSE_MAX_LIMIT in src/routes/listings.js).
@@ -190,6 +196,10 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   inflated counts appear. Today `/view` is only limited by the `/api/` rate limiter.
 
 ## 4. Security / ops clean-up (post-9L)
+- ⏸ (from old In Progress, moved to the archive 2026-12-09) **Vercel function region → `sin1`** (Mumbai/Singapore,
+  closer to India users): scheduled "for later" by Nagesh 2026-10-05, never done. Details: docs/context-archive/2026-10.md.
+- 💡 (from old In Progress, 2026-10-15) **Keep-warm ping + audit_log purge cron**: not started. Keep-warm only if
+  cold starts are measured as a problem; purge = retention rule for audit_log. Details: docs/context-archive/2026-10.md.
 - 🔜 Swap the Resend full-access key for a sending-only key.
 - 🔜 Production auth redirect URLs: exact www and bare-domain entries.
 - 🔜 Remove `SUPABASE_DB_PASSWORD` from the Vercel env.
@@ -198,11 +208,11 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
 
 ## 4b. Claude Code skills (dev tooling, APPROVED by Nagesh 2026-12-08)
 Not product features: no user-facing change, no DB, no cost. Order agreed by Nagesh:
-1. 🔜 **context-trim** — START AFTER 10O IS LIVE. Move older CONTEXT.md entries into a monthly archive (e.g. docs/context-archive/2026-11.md), keep the live file to current state, open items and decisions. CONTEXT.md is ~1.2 MB, so /resume reads it in parts. Keep the full history (archive, never delete); update /resume + /checkpoint to match.
+1. ✅ **context-trim** — DONE 2026-12-09 (`docs/context-trim`): 1218 KB → 179 KB, skill + `npm run context:trim`; ⏳ Open Issues pass after Nagesh's group B review. Was: START AFTER 10O IS LIVE. Move older CONTEXT.md entries into a monthly archive (e.g. docs/context-archive/2026-11.md), keep the live file to current state, open items and decisions. CONTEXT.md is ~1.2 MB, so /resume reads it in parts. Keep the full history (archive, never delete); update /resume + /checkpoint to match.
 2. 🔜 **ui-shots** — scripts/frontend/shots.js: headless Chrome with mocked API answers (any role, SAMPLE data, no DB) for before/after phone + desktop screenshots; skill says when to run it and where shots go. Replaces the throwaway test-10n.js / test-10o.js scratch scripts.
 3. 🔜 **mockup** — clickable HTML phone/desktop mockups in MapIt colours + logo before code, saved to docs/mockups/<release>/ with screenshots for Arun. First use: 10M chat pop-up.
 4. 🔜 **release-plan** — one-page plan per agreed feedback item (why, alternatives, impact, risks, data limits, questions for Arun, estimate, files) in docs/plans/<release>.md.
-5. 🔜 **schema-compare** — saved script comparing UAT vs prod schema JSON (ignores comments / CRLF), plain-words report; run after every migration.
+5. ✅ **schema-compare** — DONE 2026-12-09 (`feat/schema-compare`): `npm run schema:compare` picks the newest UAT + prod export, ignores comment-only / CRLF differences in function code, folds missing tables into one line, plain-words errors for broken exports; skill + database rule + prod-release updated. Was: saved script comparing UAT vs prod schema JSON (ignores comments / CRLF), plain-words report; run after every migration.
 6. 🔜 **stakeholder-update** — short plain-language note for Arun / the digital team on what went live (screenshots, IST times); closes the feedback-log loop.
 Also: a pattern cookbook (docs/technical/patterns.md) for the existing `teach` skill — real MapIt patterns with short code samples.
 
