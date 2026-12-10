@@ -169,12 +169,13 @@ function fmtINRWords(v){
   if(n >= 1e5){ const l = trim(n / 1e5); return l === '100' ? '₹1 Crore' : `₹${l} Lakh`; }
   return '₹' + n.toLocaleString('en-IN');
 }
-// Release 10P (Nagesh, 2026-12-10): Real Estate price label follows Sell / Rent,
-// in the post form and in the buyer's listing panel. PG keeps "Monthly Rent per
-// Bed (₹)", Vehicles / Household keep "Price (₹)" (the fallback, from LISTING_FIELDS).
+// Release 10P (Nagesh, 2026-12-10): the price label says what the figure is, in the
+// post form and in the buyer's listing panel. Real Estate follows Sell / Rent; PG keeps
+// "Monthly Rent per Bed (₹)" (the fallback, from LISTING_FIELDS); everything else is for
+// sale (Vehicles / Household have no Rent), so "Total selling price (₹)" (click-test 6).
 function priceFieldLabel(cat, sub, rent, fallback){
-  if(cat !== 're' || RENT_ONLY_SUBCATS.includes(sub)) return fallback;
-  return rent ? 'Rent per month (₹)' : 'Total selling price (₹)';
+  if(RENT_ONLY_SUBCATS.includes(sub)) return fallback;
+  return (cat === 're' && rent) ? 'Rent per month (₹)' : 'Total selling price (₹)';
 }
 // Release 10P (Nagesh): the post form shows the full figure with a short form in
 // brackets, so a missing or extra zero is obvious: "₹ 28,000 (28K) per month",

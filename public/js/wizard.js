@@ -209,7 +209,7 @@ function wzIsRent(){
 
 // Called by renderDynamicFields() after it draws the fields for the chosen type.
 // Price label follows Sell / Rent (Nagesh, mockup rev 2); PG keeps "Monthly Rent per Bed (₹)",
-// Vehicles / Household keep "Price (₹)".
+// Vehicles / Household say "Total selling price (₹)" (see priceFieldLabel in core.js).
 function wzOnFields(){
   wzRenderWhat();
   const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
