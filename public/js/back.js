@@ -54,7 +54,9 @@ function backCloseTop(){
   for(const [id, close] of windows){ if(_backVisible(id)){ close(); return true; } }
   const menu = document.getElementById('uavMenu');
   if(menu?.classList.contains('open')){ menu.classList.remove('open'); return true; }
-  if(ST.chatOpen){ closeChat(); renderSidebar(); return true; }
+  // 10M: the chat pop-up minimises to its pill (like ‹), so Back never loses a
+  // half-typed message; a minimised chat is skipped.
+  if(ST.chatOpen){ minimiseChat(); return true; }
   if(ST.selId){ closeDetail(); return true; }
   if(ST.tab && ST.tab !== 'browse'){ switchTab('browse'); return true; }
   return false;

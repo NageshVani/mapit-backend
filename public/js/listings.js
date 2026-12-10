@@ -148,6 +148,7 @@ async function renderMyAds(el){
             <div class="fav-price">${priceText(l)}</div>
             ${review && review.reason ? `<div class="rev-reason${review.kind==='reject'?' no':''}">${escHtml(review.reason)}</div>` : ''}
             ${expiryHtml}
+            <div data-mychat="${l.id}">${myChatAlert(l.id)}</div>
           </div>
           ${l.views_count >= 1 ? `<div class="my-views" title="Views by other people (your own views are not counted)">${viewsText(l, true)}</div>` : ''}
           <div class="my-actions">
@@ -302,29 +303,7 @@ function renderSidebar(){
       })()}
       ${l.description ? `<div class="ld-desc">${escHtml(l.description)}</div>` : ''}
     </div>
-    <div id="chatBox" class="${ST.chatOpen?'':'hide'}">
-      <div class="ch-hd">
-        <span class="ch-hd-name">${(()=>{
-          const openConv = ST.chatOpen ? ST.allConversations.get(ST.chatConvId) : null;
-          return escHtml(openConv?.other_user?.nickname || openConv?.other_user?.full_name || seller.full_name || 'Chat');
-        })()}</span>
-        <button class="ch-hd-safe" type="button" onclick="openSafetyModal()" title="Safety tips"><span>🛡</span>Safety tips</button>
-        <div class="ch-hd-close" onclick="closeChat()">✕</div>
-      </div>
-      <div class="ch-safe">🔒 Keep chatting in MapIt. Never share OTPs or pay in advance.</div>
-      <div class="cmsgs" id="cmsgs"></div>
-      <div class="qmsgs" id="qmsgs"></div>
-      <div class="cinput-row">
-        <input class="cinput" id="cinput" placeholder="Type a message…"/>
-        <button class="csend" onclick="sendMsg()">➤</button>
-      </div>
-    </div>`;
-
-  if(ST.chatOpen) renderChatMsgs();
-  setTimeout(()=>{
-    const ci=document.getElementById('cinput');
-    if(ci) ci.addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
-  },50);
+  `;
 
   // Append other listings below the detail card (not in My Listings context)
   if(ST.tab !== 'mine'){
@@ -358,7 +337,7 @@ async function selListing(id, keepTab=false){
     _detailFromMap = true;
   }
   expandSidebarForDetail();
-  ST.selId=id; unsubscribeChatChannel(); ST.chatOpen=false; ST.chatMsgs=[]; ST.chatConvId=null;
+  ST.selId=id;   // 10M: the chat pop-up is separate and stays as it is
   if(!keepTab){
     ST.tab='browse';
     document.getElementById('tab-browse').classList.add('on');
@@ -418,7 +397,7 @@ function closeDetail(){
     ST.listings = ST.listings.filter(x=>!x._sharedOnly);
     ST.sharedListing = null;
   }
-  ST.selId=null; unsubscribeChatChannel(); ST.chatOpen=false; ST.chatConvId=null;
+  ST.selId=null;   // 10M: the chat pop-up is separate and stays as it is
   drawMarkers(); renderSidebar();
   const backToMap = _detailFromMap; _detailFromMap = false;
   if(backToMap) setViewMode('map', false);

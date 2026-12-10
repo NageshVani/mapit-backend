@@ -789,6 +789,7 @@ async function logout(){ return endSession(true); }
 async function switchUser(){ return endSession(false); }
 async function endSession(forget){
   document.getElementById('uavMenu').classList.remove('open');
+  closeChat();   // 10M: the next user must never see this user's chat
   const name = ST.profile?.nickname || ST.createdFor || ST.profile?.full_name || 'User';
   const uid  = ST.user?.id;
   if(forget){
