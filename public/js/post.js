@@ -34,7 +34,7 @@ async function openPostModal(){
   // Always offer manual entry
   const manualOpt = document.createElement('option');
   manualOpt.value = '__manual__';
-  manualOpt.textContent = '📍 Select location manually…';
+  manualOpt.textContent = '📍 Pin on the map';
   sel.appendChild(manualOpt);
   // If no saved pins, pre-select manual
   if(!ST.userPins.length) sel.value = '__manual__';
@@ -42,13 +42,23 @@ async function openPostModal(){
   wzStart({ edit:false });   // 10P: wizard.js
 }
 
+// 10P: the map is always shown on the Location screen. A saved location (or,
+// in Edit, the listing's current spot) shows as a pin; tapping the map or
+// dragging the pin switches the dropdown to "Pin on the map", so the pin is
+// what gets saved. submitListing() is unchanged: saved option → its lat/lng,
+// "__manual__" → _postPickerCoords.
 function toggleManualListingLoc(){
-  const show = document.getElementById('postLocation').value === '__manual__';
-  document.getElementById('manualListingLocGroup').style.display = show ? '' : 'none';
-  document.getElementById('manualListingMapGroup').style.display = show ? '' : 'none';
   document.getElementById('postGeoMsg').textContent = '';
-  if(show) initPostPickerMap();
-  else if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; _postPickerCoords = null; }
+  if(!_postPickerMap){ initPostPickerMap(); return; }   // draws the chosen location once ready
+  _showChosenPostLoc();
+}
+function _showChosenPostLoc(){
+  const v = document.getElementById('postLocation').value;
+  if(!_postPickerMap || !v || v === '__manual__') return;   // manual: keep a pin the seller placed
+  let o; try { o = JSON.parse(v); } catch(_){ return; }
+  _placePostLocPin(o.lat, o.lng, { saved:true });
+  _postPickerMap.setView([o.lat, o.lng], 15);
+  document.getElementById('postPickerAddr').textContent = '📍 ' + (o.label || 'Saved location');
 }
 
 // Tap-to-drop-pin location picker for the seller's listing — mirrors the
@@ -69,7 +79,7 @@ function initPostPickerMap(){
   document.getElementById('postLocSearchDD').classList.add('hide');
   document.getElementById('postLocSearchDD').innerHTML = '';
   _postLocSearchResults = [];
-  document.getElementById('postPickerHint').textContent = "👆 Tap anywhere on the map to drop your listing's pin";
+  document.getElementById('postPickerHint').textContent = '👆 Tap the map to drop your pin';
   document.getElementById('postPickerAddr').textContent = '';
   document.getElementById('postGeoMsg').textContent = '';
   setTimeout(()=>{
@@ -88,11 +98,12 @@ function initPostPickerMap(){
     _applyRegionBounds(_postPickerMap);
     _pingMapLoad('post');
     if(_postGeoPending){ const f = _postGeoPending; _postGeoPending = null; _applyPostGeoFix(f); }
+    else _showChosenPostLoc();
   }, 120);
 }
 
 // Release 10N (FB-2026-001) — works from any dropdown choice: switches to
-// "Select location manually", opens the map and drops the pin at the GPS fix.
+// "Pin on the map" and drops the pin at the GPS fix.
 function usePostCurrentLocation(){
   const sel = document.getElementById('postLocation');
   if(sel.value !== '__manual__'){ sel.value = '__manual__'; toggleManualListingLoc(); }
@@ -108,18 +119,25 @@ function _applyPostGeoFix(f){
   _resolvePostLocAddr(f.lat, f.lng);
 }
 
-function _placePostLocPin(lat, lng){
+function _placePostLocPin(lat, lng, { saved = false } = {}){
+  if(!saved) _usePinOnMap();
   _postPickerCoords = { lat, lng };
   if(_postPickerMarker) _postPickerMarker.setLatLng([lat, lng]);
   else {
     _postPickerMarker = L.marker([lat, lng], {draggable: true}).addTo(_postPickerMap);
     _postPickerMarker.on('dragend', async ev => {
+      _usePinOnMap();
       const p = ev.target.getLatLng();
       _postPickerCoords = { lat: p.lat, lng: p.lng };
       await _resolvePostLocAddr(p.lat, p.lng);
     });
   }
-  document.getElementById('postPickerHint').textContent = '✅ Pin placed — drag to adjust';
+  document.getElementById('postPickerHint').textContent = saved ? '👆 Tap the map or drag the pin to move it' : '✅ Pin placed — drag to adjust';
+}
+// The seller moved the pin: save the pin, not the saved location it started from
+function _usePinOnMap(){
+  const sel = document.getElementById('postLocation');
+  if(sel.value !== '__manual__') sel.value = '__manual__';
 }
 
 // _onPostLocCoordsInput() removed in 10P (Nagesh): parked in docs/technical/parked/gps-coordinates-input.md
@@ -329,7 +347,7 @@ async function editListing(id){
   // Manual entry
   const manualOpt = document.createElement('option');
   manualOpt.value = '__manual__';
-  manualOpt.textContent = '📍 Select location manually…';
+  manualOpt.textContent = '📍 Pin on the map';
   sel.appendChild(manualOpt);
   toggleManualListingLoc();
   wzStart({ edit:true });   // 10P: wizard.js

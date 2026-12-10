@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10p2">
+<link rel="stylesheet" href="/css/app.css?v=10p3">
 </head>
 <body>
 
@@ -413,45 +413,37 @@
         </div>
       </section>
 
-      <!-- ④ Location: controls | map -->
-      <section class="wz-screen" data-wz="4">
+      <!-- ④ Location: controls | map (always shown; a saved location shows as a pin).
+           Phones: one column in the order of the .wz-oN classes. -->
+      <section class="wz-screen wz-loc" data-wz="4">
         <h3 class="wz-h">Where is it?</h3><div class="wz-sub">Drop the pin on the building.</div>
         <div class="wz-two">
           <div class="wz-col">
-            <div class="form-group">
-              <label class="form-label">📍 Listing Location</label>
-              <select class="form-input form-select" id="postLocation" onchange="toggleManualListingLoc()"></select>
-              <button type="button" class="geo-btn" id="postGeoBtn" onclick="usePostCurrentLocation()">📍 Use my current location</button>
-              <div class="geo-msg" id="postGeoMsg" aria-live="polite"></div>
-              <div id="manualListingLocGroup" style="display:none;margin-top:10px;">
-                <div style="position:relative;margin-bottom:6px;">
-                  <input type="text" class="form-input" id="postLocSearchIn" placeholder="Search area to jump there…" autocomplete="off" oninput="_onPostLocSearchInput()"/>
-                  <div id="postLocSearchDD" class="hide" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:4px;max-height:180px;overflow-y:auto;z-index:1200;box-shadow:0 4px 14px rgba(0,0,0,.12);"></div>
-                </div>
-                <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4;">Start typing at least 4 letters — search moves the map to that area, it won't place your pin.</div>
-                <!-- 10P (Nagesh): "paste GPS coordinates" removed; parked in docs/technical/parked/gps-coordinates-input.md -->
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:6px;">
-                Want to save this area? <span style="color:var(--orange);cursor:pointer;font-weight:600;" onclick="closePostModal();openPinsModal()">Add to My Locations →</span>
+            <button type="button" class="geo-btn wz-o1" id="postGeoBtn" onclick="usePostCurrentLocation()">📍 Use my current location</button>
+            <div class="geo-msg wz-o2" id="postGeoMsg" aria-live="polite"></div>
+            <div class="wz-locrow wz-o3">
+              <select class="form-input form-select" id="postLocation" onchange="toggleManualListingLoc()" aria-label="Saved location"></select>
+              <div id="manualListingLocGroup" style="position:relative;">
+                <input type="text" class="form-input" id="postLocSearchIn" placeholder="🔍 Search area…" autocomplete="off" oninput="_onPostLocSearchInput()" aria-label="Search area (moves the map)"/>
+                <div id="postLocSearchDD" class="hide" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:4px;max-height:180px;overflow-y:auto;z-index:1200;box-shadow:0 4px 14px rgba(0,0,0,.12);"></div>
               </div>
             </div>
-            <!-- Location precision -->
-            <div class="form-group">
-              <label class="tx-radio-lbl" style="display:flex;align-items:flex-start;gap:8px;">
-                <input type="checkbox" id="postShowExactLocation" style="margin-top:3px;">
-                <span>
-                  <span style="font-weight:600;">📍 Show my exact pin to buyers</span><br>
-                  <span style="font-size:11px;color:var(--muted);line-height:1.4;">Off: buyers see an area of about 150–400 m, not your door. Only turn this on if you're comfortable with your precise address being visible.</span>
-                </span>
-              </label>
-            </div>
+            <div class="wz-help wz-o4">Type at least 4 letters to search: it moves the map, it doesn't place your pin. Then tap the map on the building.</div>
+            <!-- 10P (Nagesh): "paste GPS coordinates" removed; parked in docs/technical/parked/gps-coordinates-input.md -->
+            <label class="wz-tog wz-o8">
+              <input type="checkbox" id="postShowExactLocation">
+              <span><b>Show my exact pin to buyers</b><small>Off: buyers see an area of about 150–400 m, not your door.</small></span>
+            </label>
             <!-- No phone-visibility choice: seller numbers are never shown —
                  buyers and sellers talk in MapIt chat (Nagesh + Arun, 2026-10-24). -->
+            <div class="wz-addloc wz-o9">Want to save this area? <span onclick="closePostModal();openPinsModal()">Add to My Locations →</span></div>
           </div>
-          <div class="wz-col" id="manualListingMapGroup" style="display:none;">
-            <div id="postPickerHint" style="font-size:12px;font-weight:600;color:var(--orange);margin-bottom:8px;text-align:center;letter-spacing:.2px;">👆 Tap anywhere on the map to drop your listing's pin</div>
-            <div id="postPickerMap" class="wz-map"></div>
-            <div id="postPickerAddr" style="font-size:12px;color:var(--muted);margin-top:8px;min-height:18px;"></div>
+          <div class="wz-col" id="manualListingMapGroup">
+            <div class="wz-mapwrap wz-o6">
+              <div id="postPickerMap" class="wz-map"></div>
+              <div id="postPickerHint" class="wz-maphint">👆 Tap the map to drop your pin</div>
+            </div>
+            <div id="postPickerAddr" class="wz-addr wz-o7"></div>
           </div>
         </div>
       </section>
@@ -816,8 +808,8 @@
 <script src="/js/map.js?v=10k1"></script>
 <script src="/js/listings.js?v=10m1"></script>
 <script src="/js/chat.js?v=10m2"></script>
-<script src="/js/post.js?v=10p2"></script>
-<script src="/js/wizard.js?v=10p2"></script>
+<script src="/js/post.js?v=10p3"></script>
+<script src="/js/wizard.js?v=10p3"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10m1"></script>
