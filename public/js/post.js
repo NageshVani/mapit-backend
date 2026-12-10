@@ -70,6 +70,7 @@ function _showChosenPostLoc(){
 let _postLocSrc = 'none';
 function _setPostLocSrc(src){
   _postLocSrc = src;
+  document.querySelector('#postModal .wz-loc').dataset.src = src;   // CSS greys the control not in use
   const sel = document.getElementById('postLocation');
   const btn = document.getElementById('postGeoBtn');
   const manual = sel.querySelector('option[value="__manual__"]');
