@@ -16,7 +16,6 @@ async function openPostModal(){
   }
   ST.editingId = null;
   resetPostPhotos();
-  document.getElementById('postSubmitBtn').textContent = 'Submit for Review 🚀';
   document.getElementById('postModal').classList.remove('hide');
   updatePostSubcats(); // also triggers renderDynamicFields
   // Session 9G — Real Estate defaults to Rent for every new listing
@@ -40,11 +39,13 @@ async function openPostModal(){
   // If no saved pins, pre-select manual
   if(!ST.userPins.length) sel.value = '__manual__';
   toggleManualListingLoc();
+  wzStart({ edit:false });   // 10P: wizard.js
 }
 
 function toggleManualListingLoc(){
   const show = document.getElementById('postLocation').value === '__manual__';
   document.getElementById('manualListingLocGroup').style.display = show ? '' : 'none';
+  document.getElementById('manualListingMapGroup').style.display = show ? '' : 'none';
   document.getElementById('postGeoMsg').textContent = '';
   if(show) initPostPickerMap();
   else if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; _postPickerCoords = null; }
@@ -54,10 +55,9 @@ function toggleManualListingLoc(){
 // Add-Pin/Home-Location flow (initAddPinMap/initHomeLocMap) instead of only
 // asking the seller to type raw GPS coordinates. A search box (same
 // Photon-based pattern as _onHomeLocSearchInput) pans/zooms the map to a
-// typed area first; the seller can either tap to place the exact pin, or
-// (Arun/Nagesh: many sellers copy exact coordinates from a Google Maps
-// long-press) paste GPS coordinates directly — both converge on the same
-// pin/marker state and get reverse-geocoded.
+// typed area first, then the seller taps to place the exact pin (dragging
+// adjusts it); the pin is reverse-geocoded. The "paste GPS coordinates" box
+// was removed in 10P (Nagesh: people found it hard to use).
 let _postPickerCoords = null;
 let _postGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
@@ -69,8 +69,6 @@ function initPostPickerMap(){
   document.getElementById('postLocSearchDD').classList.add('hide');
   document.getElementById('postLocSearchDD').innerHTML = '';
   _postLocSearchResults = [];
-  document.getElementById('postLocCoordsIn').value = '';
-  document.getElementById('postLocCoordsHint').textContent = 'Tip: open Google Maps, long-press your location and copy the coordinates shown.';
   document.getElementById('postPickerHint').textContent = "👆 Tap anywhere on the map to drop your listing's pin";
   document.getElementById('postPickerAddr').textContent = '';
   document.getElementById('postGeoMsg').textContent = '';
@@ -124,19 +122,7 @@ function _placePostLocPin(lat, lng){
   document.getElementById('postPickerHint').textContent = '✅ Pin placed — drag to adjust';
 }
 
-function _onPostLocCoordsInput(){
-  const raw = document.getElementById('postLocCoordsIn').value.trim();
-  const hint = document.getElementById('postLocCoordsHint');
-  if(!raw){ hint.textContent = 'Tip: open Google Maps, long-press your location and copy the coordinates shown.'; return; }
-  const parts = raw.split(',').map(s=>parseFloat(s.trim()));
-  const valid = parts.length===2 && parts.every(n=>!isNaN(n)) && Math.abs(parts[0])<=90 && Math.abs(parts[1])<=180;
-  if(!valid){ hint.textContent = '⚠️ Not a valid coordinate pair yet'; return; }
-  hint.textContent = '✅ Pin moved to these coordinates';
-  const [lat,lng] = parts;
-  _placePostLocPin(lat, lng);
-  if(_postPickerMap) _postPickerMap.flyTo([lat,lng], 15);
-  _resolvePostLocAddr(lat, lng);
-}
+// _onPostLocCoordsInput() removed in 10P (Nagesh): parked in docs/technical/parked/gps-coordinates-input.md
 
 let _postLocSearchTimer = null;
 let _postLocSearchResults = [];
@@ -243,76 +229,7 @@ function toggleEditPhoto(id){
   _editPhotosRemove.has(id) ? _editPhotosRemove.delete(id) : _editPhotosRemove.add(id);
   renderPostPhotos();
 }
-// ── Post form step bar ─────────────────────────────────────────
-// One chip per visible .post-sec: green ✓ when its required input is filled
-// (same rules as submitListing()), orange ring = the section in view.
-// Recomputed on any input/change/click/scroll inside the modal, so no field
-// handler has to remember to call it.
-const POST_STEP_DONE = {
-  What:     () => !!document.getElementById('postSubcat').value,
-  Details:  () => {
-    const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
-    const fields = (LISTING_FIELDS[cat]||{})[sub] || [];
-    return !!sub && (!fields.length || parseFloat(document.getElementById('pf_total_price')?.value) > 0) && !missingRequiredField(cat, sub);
-  },
-  Title:    () => !!document.getElementById('postTitle').value.trim(),
-  Photos:   () => {
-    // Same rule as submitListing(): Plots/PG and older photo-less listings
-    // being edited may go without a photo
-    const needsPhoto = !PHOTO_OPTIONAL_SUBCATS.includes(document.getElementById('postSubcat').value) && (!ST.editingId || _editPhotos.length > 0);
-    return !needsPhoto || (ST.editingId ? keptPhotoTotal() : 0) + _newPhotos.length > 0;
-  },
-  Location: () => {
-    const v = document.getElementById('postLocation').value;
-    return v === '__manual__' ? !!_postPickerCoords : !!v;
-  },
-};
-var _postStepsRaf = 0; // var: renderDynamicFields() may call in before this line runs
-function schedulePostSteps(){
-  if(_postStepsRaf) return;
-  _postStepsRaf = requestAnimationFrame(()=>{ _postStepsRaf = 0; updatePostSteps(); });
-}
-function updatePostSteps(){
-  const modal = document.getElementById('postModal');
-  if(modal.classList.contains('hide')) return;
-  const box = modal.querySelector('.post-box');
-  const secs = [...modal.querySelectorAll('.post-sec')].filter(s => s.offsetParent !== null);
-  // "In view" = last section whose top has passed the sticky header
-  const line = box.getBoundingClientRect().top + modal.querySelector('.post-header').offsetHeight + 40;
-  let cur = 0;
-  secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top <= line) cur = i; });
-  // Two-column desktop: both columns are on screen, so no "current" ring
-  const twoCol = getComputedStyle(modal.querySelector('.post-body')).gridTemplateColumns.split(' ').length > 1;
-  let done = 0;
-  document.getElementById('postSteps').innerHTML = secs.map((s,i)=>{
-    const ok = (POST_STEP_DONE[s.dataset.step] || (()=>false))();
-    if(ok) done++;
-    return `<button type="button" class="ps-chip${ok?' done':''}${!twoCol&&i===cur?' cur':''}" onclick="jumpPostStep('${s.dataset.step}')">`
-      + `<span class="ps-num">${ok?'✓':i+1}</span><span class="ps-lbl">${s.dataset.step}</span></button>`;
-  }).join('');
-  document.getElementById('postStepsCount').textContent = `${done} of ${secs.length} done`;
-}
-function jumpPostStep(step){
-  const modal = document.getElementById('postModal');
-  const box = modal.querySelector('.post-box');
-  const sec = modal.querySelector(`.post-sec[data-step="${step}"]`);
-  if(!sec) return;
-  const top = sec.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
-            - modal.querySelector('.post-header').offsetHeight - 8;
-  box.scrollTo({ top, behavior:'smooth' });
-}
-(()=>{
-  const modal = document.getElementById('postModal');
-  ['input','change','click'].forEach(t => modal.addEventListener(t, schedulePostSteps));
-  modal.querySelector('.post-box').addEventListener('scroll', schedulePostSteps, { passive:true });
-  // Opening the form (Post or Edit) only flips the .hide class — catch that,
-  // plus a late pass for Edit, whose listing data and photos load async.
-  new MutationObserver(()=>{ schedulePostSteps(); setTimeout(schedulePostSteps, 1500); })
-    .observe(modal, { attributes:true, attributeFilter:['class'] });
-})();
-
 function renderPostPhotos(){
-  schedulePostSteps();
   const box = document.getElementById('postCurPhotos');
   const cur = ST.editingId ? _editPhotos : [];
   const total = keptPhotoTotal() + _newPhotos.length;
@@ -349,9 +266,8 @@ async function editListing(id){
     renderPostPhotos();
   }).catch(()=>{});
 
-  // Open modal and set heading/button
+  // Open the modal; wzStart() at the end sets the heading, steps and buttons
   document.getElementById('postModal').classList.remove('hide');
-  document.getElementById('postSubmitBtn').textContent = 'Update & Re-submit 🔄';
 
   // Populate category and subcategory
   const catEl = document.getElementById('postCat');
@@ -408,6 +324,7 @@ async function editListing(id){
   manualOpt.textContent = '📍 Select location manually…';
   sel.appendChild(manualOpt);
   toggleManualListingLoc();
+  wzStart({ edit:true });   // 10P: wizard.js
 }
 
 function updatePostSubcats(){
@@ -441,18 +358,21 @@ function renderDynamicFields(){
   // for a subcategory without fields (the CSS counter then renumbers).
   document.getElementById('postDetailsEmpty').style.display = sub ? 'none' : '';
   document.getElementById('postSecDetails').style.display = (sub && !fields.length) ? 'none' : '';
-  schedulePostSteps();
-  if(!fields.length){ container.innerHTML = ''; return; }
-  container.innerHTML =
-    fields.map(f => {
+  const priceSlot = document.getElementById('wzPriceSlot');
+  if(!fields.length){ container.innerHTML = ''; priceSlot.innerHTML = ''; return; }
+  // 10P: the price is asked on screen 3 (Price & photos), so its field is drawn
+  // there; it keeps the id pf_total_price, so saving and Edit are unchanged.
+  const fieldHtml = f => {
       const inp = f.type === 'select'
         ? `<select class="form-input form-select" id="pf_${f.id}">${f.required?`<option value="" disabled selected>— Select —</option>`:''}${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`
         : f.type === 'year' ? yearInputHtml(f)
         : `<input class="form-input" id="pf_${f.id}" type="${f.type === 'number' ? 'number' : 'text'}" min="${f.type==='number'?'0':''}"${f.type==='number'?' step="any"':''}${f.placeholder?` placeholder="${f.placeholder}"`:''}${f.default!=null?` value="${f.default}"`:''}/>`;
       const words = f.id === 'total_price' ? `<div class="price-words" id="pfw_total_price"></div>`
         : f.type === 'year' ? `<div class="year-note" id="pfn_${f.id}"></div>` : '';
-      return `<div class="form-group"><label class="form-label">${f.label}${f.required?' <span style="color:var(--red);">*</span>':''}</label>${inp}${words}</div>`;
-    }).join('');
+      return `<div class="form-group"><label class="form-label" id="pfl_${f.id}">${f.label}${f.required?' <span style="color:var(--red);">*</span>':''}</label>${inp}${words}</div>`;
+  };
+  container.innerHTML = fields.filter(f => f.id !== 'total_price').map(fieldHtml).join('');
+  priceSlot.innerHTML = fields.filter(f => f.id === 'total_price').map(fieldHtml).join('');
   const tp = document.getElementById('pf_total_price');
   if(tp) tp.addEventListener('input', updatePriceWords);
   const meals = document.getElementById('pf_meals');
@@ -888,11 +808,12 @@ async function submitListing(){
     ['postTitle','postDesc'].forEach(id=>document.getElementById(id).value='');
     resetPostPhotos();
     document.getElementById('dynamicFields').innerHTML = '';
+    document.getElementById('wzPriceSlot').innerHTML = '';
     if(ST.tab==='mine') renderMyAds(document.getElementById('sb-content'));
   } catch(e){
     toast('Error: ' + e.message);
   } finally {
-    btn.disabled=false; btn.textContent='Submit for Review 🚀';
+    btn.disabled=false; wzRenderFoot();
   }
 }
 

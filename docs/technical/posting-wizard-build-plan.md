@@ -57,7 +57,7 @@ Why this beats the other ways:
 | `public/js/back.js` | Phone Back inside the wizard goes to the previous screen. On screen 1 it shows the leave prompt (new wording for drafts). |
 | `public/js/core.js` | New `fmtPriceWords(n, rent)`, which gives the full Indian figure plus K / Lakh / Crore in brackets. `fmtINRWords` and `fmtPrice` stay as they are. |
 | `public/css/app.css` | Wizard styles from the mockup (two columns on a laptop, one on phones, inputs stay 16 px). The old `.post-steps` / `.ps-chip` styles are removed. |
-| `public/img/mapit-logo-horizontal.svg` (new) | Copied from `Logo design/Claude design/MapIt-Logo-Horizontal.svg` (42 KB). |
+| `public/mapit-logo-horizontal.svg` (new, beside the other logos) | Copied from `Logo design/Claude design/MapIt-Logo-Horizontal.svg` (42 KB). |
 | `scripts/guide-shots.js` | Its "post" shot targets `#postCat` and `#postPickerMap` in the scroll form. Update it to open screens 1 and 4. |
 | `public/user-guide.html` | The "post a listing" text and screenshots change to describe the 5 screens. |
 

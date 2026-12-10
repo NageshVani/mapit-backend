@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10m3">
+<link rel="stylesheet" href="/css/app.css?v=10p1">
 </head>
 <body>
 
@@ -320,25 +320,37 @@
 
 <!-- ── POST LISTING MODAL ── -->
 <div class="post-modal hide" id="postModal">
-  <div class="post-box">
-    <div class="post-header">
-      <div class="post-title">Post a Listing on <span class="post-brand"><img class="brand-pin" src="/mapit-icon.svg" width="17" height="22" alt="" aria-hidden="true"><span>Map<em>It</em></span></span></div>
-      <div class="ps-count" id="postStepsCount"></div>
-      <div class="post-close" onclick="closePostModal()">✕</div>
-      <!-- Step bar (sticky with the header) — built by updatePostSteps() -->
-      <div class="post-steps" id="postSteps"></div>
+  <!-- Release 10P: the posting wizard. One form, shown as 5 screens by wizard.js
+       (.wz-screen.on). Every input keeps its ID — submitListing(), editListing(),
+       the auto-title and "Write it for me" find fields by ID. -->
+  <div class="post-box wz-box">
+    <div class="post-header wz-hd">
+      <div class="wz-top">
+        <button type="button" class="wz-back-ic" onclick="wzBack()" aria-label="Back">←</button>
+        <div class="post-title" id="wzTitle">Post a Listing on <img class="wz-logo" src="/mapit-logo-horizontal.svg" alt="MapIt"></div>
+        <div class="wz-cnt" id="wzCount"></div>
+        <div class="post-close" onclick="closePostModal()">✕</div>
+      </div>
+      <div class="wz-steps" id="wzSteps"></div>
     </div>
-    <div class="post-body">
-      <!-- Numbered sections in the order a seller thinks (numbers come from a
-           CSS counter, so a hidden section never leaves a gap). Element IDs are
-           unchanged — the Edit form and submitListing() find fields by ID. -->
-      <!-- LEFT column: ① what ② details ③ title + description ④ photos -->
-      <div class="post-col-l">
-        <!-- ① Category + Subcategory (+ Sell/Rent) -->
-        <section class="post-sec" data-step="What">
-        <div class="post-sec-hd">What are you listing?</div>
+    <div class="post-body wz-body" id="wzBody">
+
+      <!-- ① What -->
+      <section class="wz-screen" data-wz="1">
+        <div class="wz-s1-top">
+          <div><h3 class="wz-h">What are you listing?</h3><div class="wz-sub">This decides which questions come next.</div></div>
+          <!-- Sell/Rent (Real Estate only) -->
+          <div class="form-group wz-tx" id="txTypeGroup" style="display:none;">
+            <label class="form-label">Sell or Rent?</label>
+            <div class="tx-radio-row">
+              <label class="tx-radio-lbl"><input type="radio" name="txType" value="Sell"> Sell</label>
+              <label class="tx-radio-lbl"><input type="radio" name="txType" value="Rent" checked> Rent</label>
+            </div>
+            <div id="txRentOnlyHint" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">PG listings are for rent only.</div>
+          </div>
+        </div>
         <div class="form-row">
-          <div class="form-group" style="margin-bottom:0">
+          <div class="form-group">
             <label class="form-label">Category</label>
             <select class="form-input form-select" id="postCat" onchange="updatePostSubcats()">
               <option value="re">🏠 Real Estate</option>
@@ -346,102 +358,112 @@
               <option value="hh">🏡 Household</option>
             </select>
           </div>
-          <div class="form-group" style="margin-bottom:0">
-            <label class="form-label">Subcategory</label>
+          <div class="form-group">
+            <label class="form-label">Type</label>
             <select class="form-input form-select" id="postSubcat" onchange="renderDynamicFields()"></select>
           </div>
         </div>
-        <!-- Sell/Rent (Real Estate only) -->
-        <div class="form-group" id="txTypeGroup" style="display:none;margin-top:14px;">
-          <label class="form-label">Transaction Type</label>
-          <div class="tx-radio-row">
-            <label class="tx-radio-lbl"><input type="radio" name="txType" value="Rent" checked> Rent</label>
-            <label class="tx-radio-lbl"><input type="radio" name="txType" value="Sell"> Sell</label>
+      </section>
+
+      <!-- ② Details: fields | title + description -->
+      <section class="wz-screen" data-wz="2">
+        <h3 class="wz-h">Tell buyers about it</h3><div class="wz-sub">Fields marked * are needed.</div>
+        <div class="wz-two">
+          <div class="wz-col" id="postSecDetails">
+            <div class="post-sec-empty" id="postDetailsEmpty">Choose a type on the first screen to see the fields for it.</div>
+            <div id="dynamicFields"></div>
           </div>
-          <div id="txRentOnlyHint" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">PG listings are for rent only.</div>
-        </div>
-        </section>
-        <!-- ② Dynamic category-specific fields (rendered as 2-col subgrid via CSS) -->
-        <section class="post-sec" id="postSecDetails" data-step="Details">
-        <div class="post-sec-hd">Details &amp; price</div>
-        <div class="post-sec-empty" id="postDetailsEmpty">Choose a subcategory above to see the fields for it.</div>
-        <div id="dynamicFields"></div>
-        </section>
-        <!-- ③ Title + Description -->
-        <section class="post-sec" data-step="Title">
-        <div class="post-sec-hd">Title &amp; description</div>
-        <div class="form-group">
-          <div class="form-label-row">
-            <label class="form-label" for="postTitle">Title <span style="color:var(--muted);font-weight:400;">(max 80 chars)</span></label>
-            <button type="button" class="suggest-btn" onclick="suggestTitle(true)" title="Make a title from the details above">✨ Suggest</button>
-          </div>
-          <input class="form-input" id="postTitle" placeholder="e.g. Honda City ZX 2021 – Single Owner" maxlength="80"/>
-        </div>
-        <div class="form-group">
-          <div class="form-label-row">
-            <label class="form-label" for="postDesc">Description <span style="color:var(--muted);font-weight:400;">(max 1000 chars)</span></label>
-            <button type="button" class="suggest-btn" onclick="writeDescriptionForMe()" title="Write a description from the details above">✨ Write it for me</button>
-          </div>
-          <textarea class="form-input form-textarea" id="postDesc" placeholder="Any additional details about your listing…" maxlength="1000"></textarea>
-        </div>
-        </section>
-        <!-- ④ Photos -->
-        <section class="post-sec" data-step="Photos">
-        <div class="post-sec-hd">Photos</div>
-        <div class="form-group">
-          <label class="form-label">Photos <span style="color:var(--muted);font-weight:400;">(up to 5 · optional for Plots and PG)</span></label>
-          <div id="postCurPhotos" class="post-cur-photos" style="display:none;"></div>
-          <input type="file" id="postPhotos" accept="image/*" multiple style="display:none;" onchange="onPostPhotosPicked(this)"/>
-          <button type="button" class="pcp-add" id="postPhotosAdd" onclick="document.getElementById('postPhotos').click()">📷 Add photos</button>
-        </div>
-        </section>
-      </div>
-      <!-- RIGHT column: ⑤ location -->
-      <div class="post-col-r">
-        <!-- ⑤ Location + precision -->
-        <section class="post-sec" data-step="Location">
-        <div class="post-sec-hd">Location</div>
-        <div class="form-group">
-          <label class="form-label">📍 Listing Location</label>
-          <select class="form-input form-select" id="postLocation" onchange="toggleManualListingLoc()"></select>
-          <button type="button" class="geo-btn" id="postGeoBtn" onclick="usePostCurrentLocation()">📍 Use my current location</button>
-          <div class="geo-msg" id="postGeoMsg" aria-live="polite"></div>
-          <div id="manualListingLocGroup" style="display:none;margin-top:10px;">
-            <div style="position:relative;margin-bottom:6px;">
-              <input type="text" class="form-input" id="postLocSearchIn" placeholder="Search area to jump there…" autocomplete="off" oninput="_onPostLocSearchInput()"/>
-              <div id="postLocSearchDD" class="hide" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:4px;max-height:180px;overflow-y:auto;z-index:1200;box-shadow:0 4px 14px rgba(0,0,0,.12);"></div>
+          <div class="wz-col">
+            <div class="form-group">
+              <div class="form-label-row">
+                <label class="form-label" for="postTitle">Title <span style="color:var(--muted);font-weight:400;">(max 80 chars)</span></label>
+                <button type="button" class="suggest-btn" onclick="suggestTitle(true)" title="Make a title from the details">✨ Suggest</button>
+              </div>
+              <input class="form-input" id="postTitle" placeholder="e.g. Honda City ZX 2021 – Single Owner" maxlength="80"/>
             </div>
-            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4;">Start typing at least 4 letters — search moves the map to that area, it won't place your pin.</div>
-            <input type="text" class="form-input" id="postLocCoordsIn" placeholder="Or paste GPS coordinates, e.g. 12.9352, 77.6245" style="margin-bottom:4px;" oninput="_onPostLocCoordsInput()"/>
-            <div id="postLocCoordsHint" style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4;">Tip: open Google Maps, long-press your location and copy the coordinates shown.</div>
+            <div class="form-group wz-grow">
+              <div class="form-label-row">
+                <label class="form-label" for="postDesc">Description <span style="color:var(--muted);font-weight:400;">(max 1000 chars)</span></label>
+                <button type="button" class="suggest-btn" onclick="writeDescriptionForMe()" title="Write a description from the details">✨ Write it for me</button>
+              </div>
+              <textarea class="form-input form-textarea" id="postDesc" placeholder="Any additional details about your listing…" maxlength="1000"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ Price | photos -->
+      <section class="wz-screen" data-wz="3">
+        <h3 class="wz-h">Price &amp; photos</h3><div class="wz-sub">Listings with clear photos get more chats.</div>
+        <div class="wz-two">
+          <!-- renderDynamicFields() draws the total_price field here, not in the details grid -->
+          <div class="wz-col" id="wzPriceSlot"></div>
+          <div class="wz-col">
+            <div class="form-group">
+              <label class="form-label">Photos <span style="color:var(--muted);font-weight:400;">(up to 5 · optional for Plots and PG)</span></label>
+              <div id="postCurPhotos" class="post-cur-photos" style="display:none;"></div>
+              <input type="file" id="postPhotos" accept="image/*" multiple style="display:none;" onchange="onPostPhotosPicked(this)"/>
+              <button type="button" class="pcp-add" id="postPhotosAdd" onclick="document.getElementById('postPhotos').click()">📷 Add photos</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ④ Location: controls | map -->
+      <section class="wz-screen" data-wz="4">
+        <h3 class="wz-h">Where is it?</h3><div class="wz-sub">Drop the pin on the building.</div>
+        <div class="wz-two">
+          <div class="wz-col">
+            <div class="form-group">
+              <label class="form-label">📍 Listing Location</label>
+              <select class="form-input form-select" id="postLocation" onchange="toggleManualListingLoc()"></select>
+              <button type="button" class="geo-btn" id="postGeoBtn" onclick="usePostCurrentLocation()">📍 Use my current location</button>
+              <div class="geo-msg" id="postGeoMsg" aria-live="polite"></div>
+              <div id="manualListingLocGroup" style="display:none;margin-top:10px;">
+                <div style="position:relative;margin-bottom:6px;">
+                  <input type="text" class="form-input" id="postLocSearchIn" placeholder="Search area to jump there…" autocomplete="off" oninput="_onPostLocSearchInput()"/>
+                  <div id="postLocSearchDD" class="hide" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:4px;max-height:180px;overflow-y:auto;z-index:1200;box-shadow:0 4px 14px rgba(0,0,0,.12);"></div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4;">Start typing at least 4 letters — search moves the map to that area, it won't place your pin.</div>
+                <!-- 10P (Nagesh): "paste GPS coordinates" removed; parked in docs/technical/parked/gps-coordinates-input.md -->
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+                Want to save this area? <span style="color:var(--orange);cursor:pointer;font-weight:600;" onclick="closePostModal();openPinsModal()">Add to My Locations →</span>
+              </div>
+            </div>
+            <!-- Location precision -->
+            <div class="form-group">
+              <label class="tx-radio-lbl" style="display:flex;align-items:flex-start;gap:8px;">
+                <input type="checkbox" id="postShowExactLocation" style="margin-top:3px;">
+                <span>
+                  <span style="font-weight:600;">📍 Show my exact pin to buyers</span><br>
+                  <span style="font-size:11px;color:var(--muted);line-height:1.4;">Off: buyers see an area of about 150–400 m, not your door. Only turn this on if you're comfortable with your precise address being visible.</span>
+                </span>
+              </label>
+            </div>
+            <!-- No phone-visibility choice: seller numbers are never shown —
+                 buyers and sellers talk in MapIt chat (Nagesh + Arun, 2026-10-24). -->
+          </div>
+          <div class="wz-col" id="manualListingMapGroup" style="display:none;">
             <div id="postPickerHint" style="font-size:12px;font-weight:600;color:var(--orange);margin-bottom:8px;text-align:center;letter-spacing:.2px;">👆 Tap anywhere on the map to drop your listing's pin</div>
-            <div id="postPickerMap" style="height:220px;border-radius:10px;overflow:hidden;border:2px solid var(--orange);margin-top:6px;cursor:crosshair;"></div>
+            <div id="postPickerMap" class="wz-map"></div>
             <div id="postPickerAddr" style="font-size:12px;color:var(--muted);margin-top:8px;min-height:18px;"></div>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-top:6px;">
-            Want to save this area? <span style="color:var(--orange);cursor:pointer;font-weight:600;" onclick="closePostModal();openPinsModal()">Add to My Locations →</span>
-          </div>
         </div>
-        <!-- Location precision -->
-        <div class="form-group">
-          <label class="tx-radio-lbl" style="display:flex;align-items:flex-start;gap:8px;">
-            <input type="checkbox" id="postShowExactLocation" style="margin-top:3px;">
-            <span>
-              <span style="font-weight:600;">📍 Show my exact pin to buyers</span><br>
-              <span style="font-size:11px;color:var(--muted);line-height:1.4;">Off by default — buyers see an approximate area (within ~150-400m), not your exact location. Only turn this on if you're comfortable with your precise address being visible.</span>
-            </span>
-          </label>
-        </div>
-        </section>
-        <!-- No phone-visibility choice: seller numbers are never shown —
-             buyers and sellers talk in MapIt chat (Nagesh + Arun, 2026-10-24). -->
-      </div>
-      <!-- FULL WIDTH: submit -->
-      <div class="post-col-full">
-        <button class="post-submit" id="postSubmitBtn" onclick="submitListing()">Submit for Review 🚀</button>
-        <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">Your listing will be reviewed and usually goes live within 4 hours.</div>
-      </div>
+      </section>
+
+      <!-- ⑤ Preview (buyer's view: step 4 of the build) -->
+      <section class="wz-screen" data-wz="5">
+        <h3 class="wz-h">Check your listing</h3><div class="wz-sub">This is exactly what buyers will see.</div>
+        <div id="wzPreview"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;">💬 Buyers contact you through MapIt chat. Your phone number is never shown.</div>
+      </section>
     </div>
+    <div class="wz-ft" id="wzFoot">
+      <button type="button" class="wz-btn wz-btn-back" id="wzBackBtn" onclick="wzBack()"></button>
+      <button type="button" class="wz-btn post-submit" id="postSubmitBtn" onclick="wzNext()">Next →</button>
+    </div>
+    <div class="wz-hint" id="wzHint"></div>
   </div>
 </div>
 
@@ -790,7 +812,8 @@
 <script src="/js/map.js?v=10k1"></script>
 <script src="/js/listings.js?v=10m1"></script>
 <script src="/js/chat.js?v=10m2"></script>
-<script src="/js/post.js?v=10n2"></script>
+<script src="/js/post.js?v=10p1"></script>
+<script src="/js/wizard.js?v=10p1"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10m1"></script>
