@@ -46,10 +46,12 @@ async function sendInterestNote(listingId){
     // Fill in enough to render the chat header/button immediately — the next
     // /api/conversations refresh (on next app load) fills in the rest (nickname etc).
     conversation.other_user = conversation.other_user || { id: l.seller_id, full_name: l.seller?.full_name };
+    conversation.listing = conversation.listing || { id: l.id, title: l.title, price_label: l.price_label, status: l.status };
     ST.conversationsByListing.set(l.id, conversation);
     ST.allConversations.set(conversation.id, conversation);
     document.getElementById('interestBox')?.classList.add('hide');
     toast(`✅ Message sent to seller — they'll see it in their Inbox.`);
+    renderSidebar();   // the button becomes "💬 Chat with seller"
     openChat(conversation.id);
   } catch(e){
     if(sendBtn){ sendBtn.disabled=false; sendBtn.textContent='Send'; }
@@ -57,37 +59,135 @@ async function sendInterestNote(listingId){
   }
 }
 
-// ── Open a real conversation thread ─────────────────────────────
+// ═══════════════════════════════════════════════
+// Release 10M (2026-12-10) — CHAT POP-UP WINDOW
+// ═══════════════════════════════════════════════
+// Pattern: ONE global window that owns its own state. The markup (#chatWin,
+// #chatPill) is static in index.html, outside the sidebar, so re-drawing the
+// listing details no longer wipes the chat, the typed text or the Realtime
+// channel (before 10M the chat lived inside renderSidebar() and was rebuilt on
+// every render). The channel is opened in openChat() and closed in closeChat()
+// only. One chat at a time; opening another one replaces it.
+// States: open (window shown) · minimised (pill shown, channel still live) · closed.
+// The backdrop does not close the window, so a half-typed message isn't lost;
+// to browse while chatting the user minimises (—, ‹ on phones, or Back).
+// Gotcha: messages only count as read on the server when the history is fetched
+// (GET /:id/messages marks them). So a restore after new messages, and new
+// messages arriving while the window is open, re-fetch it quietly — otherwise
+// the Inbox badge and the My Listings alerts would keep counting them.
+const CHAT_MARK_READ_MS = 1500;
+let _chatReadTimer = null;
+let _chatLoading = false;
+
+function _chatEl(id){ return document.getElementById(id); }
+function _chatConv(){ return ST.chatConvId ? ST.allConversations.get(ST.chatConvId) : null; }
+// The current user is the seller in this conversation (sellers never create one)
+function _chatIAmSeller(conv){ return !!conv && conv.buyer_id !== ST.user?.id; }
+function _chatListing(conv){
+  const id = conv?.listing_id; if(!id) return null;
+  return ST.listings.find(x=>x.id===id) || ST.favListings.find(x=>x.id===id) || ST.myListings.find(x=>x.id===id) || null;
+}
+function _chatName(conv){
+  const o = conv?.other_user || {};
+  return o.nickname || o.full_name || 'User';
+}
+
+// ── Open / minimise / restore / close ─────────────────────────────
 async function openChat(conversationId){
   if(!ST.user){ toast('Please sign in first.'); return; }
+  if(ST.chatConvId === conversationId && ST.chatChannel){ restoreChat(); return; }
   unsubscribeChatChannel();
   ST.chatConvId = conversationId;
-  ST.chatOpen = true;
   ST.chatMsgs = [];
-  renderSidebar();
-  try {
-    const data = await apiGet(`/api/conversations/${conversationId}/messages`);
-    ST.chatMsgs = (data.messages||[]).map(m=>({
-      type: m.sender_id===ST.user.id ? 'sent' : 'recv',
-      text: m.content,
-      t: fmtMsgTime(m.sent_at),
-    }));
-    renderChatMsgs(); scrollChat(); showQM();
-  } catch(e){
-    toast('Could not load chat: '+(e.message||'Unknown error'));
-  }
+  ST.chatUnread = 0;
+  const inp = _chatEl('cinput'); if(inp){ inp.value=''; _chatAutoGrow(); }
+  renderChatHeader();
+  _chatShow();
+  await _chatLoad(true);
+  if(ST.chatConvId !== conversationId) return;   // another chat was opened meanwhile
   subscribeChatChannel(conversationId);
+}
+
+function _chatShow(){
+  ST.chatOpen = true; ST.chatMin = false;
+  _chatEl('chatWin')?.classList.remove('hide');
+  _chatEl('chatPill')?.classList.add('hide');
+  renderChatMsgs(); scrollChat(); showQM();
+  // Phones: no auto focus, or the keyboard covers the messages straight away
+  if(!window.matchMedia('(max-width:768px)').matches) setTimeout(()=>_chatEl('cinput')?.focus(), 50);
+}
+
+function minimiseChat(){
+  if(!ST.chatConvId) return;
+  ST.chatOpen = false; ST.chatMin = true;
+  _chatEl('chatWin')?.classList.add('hide');
+  _chatUpdatePill();
+  _chatEl('chatPill')?.classList.remove('hide');
+}
+
+function restoreChat(){
+  if(!ST.chatConvId) return;
+  const hadUnread = ST.chatUnread > 0;
+  ST.chatUnread = 0;
+  _chatShow();
+  if(hadUnread) _chatLoad(false);   // marks the new ones read on the server
 }
 
 function closeChat(){
   unsubscribeChatChannel();
-  ST.chatOpen=false; ST.chatConvId=null;
-  const cb=document.getElementById('chatBox'); if(cb) cb.classList.add('hide');
+  clearTimeout(_chatReadTimer);
+  ST.chatOpen = false; ST.chatMin = false; ST.chatConvId = null; ST.chatMsgs = []; ST.chatUnread = 0;
+  _chatEl('chatWin')?.classList.add('hide');
+  _chatEl('chatPill')?.classList.add('hide');
+  const inp = _chatEl('cinput'); if(inp){ inp.value=''; _chatAutoGrow(); }
 }
 
-// ── Realtime — receive-only. All writes go through the backend REST routes above. ──
+// "View listing ›" — shows the listing behind the chat (minimised, so the page can be used)
+async function viewChatListing(){
+  const conv = _chatConv(); if(!conv) return;
+  minimiseChat();
+  await openConversationListing(conv);
+}
+
+// ── Load history (this also marks the other person's messages read) ──
+async function _chatLoad(showLoading){
+  const convId = ST.chatConvId; if(!convId) return;
+  if(showLoading){ _chatLoading = true; renderChatMsgs(); }
+  try {
+    const data = await apiGet(`/api/conversations/${convId}/messages`);
+    if(ST.chatConvId !== convId) return;
+    ST.chatMsgs = (data.messages||[]).map(m=>({
+      type: m.sender_id===ST.user.id ? 'sent' : 'recv',
+      text: m.content,
+      iso:  m.sent_at,
+    }));
+    _chatMarkedRead(convId);
+  } catch(e){
+    toast('Could not load chat: '+(e.message||'Unknown error'));
+  } finally {
+    if(ST.chatConvId === convId){ _chatLoading = false; renderChatMsgs(); scrollChat(); showQM(); }
+  }
+}
+function _chatMarkedRead(convId){
+  const conv = ST.allConversations.get(convId);
+  if(conv) conv.unread_count = 0;
+  updateInboxBadge();
+  updateMyChatAlerts();
+}
+// New message while the window is open: mark it read a moment later (one fetch per burst)
+function _chatMarkReadSoon(){
+  clearTimeout(_chatReadTimer);
+  const convId = ST.chatConvId;
+  _chatReadTimer = setTimeout(()=>{
+    if(!ST.chatOpen || ST.chatConvId !== convId) return;
+    apiGet(`/api/conversations/${convId}/messages`).then(()=>_chatMarkedRead(convId)).catch(()=>{});
+  }, CHAT_MARK_READ_MS);
+}
+
+// ── Realtime — receive-only. All writes go through the backend REST routes. ──
 async function subscribeChatChannel(conversationId){
   const client = await getSbClient();
+  if(ST.chatConvId !== conversationId) return;   // closed or switched while the client loaded
   if(ST.session?.access_token) client.realtime.setAuth(ST.session.access_token);
   const channel = client.channel(`chat-${conversationId}`)
     .on('postgres_changes', {
@@ -96,8 +196,10 @@ async function subscribeChatChannel(conversationId){
     }, payload => {
       const m = payload.new;
       // Own messages are already appended optimistically by sendMsg() — avoid a duplicate bubble.
-      if(!m || m.sender_id === ST.user?.id) return;
+      if(!m || m.sender_id === ST.user?.id || ST.chatConvId !== conversationId) return;
       addMsg('recv', m.content, m.sent_at);
+      if(ST.chatMin){ ST.chatUnread++; _chatUpdatePill(); }
+      else if(ST.chatOpen) _chatMarkReadSoon();
     })
     .subscribe();
   ST.chatChannel = channel;
@@ -108,18 +210,67 @@ function unsubscribeChatChannel(){
   ST.chatChannel = null;
 }
 
+// ── Rendering ────────────────────────────────────────────────────
+function renderChatHeader(){
+  const conv = _chatConv();
+  const iAmSeller = _chatIAmSeller(conv);
+  const name = _chatName(conv);
+  _chatEl('cwName').textContent = name;
+  _chatEl('cwAv').textContent = (name.trim()[0] || '?').toUpperCase();
+  _chatEl('cwRole').textContent = iAmSeller ? 'Buyer' : 'Seller';   // the other person's role
+
+  const l = _chatListing(conv);
+  const status = l?.status || conv?.listing?.status || null;
+  const title = l?.title || conv?.listing?.title || 'Listing';
+  // Buyers see a listing that is no longer live as "No longer available";
+  // the seller sees its real state.
+  const SELLER_STATUS = { pending:'Under review', sold:'Sold', expired:'Expired', rejected:'Not live' };
+  const gone = !conv?.listing && !l ? true : (status && status !== 'active' && !iAmSeller);
+  const priceHtml = gone ? 'No longer available'
+    : (iAmSeller && status && status !== 'active') ? escHtml(SELLER_STATUS[status] || 'Not live')
+    : l ? escHtml(priceText(l)) : '';
+  const strip = _chatEl('cwListing');
+  strip.classList.toggle('gone', !!gone);
+  _chatEl('cwThumb').innerHTML = l?.cover_photo
+    ? `<img src="${escHtml(l.cover_photo)}" alt="" loading="lazy" decoding="async"/>`
+    : `<span>${l ? listingEmoji(l) : '📦'}</span>`;
+  _chatEl('cwTitle').textContent = title;
+  _chatEl('cwPrice').innerHTML = priceHtml;
+  _chatEl('cwView').classList.toggle('hide', !!gone);
+  _chatEl('qmsgs').classList.toggle('hide', !!gone);
+}
+
+function _chatUpdatePill(){
+  const pill = _chatEl('chatPill'); if(!pill) return;
+  _chatEl('chatPillName').textContent = _chatName(_chatConv());
+  const n = _chatEl('chatPillCount');
+  n.textContent = ST.chatUnread;
+  n.classList.toggle('hide', !(ST.chatUnread > 0));
+}
+
 function fmtMsgTime(iso){
   return new Date(iso||Date.now()).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
 }
+// ER_29: a "Today" / "Yesterday" / "8 Dec" chip between days
+function _chatDayLabel(iso){
+  const d = new Date(iso||Date.now()), today = new Date();
+  const key = x => x.toDateString();
+  if(key(d) === key(today)) return 'Today';
+  const y = new Date(today); y.setDate(today.getDate()-1);
+  if(key(d) === key(y)) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', d.getFullYear()===today.getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'});
+}
 
 function addMsg(type,text,sentAtIso){
-  ST.chatMsgs.push({type,text,t:fmtMsgTime(sentAtIso)});
+  ST.chatMsgs.push({type,text,iso:sentAtIso||new Date().toISOString()});
   renderChatMsgs(); scrollChat();
 }
 
 // Chat safety nudge (2026-10-17): a plain keyword check in the browser — the
 // message text goes nowhere and is never blocked or changed, only annotated.
 // 'pay' wins over 'contact' (an OTP/advance request is the bigger risk).
+// 10M (Nagesh 2026-12-10): no "ask before sending" prompt — the note under the
+// message stays the only warning.
 const CHAT_RISK_PAY = /\botp\b|upi\s*pin|\badvance\b|token\s*(amount|money)|\bqr\b|scan\s*(the|this)?\s*code|gift\s*card|\b[\w.\-]{2,}@(ok\w+|ybl|ibl|axl|paytm|upi|apl|yapl|fbl|jupiteraxis)\b/i;
 const CHAT_RISK_CONTACT = /(?:\+?\d[\s\-.]?){10,}|[\w.+\-]+@[\w\-]+\.\w{2,}|https?:\/\/|www\.|\b(wa\.me|t\.me|bit\.ly|tinyurl\.com|chat\.whatsapp\.com)\b|whats\s*app|telegram|\bsignal\b/i;
 function chatRisk(text){
@@ -139,38 +290,129 @@ function chatRiskNote(type, text){
 }
 
 function renderChatMsgs(){
-  const el=document.getElementById('cmsgs'); if(!el) return;
-  el.innerHTML=ST.chatMsgs.map(m=>`
-    <div>
-      <div class="bubble ${m.type==='sent'?'bsent':'brecv'}">${escHtml(m.text)}</div>
-      ${chatRiskNote(m.type, m.text)}
-      <div class="btime ${m.type==='sent'?'r':''}">${m.t}</div>
-    </div>`).join('');
+  const el=_chatEl('cmsgs'); if(!el) return;
+  if(_chatLoading && !ST.chatMsgs.length){ el.innerHTML = '<div class="cw-note">Loading…</div>'; return; }
+  let lastDay = '';
+  el.innerHTML = ST.chatMsgs.map(m=>{
+    const day = _chatDayLabel(m.iso);
+    const chip = day !== lastDay ? `<div class="cw-day">${day}</div>` : '';
+    lastDay = day;
+    return `${chip}<div class="bubble ${m.type==='sent'?'bsent':'brecv'}">${escHtml(m.text)}<span class="btime">${fmtMsgTime(m.iso)}</span></div>${chatRiskNote(m.type, m.text)}`;
+  }).join('');
 }
 
-function scrollChat(){ const el=document.getElementById('cmsgs');if(el)el.scrollTop=el.scrollHeight; }
+function scrollChat(){ const el=_chatEl('cmsgs');if(el)el.scrollTop=el.scrollHeight; }
 function showQM(){
-  const el=document.getElementById('qmsgs'); if(!el) return;
-  const conv=ST.allConversations.get(ST.chatConvId);
-  const isSeller=conv && conv.buyer_id!==ST.user?.id;
-  const qs=isSeller
+  const el=_chatEl('qmsgs'); if(!el) return;
+  const qs=_chatIAmSeller(_chatConv())
     ? ['Yes, still available','Price is negotiable','Yes, you can visit today','No defects, great condition']
     : ['Is this still available?','Best price?','Can I visit today?','Any defects?'];
-  el.innerHTML=qs.map(q=>`<span class="qm" onclick="sendQM('${q.replace(/'/g,"\\'")}')"> ${q}</span>`).join('');
+  el.innerHTML=qs.map(q=>`<span class="qm" onclick="sendQM(${jsArg(q)})">${escHtml(q)}</span>`).join('');
 }
-function sendQM(t){ const ci=document.getElementById('cinput'); if(ci)ci.value=t; sendMsg(); }
+function sendQM(t){ const ci=_chatEl('cinput'); if(ci)ci.value=t; sendMsg(); }
 async function sendMsg(){
-  const inp=document.getElementById('cinput'); if(!inp)return;
+  const inp=_chatEl('cinput'); if(!inp)return;
   const txt=inp.value.trim(); if(!txt||!ST.chatConvId)return;
-  inp.value='';
-  const el=document.getElementById('qmsgs'); if(el)el.innerHTML='';
+  const convId = ST.chatConvId;
+  inp.value=''; _chatAutoGrow();
+  const el=_chatEl('qmsgs'); if(el)el.innerHTML='';
   addMsg('sent',txt);
   try {
-    await apiPost(`/api/conversations/${ST.chatConvId}/messages`, { content: txt });
+    await apiPost(`/api/conversations/${convId}/messages`, { content: txt });
   } catch(e){
     toast('Could not send: '+(e.message||'Unknown error'));
   }
 }
+
+// Message box grows with the text, up to ~5 lines
+function _chatAutoGrow(){
+  const ta=_chatEl('cinput'); if(!ta) return;
+  // Empty or hidden (window closed): back to the CSS height. Measuring a hidden
+  // box gives 0 and would squash it the next time the window opens.
+  if(!ta.value || ta.offsetParent===null){ ta.style.height=''; return; }
+  ta.style.height='auto';
+  ta.style.height=Math.min(ta.scrollHeight, 120)+'px';
+}
+
+// ── Inbox badge, conversations and My Listings alerts ─────────────
+// One place that loads /api/conversations (startup, and the inbox keeps its own fetch).
+async function refreshConversations(){
+  const [d, td] = await Promise.all([
+    apiGet('/api/conversations'),
+    apiGet('/api/messages/legacy/mine').catch(()=>null),
+  ]);
+  const convs = d.conversations || [];
+  ST.allConversations = new Map(convs.map(c=>[c.id, c]));
+  // Only conversations where the current user is the buyer — a listing_id can
+  // have several conversations (one per buyer), so this map is keyed by
+  // listing_id from the buyer's own point of view only.
+  ST.conversationsByListing = new Map(convs.filter(c=>c.buyer_id===ST.user?.id).map(c=>[c.listing_id, c]));
+  // Unread admin feedback replies live in messages_legacy (see openInboxModal)
+  if(td) ST.teamUnread = (td.messages||[]).filter(m=>!m.is_read).length;
+  updateInboxBadge();
+  updateMyChatAlerts();
+  return convs;
+}
+function updateInboxBadge(){
+  const badge = _chatEl('inboxBadge'); if(!badge) return;
+  let total = ST.teamUnread || 0;
+  ST.allConversations.forEach(c=>{ total += c.unread_count || 0; });
+  if(total>0){ badge.textContent=total; badge.style.display='inline'; }
+  else badge.style.display='none';
+}
+
+// My Listings (seller side): "💬 3 buyers · 2 new ›" on each card (Nagesh 2026-12-10)
+function _sellerConvs(listingId){
+  return [...ST.allConversations.values()].filter(c=>c.listing_id===listingId && c.buyer_id!==ST.user?.id);
+}
+function myChatAlert(listingId){
+  const convs = _sellerConvs(listingId);
+  if(!convs.length) return '';
+  const unread = convs.reduce((n,c)=>n+(c.unread_count||0),0);
+  return `<button type="button" class="my-chat${unread?'':' quiet'}" onclick="event.stopPropagation();openListingChats('${listingId}')">💬 ${convs.length} buyer${convs.length>1?'s':''}${unread?` <span class="n">${unread} new</span>`:''} ›</button>`;
+}
+function updateMyChatAlerts(){
+  document.querySelectorAll('[data-mychat]').forEach(el=>{ el.innerHTML = myChatAlert(el.dataset.mychat); });
+}
+// One buyer → straight into the chat; several → pick one (in the Inbox window)
+function openListingChats(listingId){
+  const convs = _sellerConvs(listingId).sort((a,b)=>(b.last_message?.sent_at||'').localeCompare(a.last_message?.sent_at||''));
+  if(!convs.length) return;
+  if(convs.length===1){ openChat(convs[0].id); return; }
+  const l = ST.myListings.find(x=>x.id===listingId);
+  _chatEl('inboxTitle').textContent = `💬 ${l?.title || 'Buyers'}`;
+  _chatEl('inboxList').innerHTML = convs.map(c=>{
+    const other = c.other_user || {};
+    const unread = (c.unread_count||0) > 0;
+    return `<div class="inbox-item ${unread?'unread':''}" style="cursor:pointer" onclick="closeInboxModal();openChat('${c.id}')">
+      <div class="inbox-av" style="background:${escHtml(other.avatar_color || 'var(--orange)')}">${escHtml(getInitials(other.nickname || other.full_name || '?'))}</div>
+      <div class="inbox-meta">
+        <div class="inbox-name">${escHtml(other.nickname||other.full_name||'User')}</div>
+        <div class="inbox-preview">${escHtml(c.last_message?.content)}</div>
+      </div>
+      ${unread?'<div class="inbox-unread-dot"></div>':''}
+    </div>`;
+  }).join('');
+  _chatEl('inboxModal').classList.remove('hide');
+}
+
+// ── Keys: bound once, on the static markup ───────────────────────
+(function initChatWindow(){
+  const ta = _chatEl('cinput');
+  if(ta){
+    ta.addEventListener('keydown', e=>{
+      // D7: Enter sends, Shift+Enter is a new line (not while an IME is composing)
+      if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMsg(); }
+    });
+    ta.addEventListener('input', _chatAutoGrow);
+  }
+  document.addEventListener('keydown', e=>{
+    if(e.key!=='Escape' || !ST.chatOpen) return;
+    // A dialog or window above the chat closes first (they have their own Esc / ✕)
+    if(['mapitDlg','safetyModal','pgOverlay'].some(id=>{ const el=_chatEl(id); return el && !el.classList.contains('hide'); })) return;
+    closeChat();
+  });
+})();
 
 // ═══════════════════════════════════════════════
 // SHARE URL
@@ -238,4 +480,3 @@ function showListingOnMap(id){
   setViewMode('map', false);
   setTimeout(() => { map.setView([l.lat, l.lng], 16, { animate:false }); drawMarkers(); }, 80);
 }
-

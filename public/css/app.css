@@ -403,45 +403,83 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .stack-popup-title{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
 .stack-popup-price{font-size:11px;font-weight:700;color:var(--orange);}
 
-/* ── CHAT ── */
-#chatBox{flex-shrink:0;border-top:1px solid var(--border);display:flex;flex-direction:column;max-height:280px;}
-#chatBox.hide{display:none;}
-.ch-hd{padding:8px 13px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border);flex-shrink:0;}
-.ch-hd-name{font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ch-hd-close{margin-left:auto;cursor:pointer;font-size:13px;color:var(--muted);width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .15s;}
-.ch-hd-close:hover{background:var(--card2);color:var(--text);}
-.cmsgs{flex:1;overflow-y:auto;padding:9px 11px;display:flex;flex-direction:column;gap:6px;}
-.bubble{max-width:82%;padding:8px 11px;border-radius:11px;font-size:12px;line-height:1.55;}
-.bsent{background:var(--orange);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
-.brecv{background:var(--card2);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px;}
-.btime{font-size:9px;color:var(--muted);margin-top:2px;}
-.btime.r{text-align:right;}
+/* ── CHAT POP-UP (Release 10M) — one centred window; phones: full screen ── */
+/* z-index 950: above the header (900) and map, below the modals (1000) that
+   open from it (Safety tips, dialogs), the photo viewer (2000) and toasts. */
+.cw-bg{position:fixed;inset:0;background:rgba(17,24,39,.22);z-index:950;display:flex;align-items:center;justify-content:center;}
+.cw-bg.hide{display:none;}
+.cw{width:440px;max-width:calc(100vw - 24px);height:min(640px,calc(100% - 48px));background:var(--panel);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;}
+.cw-hd{background:var(--orange);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;flex-shrink:0;}
+.cw-av{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--orange);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;}
+.cw-who{min-width:0;flex:1;}
+.cw-nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cw-role{font-size:12.5px;opacity:.92;}
+.cw-b{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;font-family:'Outfit',sans-serif;}
+.cw-b:hover{background:rgba(255,255,255,.32);}
+.cw-back{display:none;font-size:24px;line-height:1;}
+.cw-ls{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#F8FAFC;border-bottom:1px solid var(--border);flex-shrink:0;}
+.cw-th{width:42px;height:42px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;}
+.cw-th img{width:100%;height:100%;object-fit:cover;}
+.cw-mid{min-width:0;flex:1;}
+.cw-t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cw-p{color:var(--orange);font-weight:700;font-size:14px;}
+.cw-ls.gone .cw-p{color:var(--muted);font-weight:600;}
+.cw-go{border:none;background:none;color:var(--orange);font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer;font-family:'Outfit',sans-serif;padding:6px 0;}
+.cw-go.hide{display:none;}
+.cw-go:hover{text-decoration:underline;}
+.cw-safe{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:12.5px;line-height:1.4;color:var(--muted);background:rgba(240,96,48,.07);border-bottom:1px solid var(--border);flex-shrink:0;}
+.cw-safe-btn{margin-left:auto;border:none;background:none;color:var(--orange);font-weight:600;font-size:12.5px;white-space:nowrap;cursor:pointer;font-family:'Outfit',sans-serif;}
+.cmsgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.cw-day{align-self:center;font-size:11.5px;color:var(--muted);background:var(--card);border-radius:10px;padding:2px 10px;margin:4px 0;}
+.cw-note{align-self:center;color:var(--muted);font-size:13px;padding:20px 0;}
+/* ER_29: bigger, clearer bubbles; time inside the bubble */
+.bubble{max-width:80%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;}
+.bsent{background:var(--orange);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.brecv{background:#F1F3F6;color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;}
+.btime{display:block;text-align:right;font-size:10.5px;margin-top:3px;opacity:.75;white-space:nowrap;}
 .qdots{display:flex;gap:4px;align-items:center;padding:6px 2px;}
 .qdot{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:qdotb 1.2s infinite;}
 .qdot:nth-child(2){animation-delay:.2s;}
 .qdot:nth-child(3){animation-delay:.4s;}
 @keyframes qdotb{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-5px);opacity:1;}}
-.qmsgs{display:flex;gap:5px;padding:0 10px 7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.qmsgs{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.qmsgs.hide{display:none;}
 .qmsgs::-webkit-scrollbar{display:none;}
-.qm{padding:4px 11px;background:var(--card);border:1px solid var(--border2);border-radius:16px;font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;}
+.qm{padding:5px 12px;background:var(--panel);border:1px solid var(--border2);border-radius:16px;font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;transition:all .15s;}
 .qm:hover{border-color:var(--orange);color:var(--orange);}
-.cinput-row{display:flex;gap:7px;padding:7px 10px;border-top:1px solid var(--border);flex-shrink:0;}
+.cinput-row{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 4px;border-top:1px solid var(--border);flex-shrink:0;}
+.cw-hint{font-size:11px;color:var(--muted);padding:0 14px 8px;text-align:right;flex-shrink:0;}
 /* Chat safety (2026-10-17): banner under the header + a note under risky messages */
-.ch-safe{padding:6px 12px;font-size:11.5px;line-height:1.4;color:var(--muted);background:rgba(240,96,48,.07);border-bottom:1px solid var(--border);flex-shrink:0;}
-.ch-hd-safe{margin-left:auto;display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:16px;border:1px solid rgba(240,96,48,.35);background:rgba(240,96,48,.1);color:var(--orange);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;}
-.ch-hd-safe span{font-size:16px;line-height:1;}
-.ch-hd-safe:hover{background:var(--orange);color:#fff;}
-.ch-hd-safe + .ch-hd-close{margin-left:4px;}
-.bwarn{font-size:10px;line-height:1.4;color:#b45309;background:#fef3c7;border-radius:6px;padding:3px 7px;margin-top:3px;max-width:82%;}
-.bwarn.r{margin-left:auto;}
+.bwarn{align-self:flex-start;font-size:12px;line-height:1.4;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 10px;margin-top:-4px;max-width:80%;}
+.bwarn.r{align-self:flex-end;}
 .safety-box h4{font-size:14px;margin:14px 0 4px;color:var(--text);}
 .safety-box ul{margin:0;padding-left:20px;line-height:1.55;font-size:13.5px;color:var(--text);}
 .safety-box li{margin-bottom:5px;}
-.cinput{flex:1;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:7px 13px;color:var(--text);font-size:12px;font-family:'Outfit',sans-serif;outline:none;transition:border-color .15s;}
+.cinput{flex:1;resize:none;background:var(--panel);border:1px solid var(--border2);border-radius:20px;padding:9px 14px;color:var(--text);font-size:14px;line-height:1.4;height:40px;max-height:120px;font-family:'Outfit',sans-serif;outline:none;transition:border-color .15s;}
 .cinput:focus{border-color:var(--orange);}
 .cinput::placeholder{color:var(--muted);}
-.csend{width:33px;height:33px;background:var(--orange);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;transition:background .15s;flex-shrink:0;}
+.csend{width:40px;height:40px;background:var(--orange);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:15px;transition:background .15s;flex-shrink:0;}
 .csend:hover{background:var(--orange2);}
+/* Minimised: pill bottom-right, left of the map's zoom buttons */
+.chat-pill{position:fixed;right:60px;bottom:20px;z-index:950;border:none;background:var(--orange);color:#fff;border-radius:24px;padding:10px 16px;font-weight:600;font-size:14px;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(240,96,48,.45);cursor:pointer;max-width:calc(100vw - 80px);}
+.chat-pill.hide{display:none;}
+.chat-pill #chatPillName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;}
+.chat-pill .n{background:#fff;color:var(--orange);border-radius:10px;font-size:12px;font-weight:700;padding:0 7px;}
+.chat-pill .n.hide{display:none;}
+@media(max-width:768px){
+  .cw-bg{background:var(--panel);align-items:stretch;}
+  .cw{width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none;}
+  .cw-back{display:flex;}
+  .cw-min{display:none;}
+  .cw-hint{display:none;}   /* phone keyboards have their own Enter key */
+  .cinput{font-size:16px;}  /* under 16px, iPhone Safari zooms the page on focus */
+  .cinput-row{padding-bottom:max(10px, env(safe-area-inset-bottom));}
+  .chat-pill{right:12px;bottom:124px;}  /* above the List/Map toggle and Share Feedback */
+}
+/* My Listings: chat alert on each card (10M, Nagesh 2026-12-10) */
+.my-chat{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:600;color:var(--orange);background:rgba(240,96,48,.08);border:1px solid rgba(240,96,48,.3);border-radius:16px;padding:4px 10px;cursor:pointer;font-family:'Outfit',sans-serif;}
+.my-chat .n{background:var(--orange);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;}
+.my-chat.quiet{color:var(--muted);background:var(--card);border-color:var(--border2);}
 
 /* ── USER MARKER (active GPS — red pulsing) ── */
 .umark{display:flex;align-items:center;justify-content:center;position:relative;}

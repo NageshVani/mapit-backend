@@ -262,6 +262,7 @@ async function submitReport(){
 // ═══════════════════════════════════════════════
 async function openInboxModal(){
   document.getElementById('uavMenu').classList.remove('open');
+  document.getElementById('inboxTitle').textContent = '📥 Inbox';
   document.getElementById('inboxModal').classList.remove('hide');
   // Clear badge immediately — user is now reading the inbox
   const badge = document.getElementById('inboxBadge');
@@ -278,6 +279,8 @@ async function openInboxModal(){
     ST.conversationsByListing = new Map(
       convs.filter(c=>c.buyer_id===ST.user?.id).map(c=>[c.listing_id, c])
     );
+    ST.teamUnread = teamMsgs.filter(m=>!m.is_read).length;
+    updateMyChatAlerts();
 
     // Team-reply cards (read-only, one-way admin→user, see openInboxModal
     // comment history/Context.md for why these live in a separate legacy
@@ -313,7 +316,7 @@ async function openInboxModal(){
         const context = listing.title
           ? `<span style="font-size:10px;color:var(--muted);font-weight:400;"> · re: ${escHtml(listing.title)}</span>`
           : '';
-        return `<div class="inbox-item ${unread?'unread':''}" style="cursor:pointer" onclick="openConversationFromInbox('${c.id}','${c.listing_id}')">
+        return `<div class="inbox-item ${unread?'unread':''}" style="cursor:pointer" onclick="openConversationFromInbox('${c.id}')">
           <div class="inbox-av" style="background:${col}">${initials}</div>
           <div class="inbox-meta">
             <div class="inbox-name">${escHtml(other.nickname||other.full_name||'User')}${context}</div>
@@ -335,22 +338,28 @@ async function openInboxModal(){
 }
 function closeInboxModal(){ document.getElementById('inboxModal').classList.add('hide'); }
 
-// Tapping an inbox conversation navigates to its listing (so the buyer/seller
-// sees the listing context) and opens the real chat thread directly.
-async function openConversationFromInbox(conversationId, listingId){
+// Release 10M: tapping an inbox conversation opens the chat pop-up straight
+// away; the listing is one tap away ("View listing ›", openConversationListing).
+async function openConversationFromInbox(conversationId){
   closeInboxModal();
+  await openChat(conversationId);
+}
+
+// Shows a conversation's listing in the details panel, under the right tab
+// (moved here from openConversationFromInbox in 10M; logic unchanged).
+async function openConversationListing(conv){
+  if(!conv?.listing_id) return;
   // If the current user is the seller on this conversation, the listing is
   // one of their own — it lives in My Listings, not Browse. Selecting it under
   // the wrong tab both mis-highlights the tab bar and (since selListing's
   // fetch-and-merge targets whichever array matches ST.tab) leaks the
   // seller's own listing into the Browse array/pins.
-  const conv = ST.allConversations.get(conversationId);
   const isSeller = conv && conv.buyer_id !== ST.user?.id;
   if(isSeller){
     // Deliberately NOT calling switchTab('mine') here: with ST.selId still
     // null at that point, switchTab's own renderSidebar() call kicks off an
     // *unawaited* renderMyAds() fetch — that fetch can resolve after
-    // openChat() below has already rendered the listing detail + chat box,
+    // the caller has already rendered the listing detail,
     // silently overwriting it back to the plain My Listings list. So the tab
     // button/state is set directly here, ST.myListings is loaded and
     // awaited, and renderSidebar() is only triggered once (inside
@@ -370,10 +379,8 @@ async function openConversationFromInbox(conversationId, listingId){
       updateMineBadge();
     } catch(_){}
     drawMarkers();
-    await selListing(listingId, true);
+    await selListing(conv.listing_id, true);
   } else {
-    await selListing(listingId);
+    await selListing(conv.listing_id);
   }
-  await openChat(conversationId);
 }
-

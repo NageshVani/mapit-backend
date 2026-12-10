@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10n1">
+<link rel="stylesheet" href="/css/app.css?v=10m2">
 </head>
 <body>
 
@@ -725,11 +725,38 @@
   </div>
 </div>
 
+<!-- ── CHAT POP-UP (Release 10M) — one global window, see chat.js ── -->
+<div class="cw-bg hide" id="chatWin">
+  <div class="cw" role="dialog" aria-modal="true" aria-labelledby="cwName">
+    <div class="cw-hd">
+      <button type="button" class="cw-b cw-back" title="Minimise" aria-label="Minimise chat" onclick="minimiseChat()">‹</button>
+      <span class="cw-av" id="cwAv">?</span>
+      <div class="cw-who"><div class="cw-nm" id="cwName">Chat</div><div class="cw-role" id="cwRole"></div></div>
+      <button type="button" class="cw-b cw-min" title="Minimise" aria-label="Minimise chat" onclick="minimiseChat()">—</button>
+      <button type="button" class="cw-b" title="Close" aria-label="Close chat" onclick="closeChat()">✕</button>
+    </div>
+    <div class="cw-ls" id="cwListing">
+      <span class="cw-th" id="cwThumb"></span>
+      <div class="cw-mid"><div class="cw-t" id="cwTitle"></div><div class="cw-p" id="cwPrice"></div></div>
+      <button type="button" class="cw-go" id="cwView" onclick="viewChatListing()">View listing ›</button>
+    </div>
+    <div class="cw-safe">🔒 Keep chatting in MapIt. Never share OTPs or pay in advance. <button type="button" class="cw-safe-btn" onclick="openSafetyModal()">🛡 Safety tips</button></div>
+    <div class="cmsgs" id="cmsgs"></div>
+    <div class="qmsgs" id="qmsgs"></div>
+    <div class="cinput-row">
+      <textarea class="cinput" id="cinput" rows="1" maxlength="500" placeholder="Type a message…" aria-label="Message"></textarea>
+      <button type="button" class="csend" onclick="sendMsg()" aria-label="Send">➤</button>
+    </div>
+    <div class="cw-hint">Enter sends · Shift+Enter new line</div>
+  </div>
+</div>
+<button type="button" class="chat-pill hide" id="chatPill" onclick="restoreChat()">💬 Chat with <span id="chatPillName"></span> <span class="n hide" id="chatPillCount">0</span></button>
+
 <!-- ── INBOX MODAL ── -->
 <div class="inbox-modal hide" id="inboxModal">
   <div class="inbox-box">
     <div class="pins-header">
-      <div style="font-size:15px;font-weight:700;">📥 Inbox</div>
+      <div style="font-size:15px;font-weight:700;" id="inboxTitle">📥 Inbox</div>
       <div class="post-close" onclick="closeInboxModal()">✕</div>
     </div>
     <div id="inboxList"><div style="padding:30px;text-align:center;color:var(--muted);">Loading…</div></div>
@@ -757,18 +784,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=10n1"></script>
-<script src="/js/core.js?v=10k3"></script>
+<script src="/js/core.js?v=10m1"></script>
 <script src="/js/geo.js?v=10n1"></script>
-<script src="/js/auth.js?v=10n1"></script>
+<script src="/js/auth.js?v=10m1"></script>
 <script src="/js/map.js?v=10k1"></script>
-<script src="/js/listings.js?v=10k6"></script>
-<script src="/js/chat.js?v=split1"></script>
+<script src="/js/listings.js?v=10m1"></script>
+<script src="/js/chat.js?v=10m2"></script>
 <script src="/js/post.js?v=10n2"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
-<script src="/js/gallery.js?v=10k3"></script>
-<script src="/js/account.js?v=10k1"></script>
-<script src="/js/back.js?v=10k2"></script>
+<script src="/js/gallery.js?v=10m1"></script>
+<script src="/js/account.js?v=10m1"></script>
+<script src="/js/back.js?v=10m1"></script>
 <script src="/js/main.js?v=split1"></script>
 <script src="/env-badge.js" defer></script>
 </body>

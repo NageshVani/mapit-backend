@@ -174,7 +174,6 @@ const STATES = [
   ['open',  '1 · Laptop: chat open'],
   ['min',   '2 · Minimised pill'],
   ['phone', '3 · Phone: full screen'],
-  ['warn',  '4 · Ask before sending'],
   ['recv',  '5 · Received contact warning'],
   ['gone',  '6 · Listing no longer available'],
   ['mine',  '7 · My Listings chat alerts'],
@@ -256,7 +255,6 @@ function show(id){
   sb.innerHTML = (id==='mine'||id==='pick') ? MINE : DETAIL;
   layer.innerHTML =
       id==='min'  ? `<div class="pill" onclick="show('open')">💬 Chat with Ramesh <span class="n">1</span></div>`
-    : id==='warn' ? chatWin({warn:true, typed:'My number is 98450 12345, call me'})
     : id==='recv' ? chatWin({recv:true})
     : id==='gone' ? chatWin({gone:true})
     : id==='mine' ? ''
