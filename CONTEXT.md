@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-09 21:44 (UAE), checkpoint (**Two reference docs on uat: docs/technical/MajorBuilds.md (11 major builds since go-live, migrations 019–026, PRs #29–#53; uat `3dd4ef0`) and the December changes page for Arun, docs/technical/mapit-changes-december-2026.html (1–9 Dec, grouped by who it helps; uat `b5a89cc`; also a private artifact https://claude.ai/artifact/PAyPoUQ1azw8kc6iCtNCMZ). Docs only, Vercel success. Next: Nagesh shares the page with Arun; ui-shots skill; step 4 after group B.**)
+- **Last updated:** 2026-12-10 10:33 (UAE), checkpoint (**Release 10M chat pop-up ON UAT** (merge `21d868c`, Vercel success): one global chat window (centred / phone full screen / minimise pill), My Listings chat alerts, Inbox opens the chat directly, bigger Safety tips; no ask-before-sending prompt (Nagesh). Headless 30/30 laptop + phone, uat:signout 18/18, uat:review 67/67. No DB. **Next: Nagesh + Arun phone check on uat → PR uat → main → smoke:prod.**)
+- **Last updated (previous):** 2026-12-09 21:44 (UAE), checkpoint (**Two reference docs on uat: docs/technical/MajorBuilds.md (11 major builds since go-live, migrations 019–026, PRs #29–#53; uat `3dd4ef0`) and the December changes page for Arun, docs/technical/mapit-changes-december-2026.html (1–9 Dec, grouped by who it helps; uat `b5a89cc`; also a private artifact https://claude.ai/artifact/PAyPoUQ1azw8kc6iCtNCMZ). Docs only, Vercel success. Next: Nagesh shares the page with Arun; ui-shots skill; step 4 after group B.**)
 - **Last updated (previous):** 2026-12-09 21:18 (UAE), checkpoint (**schema-compare skill DONE and on uat (merge `3c8b2c3`, Vercel success): `npm run schema:compare` picks the newest UAT + prod export, plain-words report, comment-only function differences ignored. 9 Dec exports ✅ MATCH (apart from the known email_registered() comments). No app or DB change. Next: ui-shots skill; step 4 Open Issues after Nagesh's group B review; 10M (⏳ 2 answers).**)
 - **Last updated (previous):** 2026-12-09 20:58 (UAE), checkpoint (**context-trim steps 2 + 3 DONE and on uat (merge `fba13e9`, Vercel success): CONTEXT.md 1218 KB → ~185 KB, archive + decisions.md, renamed CONTEXT.md, context-trim skill + `npm run context:trim`. No app change. Next: step 4 Open Issues after Nagesh's group B review; then 10M (⏳ 2 answers).**)
 - **Last updated (previous):** 2026-12-09 20:52 (UAE), checkpoint (**context-trim step 2 DONE on `docs/context-trim`: CONTEXT.md 1218 KB → 179 KB (archive word for word, no-loss check PASS), renamed Context.md → CONTEXT.md in git. Open-issues "?" group answered by Nagesh. Next: step 3 context-trim skill, step 4 Open Issues (needs Nagesh's B review).**)
@@ -27,6 +28,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-10 10:33) — Release 10M chat pop-up ON UAT** (`21d868c`, Vercel success; branch `feat/release-10m-chat-popup` pushed). ⏳ Nagesh + Arun phone check on uat.mapit.co.in with a buyer + a seller account (steps: interest → pop-up; live both ways; minimise → pill count → restore clears badge; browse with chat open; Inbox → chat → View listing; My Listings alert / buyer picker; Back / Esc / ✕ / Safety tips on top; sign-out). Then PR uat → main (also carries the docs/tooling already on uat; schema:compare must say MATCH) → smoke:prod → MajorBuilds.md + feedback-log (B10, ER_13, ER_29, D7) + CONTEXT.
 
 **NOW (2026-12-09 21:44) — reference docs ON UAT:** MajorBuilds.md (`3dd4ef0`) + December changes page for Arun (`b5a89cc`), both linked in docs/index.html; Vercel success; nothing to click-test. ⏳ Nagesh shares the private page with Arun. Next skill: ui-shots. Still waiting: group B review → context-trim step 4; 10M answers. Next uat → main PR now also carries these 2 docs.
 
@@ -47,6 +50,11 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-10) Release 10M on uat:** merge `21d868c` (Vercel success); feature branch `feat/release-10m-chat-popup` pushed to origin.
+- ✅ **(2026-12-10) 10M Safety tips bigger** `ab3ef4e` (Nagesh): 15 px bold words + 20 px 🛡 icon in the chat window's safety line.
+- ✅ **(2026-12-10) 10M chat pop-up built** `e6f63e1`: global `#chatWin` + `#chatPill` (static markup), chat.js window state (open / minimised / closed, one Realtime channel), listing strip (View listing / No longer available / seller sees real status), day chips + 14 px bubbles (ER_29), Enter sends / Shift+Enter new line (D7), Inbox → chat directly, `openConversationListing()` keeps the old seller/buyer tab logic, My Listings "💬 N buyers · M new" + buyer picker (Inbox window), `refreshConversations()` + `updateInboxBadge()` shared, Back minimises, Esc closes, sign-out/suspend closes. ?v=10m1–10m3.
+- ✅ **(2026-12-10) 10M checks:** headless mocked-API check 30/30 at 1280×800 and 390×844 (scratchpad script, no DB); found + fixed squashed message box on first open and phone pill covering Share Feedback; uat:signout 18/18, uat:review 67/67 on localhost (UAT DB). Screenshots `docs/screenshots/10M/`: before-chat-1280.png, before-chat-390.png, after-chat-{1280,390}-{open,warning,minimised,gone,picker}.png.
+- ✅ **(2026-12-10) 10M mockup refreshed** `0b0e50b` (Nagesh asked first): `docs/mockups/10M/chat-popup.html` + 1280/390 shots (open, minimised, phone, received warning, listing gone, My Listings alerts, several buyers); ask-before-sending state removed after Nagesh's review. Nagesh OK'd the rest.
 - ✅ **(2026-12-09) MajorBuilds.md:** `78737c4` on `docs/major-builds` → uat `3dd4ef0` (Vercel success). 11 major builds since go-live 26 Oct (feedback releases, 9L, security, frontend split, 10A–10O), migrations 019–026 table, PR #29–#53 timeline, still-to-come line; docs/index.html row.
 - ✅ **(2026-12-09) December changes page for Arun:** `11cea80` on `docs/december-changes` → uat `b5a89cc` (Vercel success). 9 releases 1–9 Dec as a route map, then users / admin / security / feedback / decisions (who + source) / DB 024–026 / what's next / all releases; phone + print friendly; private artifact https://claude.ai/artifact/PAyPoUQ1azw8kc6iCtNCMZ (not shared yet); docs/index.html row.
 - ✅ **(2026-12-09) schema-compare skill (backlog §4b #5):** `14da851` on `feat/schema-compare` → uat `3c8b2c3` (Vercel success). compare-schema-inventory.js rewritten: no args = newest UAT + prod export in `../json files` by generated_at (`--dir` / SCHEMA_JSON_DIR), plain-words report (only on UAT / only on prod / different with the differing lines), comment-only function differences ignored, missing table folded into one line, plain errors for Markdown / double-pasted / non-inventory files, >2 h gap warning; `npm run schema:compare`; `.claude/skills/schema-compare/SKILL.md`; database rule, prod-release, CLAUDE.md, backlog updated. Tested on 9 Dec, 20 Nov (wrapped) and 8 Dec UAT vs 29 Nov prod (3 tables + 2 functions + 2 changes found) + string-with-`--` case.
@@ -182,7 +190,7 @@
 | **Dev-tooling skills (backlog §4b)** | ✅ context-trim, ✅ schema-compare (uat `3c8b2c3`); 🔜 ui-shots next, then mockup → release-plan → stakeholder-update | `.claude/skills/`, `database/scripts/compare-schema-inventory.js`, `package.json` | to main with the next uat → main PR |
 | **context-trim (skill + one-off trim)** | ▶ Steps 2 + 3 DONE, on uat `fba13e9`; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
 | **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
-| **Release 10M — chat pop-up** | 🔜 NEXT; ⏳ Nagesh: mockup refresh? Batch 2 in? | — | ≈1½–2 days; frontend only; design agreed 2026-10-24 |
+| **Release 10M — chat pop-up + My Listings chat alerts** | ✅ On uat `21d868c` (2026-12-10); ⏳ Nagesh + Arun phone check → PR uat → main → smoke:prod | `public/index.html`, `public/css/app.css`, `public/js/{chat,listings,account,gallery,back,auth,core}.js`, `docs/mockups/10M/`, `docs/screenshots/10M/` | Frontend only, no DB, no cost; branch `feat/release-10m-chat-popup` pushed |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); 2026-12-09 schema-compare = MATCH apart from comments (now ignored); UAT comment-free re-run optional | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
 | **CLAUDE.md v6 (lean CLAUDE.md + rules + skills + hooks)** | ✅ On uat + 10K branch; ⏳ main with the next uat → main PR | CLAUDE.md, .claude/{settings.json,rules/,hooks/,skills/feedback-triage,skills/prod-release}, .gitignore, docs/technical/claude-md-v6-*.md | `9c07469` → uat `61054a9` → 10K `ee17728` (local) |
 | **Feedback change log (idea 2026-12-05)** | ⏸ PLACEHOLDER — decide later | `docs/technical/backlog.md` §2 | Options A (md log in git, recommended) / B (DB table + Admin UI) / C (A now, column later) |
@@ -197,12 +205,21 @@
 | **Release 10A — quick UX fixes** | ✅ LIVE 2026-11-15 (PR #38 `a392d9e`, smoke:prod 16/16); family check 6/6; ⏳ Nagesh phone check on www tomorrow | `public/js/{gallery,post,config,listings,auth}.js`, `public/css/app.css`, `public/index.html`, `public/admin.html`, `public/review.html`, `src/config/listingRules.js`, `src/routes/listings.js` | Next: PR uat → main + smoke:prod |
 | **Release 10B — view counts** | 🔨 built 2026-11-20, localhost 4/4 PASS; 021 on UAT only; ⏳ uat → prod DB → PR | `database/migrations/021-*`, `database/scripts/021-rollback.sql`, `src/routes/listings.js`, `public/js/{core,listings}.js`, `public/css/app.css`, `public/index.html`, `docs/screenshots/10B/` | Sellers exact from 1, buyers from 10+; owner views skipped |
 | **Release 10D — price filter (left panel, all categories)** | ⏳ placeholder (production user feedback 2026-11-16) | `docs/technical/backlog.md` | Not designed; order TBD by Nagesh + Arun |
-| **Chat pop-up window (Batch 3)** | ⏸ ON HOLD (Nagesh) — design agreed (centred), mockups in `docs/screenshots/session-9-chat-popup/` | — (branch `feat/chat-popup` local, no code) | Starts after Arun's listings; Batch 2 warning folds in |
+| **Chat pop-up window (Batch 3)** | ✅ Built as Release 10M (2026-12-10, see row above); old local branch `feat/chat-popup` (no code) can be deleted | — | Batch 2 pre-send prompt dropped by Nagesh 2026-12-10 |
 | Vercel function region → `sin1` (2026-10-05) | ⏸ Scheduled for later (Nagesh) | `vercel.json` (to change) | One line `"regions": ["sin1"]`; ₹0 on Hobby; test on a `fix/` branch → uat first |
 | Session 9C (WhatsApp OTP) | ⏸ Waiting on the MSG91 sample curl (authkey removed) | — | Then build the send/verify routes and wire the 9D OTP UI |
 ---
 
 ## 📂 Key Files Modified
+public/js/chat.js — 2026-12-10 (10M): chat pop-up window (openChat/minimiseChat/restoreChat/closeChat/viewChatListing, read marking, day chips, Enter/Shift+Enter, Esc), refreshConversations(), updateInboxBadge(), My Listings myChatAlert()/openListingChats().
+public/index.html — 2026-12-10 (10M): #chatWin + #chatPill markup, #inboxTitle id, ?v=10m* on app.css, core, auth, listings, chat, gallery, account, back.
+public/css/app.css — 2026-12-10 (10M): old #chatBox styles replaced by .cw-* window, .chat-pill, phone full-screen rules, .my-chat alert; bigger .cw-safe-btn.
+public/js/listings.js — 2026-12-10 (10M): #chatBox removed from the detail template; selListing/closeDetail no longer touch the chat; My Listings card alert slot (data-mychat).
+public/js/account.js — 2026-12-10 (10M): openConversationFromInbox → openChat only; new openConversationListing(conv) (old tab logic); Inbox sets teamUnread + updates alerts.
+public/js/gallery.js — 2026-12-10 (10M): startup conversations load = refreshConversations().
+public/js/back.js, auth.js, core.js — 2026-12-10 (10M): Back minimises the chat; sign-out + suspended sign-out close it; ST.chatMin/chatUnread/teamUnread.
+docs/mockups/10M/ — NEW 2026-12-10: clickable chat pop-up mockup + 1280/390 shots.
+docs/screenshots/10M/ — NEW 2026-12-10: before/after chat screenshots.
 docs/technical/MajorBuilds.md — NEW 2026-12-09: major builds since go-live, migrations 019–026, production PR timeline #29–#53.
 docs/technical/mapit-changes-december-2026.html — NEW 2026-12-09: December (1–9 Dec) changes page for Arun, standalone HTML.
 docs/index.html — 2026-12-09: rows for MajorBuilds.md and the December changes page.
@@ -363,6 +380,10 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⏳ (2026-12-10) 10M phone check on uat** by Nagesh + Arun (two accounts) before the uat → main PR; James could not open uat (Vercel login), only the deploy status is confirmed.
+- **ℹ️ (2026-12-10) 10M chat strip shows the app's short price (₹13K),** not ₹12,500 as in the mockup — same priceText() as pins and cards.
+- **ℹ️ (2026-12-10) A new conversation from a new buyer still doesn't appear live** (no Realtime on the conversation list); it shows on the next load / Inbox open — pre-existing, not in 10M.
+- **ℹ️ (2026-12-10) Local server still running on :3001** (10M code, background) — stop when done.
 - **⏳ (2026-12-09) Nagesh: share the December changes page with Arun** (private artifact https://claude.ai/artifact/PAyPoUQ1azw8kc6iCtNCMZ, or send the HTML file); James can't change who sees it.
 - **ℹ️ (2026-12-09) npm audit: 2 moderate left** (`minimatch` via nodemon, dev only). Revisit when nodemon ships a fixed release.
 - **⏳ (2026-12-09) Nagesh: commit his .env.example line** (`UAT_ADMIN_EMAIL=`, no value) — James can't read .env files.
@@ -684,6 +705,10 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-10, Nagesh) No "ask before sending" prompt in chat (Batch 2 dropped):** buyers/sellers should chat in MapIt and share contact details only when closing the deal; the existing note under a message with a phone number/link stays.
+- **(2026-12-10, Nagesh) Inbox stays as it is;** sellers also get "💬 N buyers · M new" on each My Listings card (one buyer → chat, several → picker).
+- **(2026-12-10, Nagesh) Mockup first for 10M** (refreshed in today's colours/logo), then build; rest of the October design kept (centred, minimise pill, phone full screen, no "usually replies" line).
+- **(2026-12-10, James) Chat window = one global component with its own state** (static markup, one Realtime channel opened/closed in one place); "View listing" and Back minimise rather than close; history is re-fetched on restore / new messages so messages count as read.
 - **(2026-12-09, James) Reports for Arun state facts from the log only:** decisions list who decided and where it is recorded, not reasons written from memory (first draft had invented reasons; replaced before publishing).
 - **(2026-12-09, Nagesh) MajorBuilds.md is the running reference of major builds since go-live** (docs/technical/), updated as major releases go live.
 - **(2026-12-09, Nagesh) Skills order: schema-compare before ui-shots** (quickest win; script already half done).
@@ -801,6 +826,14 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-10 10:33):**
+1. ⏳ Nagesh + Arun: phone check of 10M on uat.mapit.co.in (buyer + seller accounts).
+2. James: PR uat → main (10M + docs/tooling already on uat); schema:compare MATCH first; Nagesh merges; smoke:prod.
+3. After live: MajorBuilds.md row, feedback-log (B10, ER_13, ER_29, D7 → 10M), CONTEXT; delete old local `feat/chat-popup`.
+4. ⏳ Nagesh: share the December changes page with Arun; group B review → context-trim step 4.
+5. Posting wizard (+ 10E + V1), then 10L; ui-shots skill (the 10M headless check script is a starting point).
+6. ⏳ Nagesh: commit his .env.example line (`UAT_ADMIN_EMAIL=`); recreate ER_02.
 
 **⬅ NOW (2026-12-09 21:44):**
 1. ⏳ Nagesh: share the December changes page with Arun (artifact link or the HTML file).
