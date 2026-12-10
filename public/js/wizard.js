@@ -14,14 +14,44 @@
 
 const WZ_STEPS = ['What', 'Details & price', 'Photos & location', 'Preview'];
 const WZ_PREVIEW = WZ_STEPS.length, WZ_MAP = 3;   // screen numbers
-const WZ = { step: 1, max: 1, edit: false };
+const WZ = { step: 1, max: 1, edit: false, flag: 0 };
 
-function wzStart({ edit = false } = {}){
+// "Needs change" → the screen to open for the reviewer's reason (step 5, plan §4).
+// The page only gets the sentence (listings.rejection_reason = "<heading>: <label>[: note]"),
+// so the labels here must match src/config/reviewReasons.js (group 'change'). Gotcha: a
+// reworded label there falls back to Details (2) here, the same dependency reviewOutcome() has.
+const WZ_REASON_SCREEN = [
+  ["Photos don't match the item or category", 3],
+  ['Wrong category', 1],
+  ['Price missing or unrealistic', 2],
+  ['Location looks wrong', 3],
+  ['Phone number, email or links in the title or description', 2],
+  ['Details are incomplete or misleading', 2],
+];
+function wzReasonScreen(reason){
+  const hit = WZ_REASON_SCREEN.find(([label]) => reason.startsWith(label));
+  return hit ? hit[1] : 2;   // 'Other' and anything unknown: Details
+}
+
+// Post: screen 1. Edit (decision 1, Nagesh 2026-12-10): the Preview, so the seller sees
+// everything and taps Edit on the part to change. "Edit & resubmit" after a "Needs change":
+// the screen for the reason, with the team's note on that screen and on the Preview.
+function wzStart({ edit = false, outcome = null } = {}){
   WZ.edit = edit;
   WZ.max  = edit ? WZ_STEPS.length : 1;   // Edit: every step can be tapped
+  WZ.flag = outcome?.kind === 'change' ? wzReasonScreen(outcome.reason) : (outcome ? WZ_PREVIEW : 0);
   document.getElementById('wzTitle').firstChild.textContent = edit ? 'Edit listing on ' : 'Post a Listing on ';
+  const box = document.getElementById('wzChange');
+  box.innerHTML = outcome ? `<b>${outcome.kind === 'change' ? 'Change requested by our team' : 'Not approved by our team'}:</b> ${escHtml(outcome.reason || '')}` : '';
   wzOnFields();   // Post / Edit set Sell / Rent after the fields were drawn
-  wzGo(1);
+  wzGo(!edit ? 1 : (WZ.flag || WZ_PREVIEW));
+}
+
+// Edit: Next skips straight to the Preview ("Preview & resubmit"), unless a later
+// screen is not complete (e.g. the type was changed on screen 1): then it goes there.
+function wzFirstGap(from){
+  for(let k = from; k < WZ_PREVIEW; k++) if(wzCheck(k)) return k;
+  return 0;
 }
 
 function wzGo(n){
@@ -31,12 +61,13 @@ function wzGo(n){
   document.querySelectorAll('#postModal .wz-screen').forEach(s => s.classList.toggle('on', +s.dataset.wz === n));
   document.getElementById('wzBody').scrollTop = 0;
   wzClearErr();
+  document.getElementById('wzChange').classList.toggle('hide', !WZ.flag || (n !== WZ.flag && n !== WZ_PREVIEW));
   if(n === WZ_MAP){
     if(!_postPickerMap) initPostPickerMap();
     else setTimeout(() => {
       if(!_postPickerMap) return;
       _postPickerMap.invalidateSize();
-      if(_postPickerMarker) _postPickerMap.setView(_postPickerMarker.getLatLng(), Math.max(_postPickerMap.getZoom(), 15));
+      if(_postPickerMarker) _postPickerMap.setView(_postPickerMarker.getLatLng(), Math.max(_postPickerMap.getZoom(), 15), { animate: false });
     }, 0);
   }
   if(n === WZ_PREVIEW) wzRenderPreview();
@@ -51,7 +82,7 @@ function wzNext(){
       if(err.el.id === 'postCurPhotos') document.querySelector('#postCurPhotos .pcp-tile-add')?.classList.add('err');
       wzShowErr(err); return;
     }
-    wzGo(WZ.step + 1); return;
+    wzGo(WZ.edit ? (wzFirstGap(WZ.step + 1) || WZ_PREVIEW) : WZ.step + 1); return;
   }
   submitListing();
 }
@@ -82,7 +113,7 @@ function wzRenderFoot(){
   next.classList.toggle('go', last);
   next.textContent = last
     ? (WZ.edit ? 'Update & resubmit 🔄' : 'Submit for Review 🚀')
-    : `Next: ${WZ_STEPS[WZ.step]} →`;
+    : wzNextLabel();
   hint.textContent = last ? `Reviewed by our team, usually live within ${REVIEW_HOURS} hours.` : '';
   wzRefreshNext();
 }
@@ -92,10 +123,16 @@ function wzRenderFoot(){
 // a tap puts the red message under the field (a truly disabled button would do nothing,
 // and the seller would not know why). Called on every input/change in the form, and by
 // renderPostPhotos() and _placePostLocPin(), which change things without an input event.
+function wzNextLabel(){
+  if(!WZ.edit) return `Next: ${WZ_STEPS[WZ.step]} →`;
+  const gap = wzFirstGap(WZ.step + 1);
+  return gap ? `Next: ${WZ_STEPS[gap - 1]} →` : 'Preview & resubmit →';
+}
 function wzRefreshNext(){
   const next = document.getElementById('postSubmitBtn');
   if(!next || WZ.step === WZ_STEPS.length || next.disabled) return;   // last screen / submitting
   const err = wzCheck(WZ.step);
+  if(WZ.edit) next.textContent = wzNextLabel();   // a change on this screen can empty a later one
   next.classList.toggle('off', !!err);
   next.setAttribute('aria-disabled', err ? 'true' : 'false');
   document.getElementById('wzHint').textContent = err ? err.msg : '';
@@ -137,7 +174,7 @@ function wzRenderPreview(){
   const sel = document.getElementById('postLocation');
   const place = sel.value === '__manual__'
     ? (document.getElementById('postPickerAddr').textContent.replace(/^📍\s*/, '').trim() || 'Pin on the map')
-    : (sel.selectedOptions[0]?.textContent || '').replace(/\s*\(Active\)\s*$/, '').trim();
+    : (sel.selectedOptions[0]?.textContent || '').replace(/\s*\((Active|keep)\)\s*$/, '').trim();
   const nPh = l.photos.length;
   const row = (n, name, what) => `<button type="button" class="wz-pv-row" onclick="wzGo(${n})"><div><b>${name}</b><span>${escHtml(what)}</span></div><span class="ed">Edit</span></button>`;
   document.getElementById('wzPvRows').innerHTML =

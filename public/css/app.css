@@ -623,6 +623,9 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .wz-tx .tx-radio-lbl:has(input:checked){border-color:var(--orange);background:rgba(240,96,48,.08);}
 /* inline errors from Next (wzCheck) */
 .wz-err{font-size:13px;font-weight:600;color:var(--red);margin-top:6px;}
+/* 10P step 5: the reviewer's note on the flagged screen + the Preview (mockup state "edit") */
+.wz-change.hide{display:none;}
+.wz-change{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:2px solid var(--gold);background:#fff8e1;font-size:13.5px;line-height:1.4;}
 /* screen 3: price in words, photo tiles */
 .wz-box .price-words{font-size:15px;color:#0d9488;margin-top:6px;}
 .wz-box #postPhotosAdd{display:none;}

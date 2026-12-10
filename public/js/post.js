@@ -57,7 +57,8 @@ function _showChosenPostLoc(){
   if(!_postPickerMap || !v || v === '__manual__') return;   // manual: keep a pin the seller placed
   let o; try { o = JSON.parse(v); } catch(_){ return; }
   _placePostLocPin(o.lat, o.lng, { saved:true });
-  _postPickerMap.setView([o.lat, o.lng], 15);
+  // No animation: closing the form mid-zoom made Leaflet throw (_leaflet_pos on a removed map)
+  _postPickerMap.setView([o.lat, o.lng], 15, { animate:false });
   document.getElementById('postPickerAddr').textContent = '📍 ' + (o.label || 'Saved location');
   _setPostLocSrc('saved');
 }
@@ -332,6 +333,7 @@ async function editListing(id){
     if(ST.editingId !== id) return; // form was closed or switched meanwhile
     _editPhotos = (d.listing?.photos||[]).filter(p=>p.id && /^https:\/\//.test(p.public_url||''));
     renderPostPhotos();
+    if(WZ.step === WZ_PREVIEW) wzRenderPreview();   // 10P: Edit opens on the Preview before the photos arrive
   }).catch(()=>{});
 
   // Open the modal; wzStart() at the end sets the heading, steps and buttons
@@ -392,7 +394,9 @@ async function editListing(id){
   manualOpt.textContent = '📍 Pin on the map';
   sel.appendChild(manualOpt);
   toggleManualListingLoc();
-  wzStart({ edit:true });   // 10P: wizard.js
+  // 10P step 5: "Edit & resubmit" opens on the screen the reviewer flagged.
+  // My Listings has the status + reason; ST.listings (browse) only holds live ones.
+  wzStart({ edit:true, outcome: reviewOutcome((ST.myListings||[]).find(x=>x.id===id) || l) });
 }
 
 function updatePostSubcats(){
