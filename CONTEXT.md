@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-10 13:30 (UAE), checkpoint (**Release 10M LIVE:** PR #54 merged by Nagesh (`a442e9a`) after Nagesh + Arun phone check PASS; schema:compare MATCH; smoke:prod 17/17 before and after; www chat.js?v=10m2 = main. MajorBuilds.md §12 + feedback-log FB-2026-007..009 on `docs/10m-live`. Nonce-CSP explained (phased plan, decision pending). **Next: posting wizard (+10E + V1); Nagesh needs time for group B review.**)
+- **Last updated:** 2026-12-10 14:39 (UAE), checkpoint (**Posting wizard mockup rev 3 on `feat/posting-wizard`** (`7a6d127`, pushed; not merged to uat): 12 states, laptop 2 columns per screen / phone 1 column, price with K / Lakh / Crore in brackets, label follows Sell / Rent, every form screen fits without scrolling at 1280x800, 1366x768, 390x844, 390x664, 360x640 (only Preview scrolls on phones). Drafts 7 days. Private page https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC. **Next: Nagesh + Arun approve the mockup → James writes the build plan.**)
+- **Last updated (previous):** 2026-12-10 13:30 (UAE), checkpoint (**Release 10M LIVE:** PR #54 merged by Nagesh (`a442e9a`) after Nagesh + Arun phone check PASS; schema:compare MATCH; smoke:prod 17/17 before and after; www chat.js?v=10m2 = main. MajorBuilds.md §12 + feedback-log FB-2026-007..009 on `docs/10m-live`. Nonce-CSP explained (phased plan, decision pending). **Next: posting wizard (+10E + V1); Nagesh needs time for group B review.**)
 - **Last updated (previous):** 2026-12-10 10:33 (UAE), checkpoint (**Release 10M chat pop-up ON UAT** (merge `21d868c`, Vercel success): one global chat window (centred / phone full screen / minimise pill), My Listings chat alerts, Inbox opens the chat directly, bigger Safety tips; no ask-before-sending prompt (Nagesh). Headless 30/30 laptop + phone, uat:signout 18/18, uat:review 67/67. No DB. **Next: Nagesh + Arun phone check on uat → PR uat → main → smoke:prod.**)
 - **Last updated (previous):** 2026-12-09 21:44 (UAE), checkpoint (**Two reference docs on uat: docs/technical/MajorBuilds.md (11 major builds since go-live, migrations 019–026, PRs #29–#53; uat `3dd4ef0`) and the December changes page for Arun, docs/technical/mapit-changes-december-2026.html (1–9 Dec, grouped by who it helps; uat `b5a89cc`; also a private artifact https://claude.ai/artifact/PAyPoUQ1azw8kc6iCtNCMZ). Docs only, Vercel success. Next: Nagesh shares the page with Arun; ui-shots skill; step 4 after group B.**)
 - **Last updated (previous):** 2026-12-09 21:18 (UAE), checkpoint (**schema-compare skill DONE and on uat (merge `3c8b2c3`, Vercel success): `npm run schema:compare` picks the newest UAT + prod export, plain-words report, comment-only function differences ignored. 9 Dec exports ✅ MATCH (apart from the known email_registered() comments). No app or DB change. Next: ui-shots skill; step 4 Open Issues after Nagesh's group B review; 10M (⏳ 2 answers).**)
@@ -29,6 +30,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-10 14:39) — Posting wizard: mockup rev 3 ready for approval** on `feat/posting-wizard` (`7a6d127`, pushed; docs only, not merged to uat). Private page https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC (not shared yet). Nagesh decided: drafts 7 days, laptop = two columns per screen. ⏳ Nagesh + Arun approve → James writes the build plan (files, steps, tests) → Nagesh OK → code (Release A: wizard, frontend only). Release B (10E + V1) waits for the min/max limits.
 
 **NOW (2026-12-10 13:30) — Release 10M LIVE** (PR #54, `a442e9a`, merged 09:17 UTC by Nagesh). Post-release docs on `docs/10m-live` (MajorBuilds.md §12 + timeline, feedback-log FB-2026-007..009). Next build: **posting wizard (+ 10E + V1)** — start with the plan/mockup step before code. Nagesh needs time for the context-trim group B review (step 4 waits).
 
@@ -53,6 +56,10 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-10) Posting wizard mockup** `docs/mockups/wizard/posting-wizard.html` + `<state>-{1280,390}.png` (12 states: s1, s2, s2big, s3, s3sell, s3err, s4, s5, sent, draft, leave, edit); commits `76c8c64`, `5330f1e`, rev 2 `ed6a497`, rev 3 `7a6d127` on `feat/posting-wizard` (pushed); docs/index.html row; private artifact https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC.
+- ✅ **(2026-12-10) Wizard rev 2 (Nagesh):** price shows full figure + (K / Lakh / Crore), e.g. ₹ 28,000 (28K) per month, ₹ 1,25,00,000 (1.25 Crore); label Rent per month (₹) / Total price (₹) (PG keeps Monthly Rent per Bed); compact What + Details screens; scroll check at 5 sizes = every form screen fits, Preview scrolls on phones only (agreed 14 Nov).
+- ✅ **(2026-12-10) Wizard rev 3 (Nagesh):** laptop two columns per screen (Details: fields | title + description; Price & photos: price | photos; Location: controls | map; Preview: photo + map | text); window 900 px; phones unchanged; still no scroll at all 5 sizes.
+- ✅ **(2026-12-10) Release 10M docs on uat:** `docs/10m-live` `b4b2191` fast-forwarded into uat (uat now also holds the PR #54 merge commit).
 - ✅ **(2026-12-10) Release 10M LIVE:** Nagesh + Arun phone check on uat PASS → schema:compare ✅ MATCH (9 Dec exports) → smoke:prod baseline 17/17 → PR #54 uat → main (James opened, Nagesh merged, `a442e9a`) → Vercel success → smoke:prod 17/17 → www serves `js/chat.js?v=10m2` identical to main, `#chatWin` present. No DB, no `src/` change. Also carried context-trim, schema-compare, MajorBuilds.md, December page, checkpoints.
 - ✅ **(2026-12-10) Post-release docs** on `docs/10m-live` (from main): MajorBuilds.md §12 Chat pop-up + #54 timeline row + "Still to come"; feedback-log FB-2026-007 (B10/ER_13), 008 (ER_29), 009 (D7) → 10M.
 - ✅ **(2026-12-10) Nonce-based CSP explained to Nagesh:** today script-src + script-src-attr allow 'unsafe-inline'; inline counts index 129 on*= / 121 style=, admin 41/54 (+1 inline script), review 26/11 (+1), user-guide 3/2 (+1), JS templates 58/63. Proposal: scripts only (keep style 'unsafe-inline'), move the 3 inline scripts to files (no nonce needed), event delegation with data-action, phases: Report-Only + /api/csp-report → convert page by page (user-guide → review → admin → index) → enforce. ~2–3 days, no cost; suggested after the posting wizard. Decision pending (Nagesh + Arun).
@@ -196,6 +203,8 @@
 | **Dev-tooling skills (backlog §4b)** | ✅ context-trim, ✅ schema-compare (uat `3c8b2c3`); 🔜 ui-shots next, then mockup → release-plan → stakeholder-update | `.claude/skills/`, `database/scripts/compare-schema-inventory.js`, `package.json` | to main with the next uat → main PR |
 | **context-trim (skill + one-off trim)** | ▶ Steps 2 + 3 DONE, on uat `fba13e9`; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
 | **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
+| **Posting wizard — Release A (wizard, frontend only)** | ▶ Mockup rev 3 done; ⏳ Nagesh + Arun approval → build plan | `docs/mockups/wizard/`, `docs/index.html` | Branch `feat/posting-wizard` (pushed, docs only so far); new code will go in its own `public/js/` file; no DB, no cost |
+| **Release 10E + V1 (form tweaks + validation)** | ⏳ waits for min/max limits from Nagesh + Arun | — | Price label Sell/Rent now done inside the wizard |
 | **Release 10M — chat pop-up + My Listings chat alerts** | ✅ LIVE 2026-12-10 (PR #54 `a442e9a`, smoke:prod 17/17) | `public/index.html`, `public/css/app.css`, `public/js/{chat,listings,account,gallery,back,auth,core}.js`, `docs/mockups/10M/`, `docs/screenshots/10M/` | Frontend only, no DB, no cost; branch `feat/release-10m-chat-popup` pushed |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); 2026-12-09 schema-compare = MATCH apart from comments (now ignored); UAT comment-free re-run optional | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
 | **CLAUDE.md v6 (lean CLAUDE.md + rules + skills + hooks)** | ✅ On uat + 10K branch; ⏳ main with the next uat → main PR | CLAUDE.md, .claude/{settings.json,rules/,hooks/,skills/feedback-triage,skills/prod-release}, .gitignore, docs/technical/claude-md-v6-*.md | `9c07469` → uat `61054a9` → 10K `ee17728` (local) |
@@ -217,6 +226,10 @@
 ---
 
 ## 📂 Key Files Modified
+docs/mockups/wizard/posting-wizard.html — 2026-12-10: standalone wizard mockup (rev 3), 12 states, ?state=<id>&shot=1; shots <state>-1280.png / <state>-390.png beside it.
+docs/technical/MajorBuilds.md — 2026-12-10: §12 Chat pop-up (10M), #54 timeline row, Still to come (at 10 Dec).
+docs/technical/feedback-log.md — 2026-12-10: FB-2026-007 (B10/ER_13), 008 (ER_29), 009 (D7) → 10M live.
+docs/index.html — 2026-12-10: wizard mockup row.
 public/js/chat.js — 2026-12-10 (10M): chat pop-up window (openChat/minimiseChat/restoreChat/closeChat/viewChatListing, read marking, day chips, Enter/Shift+Enter, Esc), refreshConversations(), updateInboxBadge(), My Listings myChatAlert()/openListingChats().
 public/index.html — 2026-12-10 (10M): #chatWin + #chatPill markup, #inboxTitle id, ?v=10m* on app.css, core, auth, listings, chat, gallery, account, back.
 public/css/app.css — 2026-12-10 (10M): old #chatBox styles replaced by .cw-* window, .chat-pill, phone full-screen rules, .my-chat alert; bigger .cw-safe-btn.
@@ -386,6 +399,9 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🐛 Open Issues / Blockers
+- **⏳ (2026-12-10) Wizard mockup approval** by Nagesh + Arun (https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC, private until Nagesh shares).
+- **ℹ️ (2026-12-10) Port 3001 still LISTENING (PID 20680)** — local node server from an earlier session; stop it when not needed.
+- **ℹ️ (2026-12-10) Headless Chrome window can't go below ~500 px wide:** phone shots need CDP Emulation.setDeviceMetricsOverride (scratchpad wizard-shots.js pattern), not --window-size. Also a flex-column body hides overflow by shrinking children → set flex-shrink:0 before measuring scroll.
 - **⏳ (2026-12-10) 10M phone check on uat** by Nagesh + Arun (two accounts) before the uat → main PR; James could not open uat (Vercel login), only the deploy status is confirmed.
 - **ℹ️ (2026-12-10) 10M chat strip shows the app's short price (₹13K),** not ₹12,500 as in the mockup — same priceText() as pins and cards.
 - **ℹ️ (2026-12-10) A new conversation from a new buyer still doesn't appear live** (no Realtime on the conversation list); it shows on the next load / Inbox open — pre-existing, not in 10M.
@@ -711,6 +727,12 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-10, Nagesh) Wizard drafts kept 7 days** per account per device (text only, no photos), then dropped silently.
+- **(2026-12-10, Nagesh) Wizard on a laptop = two columns per screen;** phone = one column. Details fields 2 columns inside the left half (3 columns in rev 2 replaced).
+- **(2026-12-10, Nagesh) Price shown as full figure + short form in brackets (K / Lakh / Crore);** price label follows Sell / Rent (Rent per month (₹) / Total price (₹)); fit every screen without scrolling while keeping readable fonts.
+- **(2026-12-10, James) Wizard splits into Release A (wizard, frontend only) and Release B (10E + V1, server validation)** so the wizard isn't blocked by the V1 numbers; stepper over ONE form keeping existing field IDs (save/edit/auto-title/Write it for me unchanged); inputs stay 16 px (iPhone Safari zooms smaller inputs).
+- **(2026-12-10, James) Wizard design follows today's rules, not the Nov brief:** no contact choice (chat only, 24 Oct), photo optional for Plots + PG, 4-hour review; Preview may scroll on phones (Arun 14 Nov).
+- **(2026-12-10, James) Nonce-CSP proposal:** scripts only, event delegation (data-action), Report-Only first, page by page; suggested after the wizard. Decision pending (Nagesh + Arun).
 - **(2026-12-10, Nagesh) No "ask before sending" prompt in chat (Batch 2 dropped):** buyers/sellers should chat in MapIt and share contact details only when closing the deal; the existing note under a message with a phone number/link stays.
 - **(2026-12-10, Nagesh) Inbox stays as it is;** sellers also get "💬 N buyers · M new" on each My Listings card (one buyer → chat, several → picker).
 - **(2026-12-10, Nagesh) Mockup first for 10M** (refreshed in today's colours/logo), then build; rest of the October design kept (centred, minimise pill, phone full screen, no "usually replies" line).
@@ -832,6 +854,13 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-10 14:39):**
+1. ⏳ Nagesh + Arun: approve the wizard mockup (https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC; Nagesh shares the page with Arun).
+2. James: build plan for Release A (wizard.js, markup, draft 7 days, back.js steps, Needs-change deep link, tests: headless laptop + phone, no-scroll check, uat:review) → Nagesh OK → code.
+3. ⏳ Nagesh + Arun: V1 min/max limits → Release B (10E + V1).
+4. ⏳ Nagesh (needs time): group B of docs/technical/context-trim-open-issues-review.md → context-trim step 4.
+5. ⏳ Nagesh: share December changes page with Arun; decide nonce-CSP; commit .env.example line; recreate ER_02. Delete old local `feat/chat-popup`.
 
 **⬅ NOW (2026-12-10 13:30):**
 1. James: push `docs/10m-live` → merge into uat (and main gets it with the next release); merge main back into uat so uat has the PR #54 merge commit; delete old local `feat/chat-popup`.
