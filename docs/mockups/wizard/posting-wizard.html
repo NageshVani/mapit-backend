@@ -167,6 +167,20 @@ h3{font-size:18px;line-height:1.25;}
 .sheet-c .dr span{font-size:13px;color:var(--muted);}
 .sheet-c .b{display:block;margin-top:8px;}
 
+/* ── laptop: two columns per screen (Nagesh 2026-12-10) ──
+   Details: fields | title + description · Price & photos: price | photos · Location: controls | map */
+.wz{width:900px;}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;flex:1 0 auto;}
+.col{display:flex;flex-direction:column;}
+.col>*{flex-shrink:0;}
+.two .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.col>.in.ta{flex:1 0 84px;height:auto;}
+.col>.pmap{flex:1 0 auto;margin-top:9px;}
+.two .locrow{grid-template-columns:minmax(0,1fr);margin-top:9px;}
+.two .addr{margin-top:10px;}
+.two .photos{grid-template-columns:repeat(3,minmax(0,1fr));}
+.two .ph-lbl{margin-top:9px;}
+
 /* ── phone (up to 600 wide): full screen, sticky header + footer ── */
 @media (max-width:600px){
   #sb,#hdr{display:none;}
@@ -207,6 +221,16 @@ h3{font-size:18px;line-height:1.25;}
   .pv-ph{height:170px;}
   .pv-r .pv-sec:first-child{border-top:1px solid var(--border);}
   .hide-phone{display:none;}
+  /* one column again; the map moves under the search row, as before */
+  .two{display:flex;flex-direction:column;}
+  .col{display:contents;}
+  .col>.in.ta{flex:none;height:84px;}
+  .two .locrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:0;}
+  .col>.pmap{order:1;flex:1 0 auto;margin-top:8px;}
+  .two .addr{order:2;margin-top:6px;}
+  .two .tog{order:3;}
+  .two .photos{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .two .ph-lbl{margin-top:12px;}
 }
 /* short phones (e.g. 360x640 with browser bars): drop the one-line hint under each heading */
 @media (max-width:600px) and (max-height:700px){ .sub{display:none;} h3{margin-bottom:2px;} }
@@ -285,55 +309,73 @@ s1:()=>wz(hd(0)+`<div class="wz-bd">
 
 s2:()=>wz(hd(1)+`<div class="wz-bd">
   <h3>Apartment details</h3><div class="sub">Fields marked ★ go into the title.</div>
+  <div class="two"><div class="col">
   <div class="grid">
    ${fld('BHK ★','2 BHK',{sel:1})}${fld('Carpet Area (sq ft) ★','1,050')}${fld('Facing ★','East',{sel:1})}
    ${fld('Age of Building (years) ★','6')}${fld('Floor Number','3')}${fld('Total No. of Floors','12')}
   </div>
+  </div><div class="col">
   ${titleDesc('2BHK Apartment, 3rd Floor, East-Facing – Koramangala','Bright east-facing 2BHK on the 3rd floor of a 12-floor society. Lift, covered parking and 24-hour security. Walk to Forum Mall.')}
+  </div></div>
   </div>`+ft('Next: Price & photos →')),
 
 s2big:()=>wz(hd(1)+`<div class="wz-bd">
   <h3>Office Space details</h3><div class="sub">Fields marked ★ go into the title.</div>
+  <div class="two"><div class="col">
   <div class="grid">
    ${fld('Carpet Area (sq ft) ★','2,400')}${fld('Super Built-up (sq ft)','3,100')}${fld('Furnishing Status ★','Plug-and-Play',{sel:1})}
    ${fld('Floor Number','5')}${fld('Facing','North-East',{sel:1})}${fld('Age of Building (years)','4')}
   </div>
   <div class="lbl">Other Essentials</div><div class="in">2 Washrooms, AC, Lift, Covered Parking</div>
+  </div><div class="col">
   ${titleDesc('Plug-and-Play Office, 2,400 sq ft – Koramangala','Ready office on the 5th floor with 30 workstations, 2 cabins and a meeting room. Power backup and covered parking.')}
+  </div></div>
   </div>`+ft('Next: Price & photos →')),
 
 s3:()=>wz(hd(2)+`<div class="wz-bd">
   <h3>Price &amp; photos</h3><div class="sub">Listings with clear photos get more chats.</div>
+  <div class="two"><div class="col">
   ${priceBlock(28000,true)}
   <div class="note">The label follows Sell / Rent from step 1.</div>
-  <div class="lbl" style="margin-top:12px">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
+  </div><div class="col">
+  <div class="lbl ph-lbl">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
   ${photos(3)}
   <div class="note">Photos are checked and cleaned on upload (location data removed).</div>
+  </div></div>
   </div>`+ft('Next: Location →')),
 
 s3sell:()=>wz(hd(2)+`<div class="wz-bd">
   <h3>Price &amp; photos</h3><div class="sub">Listings with clear photos get more chats.</div>
+  <div class="two"><div class="col">
   ${priceBlock(12500000,false)}
   <div class="note">The label follows Sell / Rent from step 1.</div>
-  <div class="lbl" style="margin-top:12px">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
+  </div><div class="col">
+  <div class="lbl ph-lbl">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
   ${photos(3)}
   <div class="note">Photos are checked and cleaned on upload (location data removed).</div>
+  </div></div>
   </div>`+ft('Next: Location →')),
 
 s3err:()=>wz(hd(2)+`<div class="wz-bd">
   <h3>Price &amp; photos</h3><div class="sub">Listings with clear photos get more chats.</div>
+  <div class="two"><div class="col">
   ${priceBlock(28000,true)}
-  <div class="lbl" style="margin-top:12px">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
+  </div><div class="col">
+  <div class="lbl ph-lbl">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
   ${photos(0)}
   <div class="err-t">Add at least 1 photo to continue (only Plots and PG can skip photos).</div>
+  </div></div>
   </div>`+ft('Next: Location →',{off:true,hint:'Add at least 1 photo to continue',warn:true})),
 
 s4:()=>wz(hd(3)+`<div class="wz-bd">
   <h3>Where is it?</h3><div class="sub">Drop the pin on the building.</div>
+  <div class="two"><div class="col">
   <div class="locrow"><div class="geo">📍 Use my current location</div><div class="in sel">🏠 Home – Koramangala</div><div class="in ph">🔍 Search area…</div></div>
-  <div class="pmap bgmap"><div class="hint">👆 Tap the map to move the pin</div><div class="pin"></div><div class="zoom"><div>+</div><div>−</div></div></div>
   <div class="addr">📍 5th Block, Koramangala, Bengaluru</div>
   <div class="tog"><div class="sw"></div><div><b>Show my exact pin to buyers</b><div class="note">Off: buyers see an area of about 150–400 m, not your door.</div></div></div>
+  </div><div class="col">
+  <div class="pmap bgmap"><div class="hint">👆 Tap the map to move the pin</div><div class="pin"></div><div class="zoom"><div>+</div><div>−</div></div></div>
+  </div></div>
   </div>`+ft('Next: Preview →')),
 
 s5:()=>wz(hd(4)+`<div class="wz-bd">
@@ -373,9 +415,12 @@ leave:()=>wz(hd(0)+`<div class="wz-bd"><h3>What are you listing?</h3></div>`)+`<
 edit:()=>wz(hd(2,{tap:1,title:'Edit listing',cnt:'Tap any step'})+`<div class="wz-bd">
   <div class="box info"><b>Change requested by our team:</b> Price missing or unrealistic.<br><span style="color:var(--muted)">"Rent looks like a sale price, please check."</span></div>
   <h3>Price &amp; photos</h3>
+  <div class="two"><div class="col">
   ${priceBlock(2800000,true,true)}
-  <div class="lbl" style="margin-top:12px">Photos</div>
+  </div><div class="col">
+  <div class="lbl ph-lbl">Photos</div>
   ${photos(2)}
+  </div></div>
   </div>`+ft('Preview &amp; resubmit →',{hint:'Opened on the screen that needs the change.'})),
 };
 
