@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapIt mockup: posting wizard</title>
+<!-- Posting wizard mockup (2026-12-10). Standalone, no API, no app code. Open in a browser;
+     the bar at the top switches states. ?state=<id>&shot=1 hides the bar for screenshots.
+     Design follows docs/business/posting-wizard-brief.html (answers 14 Nov), updated for
+     10K / 10M / 10N: no contact choice (chat only), photo optional for Plots + PG, 4-hour review. -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#F7F9FC;--panel:#FFFFFF;--card:#F0F3F8;--card2:#E3E8F0;
+  --orange:#F06030;--orange2:#FF7A50;--orange-l:#FFF4EF;--green:#16a34a;--green-l:#F0FDF4;
+  --teal:#0d9488;--red:#dc2626;--yellow:#b45309;--yellow-l:#FFFBEB;
+  --text:#111827;--muted:#5F6773;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background:var(--ink);color:var(--text);font-size:15px;}
+
+/* ── mockup state bar (not part of the design) ── */
+#mk{position:fixed;top:0;left:0;right:0;z-index:5000;background:#111827;color:#fff;display:flex;gap:6px;align-items:center;padding:6px 10px;font-size:12px;overflow-x:auto;white-space:nowrap;}
+#mk b{margin-right:6px;}
+#mk button{background:#374151;color:#fff;border:none;border-radius:12px;padding:4px 10px;font:inherit;cursor:pointer;}
+#mk button.on{background:var(--orange);}
+body.shot #mk{display:none;}
+body:not(.shot) #app{top:34px;}
+
+/* ── app shell behind the wizard (simplified) ── */
+#app{position:absolute;inset:0;display:flex;flex-direction:column;}
+#hdr{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo{font-family:'Playfair Display',serif;font-size:24px;}
+.logo em{font-style:normal;color:var(--orange);}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.hdr-post{background:var(--orange);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px;}
+.av{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+#main{flex:1;display:flex;min-height:0;}
+#sb{width:380px;background:var(--panel);border-right:1px solid var(--border);}
+.bgmap,#map{background:
+  linear-gradient(90deg,rgba(255,255,255,.6) 2px,transparent 2px) 0 0/90px 90px,
+  linear-gradient(rgba(255,255,255,.6) 2px,transparent 2px) 0 0/90px 90px,
+  linear-gradient(135deg,#e9efe4,#efe9dd 45%,#e4ecf2);}
+#map{flex:1;position:relative;}
+
+/* ── wizard window ── */
+#dim{position:absolute;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:50;}
+.wz{width:600px;max-height:calc(100% - 40px);height:720px;background:var(--panel);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;}
+.wz.wide{width:760px;}
+.wz-hd{padding:14px 18px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.wz-top{display:flex;align-items:center;gap:10px;}
+.wz-title{font-weight:700;font-size:17px;}
+.wz-title em{font-style:normal;color:var(--orange);font-family:'Playfair Display',serif;}
+.wz-cnt{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600;}
+.wz-x{font-size:18px;color:var(--muted);width:30px;text-align:center;}
+.wz-back{font-size:20px;color:var(--text);width:26px;display:none;}
+.steps{display:flex;gap:4px;margin-top:12px;}
+.st{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);}
+.st i{display:block;height:5px;border-radius:3px;background:var(--card2);margin-bottom:5px;}
+.st.done i{background:var(--orange2);opacity:.55;}
+.st.on i{background:var(--orange);}
+.st.on{color:var(--orange);}
+.st.done{color:var(--text);}
+.st.tap{text-decoration:underline dotted;text-underline-offset:3px;}
+.wz-bd{flex:1;overflow:auto;padding:18px;}
+.wz-ft{flex-shrink:0;border-top:1px solid var(--border);padding:12px 18px;display:flex;gap:10px;align-items:center;background:#fff;}
+.b{border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;text-align:center;}
+.b-sec{background:var(--card);color:var(--text);}
+.b-pri{background:var(--orange);color:#fff;flex:1;}
+.b-pri.off{background:#F5B9A5;}
+.b-go{background:var(--green);color:#fff;flex:1;}
+.ft-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:-4px;padding:0 18px 10px;background:#fff;flex-shrink:0;}
+.ft-hint.warn{color:var(--red);font-weight:600;}
+
+h3{font-size:19px;margin-bottom:4px;}
+.sub{font-size:13.5px;color:var(--muted);margin-bottom:16px;}
+.lbl{font-size:13px;font-weight:600;margin:14px 0 6px;display:flex;align-items:center;gap:8px;}
+.lbl .opt{font-weight:400;color:var(--muted);}
+.lbl .sg{margin-left:auto;font-size:12px;font-weight:600;color:var(--orange);background:var(--orange-l);border-radius:12px;padding:3px 10px;}
+.in{border:1.5px solid var(--border2);border-radius:10px;padding:11px 12px;font-size:15px;background:#fff;min-height:44px;display:flex;align-items:center;}
+.in.ph{color:#9CA3AF;}
+.in.sel::after{content:'▾';margin-left:auto;color:var(--muted);}
+.in.err{border-color:var(--red);}
+.in.ta{min-height:96px;align-items:flex-start;line-height:1.45;font-size:14px;}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.cat{border:2px solid var(--border2);border-radius:14px;padding:14px 8px;text-align:center;font-weight:600;font-size:14px;}
+.cat span{display:block;font-size:30px;margin-bottom:4px;}
+.cat.on{border-color:var(--orange);background:var(--orange-l);color:var(--orange);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{border:1.5px solid var(--border2);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:500;}
+.chip.on{border-color:var(--orange);background:var(--orange);color:#fff;font-weight:600;}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;}
+.seg div{flex:1;text-align:center;padding:10px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);}
+.seg div.on{background:#fff;color:var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.12);}
+.note{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45;}
+.words{font-size:14px;font-weight:700;color:var(--teal);margin-top:6px;}
+.err-t{font-size:12.5px;color:var(--red);font-weight:600;margin-top:6px;}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.ph-t{aspect-ratio:1;border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center;font-size:34px;}
+.ph-t.p1{background:linear-gradient(135deg,#c7d2fe,#e0e7ff);}
+.ph-t.p2{background:linear-gradient(135deg,#fde68a,#fef3c7);}
+.ph-t.p3{background:linear-gradient(135deg,#bbf7d0,#dcfce7);}
+.ph-t .x{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.ph-t .cov{position:absolute;left:6px;bottom:6px;background:var(--orange);color:#fff;font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 7px;}
+.ph-add{aspect-ratio:1;border:2px dashed var(--border2);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--orange);gap:2px;}
+.ph-add span{font-size:26px;}
+.ph-add.err{border-color:var(--red);}
+.geo{border:1.5px solid var(--orange);color:var(--orange);background:var(--orange-l);border-radius:10px;padding:11px;text-align:center;font-weight:700;font-size:14px;}
+.or{text-align:center;font-size:12px;color:var(--muted);margin:10px 0;}
+.pmap{height:230px;border-radius:12px;border:2px solid var(--orange);position:relative;margin-top:10px;overflow:hidden;}
+.pmap .pin{position:absolute;left:50%;top:46%;width:30px;height:30px;margin:-30px 0 0 -15px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.pmap .hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.15);white-space:nowrap;}
+.pmap .zoom{position:absolute;right:8px;bottom:8px;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:16px;}
+.pmap .zoom div{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border);}
+.addr{font-size:13px;color:var(--text);margin-top:8px;font-weight:500;}
+.tog{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--border2);border-radius:12px;padding:12px;margin-top:14px;}
+.sw{width:42px;height:24px;border-radius:12px;background:var(--card2);position:relative;flex-shrink:0;margin-top:2px;}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.tog b{font-size:14px;}
+.box{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-bottom:14px;}
+.box.info{background:var(--orange-l);border-left:4px solid var(--orange);}
+.box.warn{background:var(--yellow-l);border-left:4px solid var(--yellow);}
+
+/* preview */
+.pv-tag{display:inline-block;background:var(--card);border-radius:12px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px;}
+.pv{border:1.5px solid var(--border2);border-radius:14px;overflow:hidden;}
+.pv-ph{height:210px;background:linear-gradient(135deg,#c7d2fe,#e0e7ff);display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;}
+.pv-ph .n{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:10px;padding:2px 9px;}
+.pv-sec{padding:12px 14px;border-top:1px solid var(--border);position:relative;}
+.pv-sec:first-of-type{border-top:none;}
+.ed{position:absolute;top:10px;right:12px;font-size:12.5px;font-weight:700;color:var(--orange);}
+.pv-t{font-size:18px;font-weight:700;line-height:1.25;padding-right:52px;}
+.pv-p{font-size:20px;font-weight:700;color:var(--orange);margin-top:4px;}
+.pv-p small{font-size:13px;color:var(--muted);font-weight:500;}
+.pv-k{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13.5px;padding-right:52px;}
+.pv-k span{color:var(--muted);}
+.pv-d{font-size:13.5px;color:var(--muted);line-height:1.5;padding-right:52px;}
+.pv-m{height:110px;border-radius:10px;margin-top:8px;position:relative;}
+.pv-m .circ{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:rgba(240,96,48,.18);border:2px solid rgba(240,96,48,.6);}
+.pv-h{font-size:13px;font-weight:700;margin-bottom:6px;}
+.pv-row{display:flex;gap:10px;}
+.pv-row .pv-ph{flex:1;}
+
+/* sent + draft */
+.sentbox{text-align:center;padding:40px 10px;}
+.sentbox .ic{width:84px;height:84px;border-radius:50%;background:var(--green-l);color:var(--green);font-size:44px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.sentbox h3{font-size:22px;}
+.sentbox p{color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:8px;}
+.sentbox .b{margin-top:14px;display:block;}
+.sheet{position:absolute;inset:0;background:rgba(17,24,39,.5);display:flex;align-items:center;justify-content:center;z-index:60;}
+.sheet-c{width:420px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35);}
+.sheet-c h3{font-size:19px;}
+.sheet-c p{font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0 14px;}
+.sheet-c .dr{background:var(--card);border-radius:12px;padding:12px;font-size:14px;margin-bottom:14px;}
+.sheet-c .dr b{display:block;}
+.sheet-c .dr span{font-size:12.5px;color:var(--muted);}
+.sheet-c .b{display:block;margin-top:8px;}
+
+/* ── phone (390 wide): full screen, sticky header + footer ── */
+@media (max-width:600px){
+  #sb{display:none;}
+  #hdr{display:none;}
+  #dim{background:none;align-items:stretch;}
+  .wz,.wz.wide{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;}
+  .wz-hd{padding:12px 14px 9px;}
+  .wz-back{display:block;}
+  .wz-x{display:none;}
+  .wz-title{font-size:16px;}
+  .wz-bd{padding:14px;}
+  .wz-ft{padding:10px 14px;}
+  .st{font-size:10.5px;}
+  h3{font-size:18px;}
+  .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .photos{grid-template-columns:repeat(3,1fr);}
+  .sheet{align-items:flex-end;}
+  .sheet-c{width:100%;border-radius:18px 18px 0 0;}
+  .pv-ph{height:190px;}
+}
+</style>
+</head>
+<body>
+<div id="mk"><b>Posting wizard mockup</b></div>
+<div id="app">
+  <div id="hdr"><div class="logo">📍 Map<em>It</em></div><div class="hdr-r"><div class="hdr-post">+ Post a Listing</div><div class="av">N</div></div></div>
+  <div id="main"><div id="sb"></div><div id="map"></div></div>
+  <div id="dim"></div>
+</div>
+<script>
+const STEPS=['What','Details','Price & photos','Location','Preview'];
+const STATES=[
+  ['s1','1 What'],['s2','2 Details'],['s3','3 Price & photos'],['s3err','3 missing photo'],
+  ['s4','4 Location'],['s5','5 Preview'],['sent','Sent'],['draft','Draft restore'],
+  ['leave','Back on screen 1'],['edit','Edit: Needs change'],
+];
+function hd(step,opts={}){
+  const s=STEPS.map((n,i)=>{
+    const c=i===step?'on':((i<step||opts.tap)?'done':'');
+    return `<div class="st ${c} ${opts.tap?'tap':''}"><i></i>${n}</div>`;}).join('');
+  return `<div class="wz-hd"><div class="wz-top"><div class="wz-back">←</div>
+    <div class="wz-title">${opts.title||'Post a Listing on <em>MapIt</em>'}</div>
+    <div class="wz-cnt">Step ${step+1} of 5</div><div class="wz-x">✕</div></div>
+    <div class="steps">${s}</div></div>`;
+}
+function ft(next,opts={}){
+  return `<div class="wz-ft">${opts.noBack?'':'<div class="b b-sec">← Back</div>'}
+    <div class="b ${opts.cls||'b-pri'} ${opts.off?'off':''}">${next}</div></div>
+    ${opts.hint?`<div class="ft-hint ${opts.warn?'warn':''}">${opts.hint}</div>`:''}`;
+}
+const wz=(inner,wide)=>`<div class="wz ${wide?'wide':''}">${inner}</div>`;
+
+const V={
+s1:()=>wz(hd(0)+`<div class="wz-bd">
+  <h3>What are you listing?</h3><div class="sub">This decides which questions come next.</div>
+  <div class="cats"><div class="cat on"><span>🏠</span>Real Estate</div><div class="cat"><span>🚗</span>Vehicles</div><div class="cat"><span>🏡</span>Household</div></div>
+  <div class="lbl">Type</div>
+  <div class="chips"><div class="chip">🏗 Plots</div><div class="chip">🏠 Individual House</div><div class="chip">🏢 Builder Flat</div><div class="chip on">🏢 Apartment</div><div class="chip">🏬 Commercial Building</div><div class="chip">💼 Office Space</div><div class="chip">🛏️ PG</div></div>
+  <div class="lbl">Sell or Rent?</div>
+  <div class="seg"><div class="on">Rent</div><div>Sell</div></div>
+  </div>`+ft('Next: Details →',{noBack:true})),
+
+s2:()=>wz(hd(1)+`<div class="wz-bd">
+  <h3>Apartment details</h3><div class="sub">Fields marked ★ go into the title and help buyers find you.</div>
+  <div class="grid2">
+   <div><div class="lbl">BHK ★</div><div class="in sel">2 BHK</div></div>
+   <div><div class="lbl">Carpet Area (sq ft) ★</div><div class="in">1,050</div></div>
+   <div><div class="lbl">Facing ★</div><div class="in sel">East</div></div>
+   <div><div class="lbl">Age of Building (years) ★</div><div class="in">6</div></div>
+   <div><div class="lbl">Floor Number</div><div class="in">3</div></div>
+   <div><div class="lbl">Total No. of Floors</div><div class="in">12</div></div>
+  </div>
+  <div class="lbl">Title <span class="opt">(max 80)</span><span class="sg">✨ Suggest</span></div>
+  <div class="in">2BHK Apartment, 3rd Floor, East-Facing – Koramangala</div>
+  <div class="note">Filled in for you from the details. Type your own any time.</div>
+  <div class="lbl">Description <span class="opt">(max 1000)</span><span class="sg">✨ Write it for me</span></div>
+  <div class="in ta">Bright east-facing 2BHK on the 3rd floor of a 12-floor society. Lift, covered parking and 24-hour security. Walk to Forum Mall and the 80 Feet Road bus stops.</div>
+  </div>`+ft('Next: Price & photos →')),
+
+s3:()=>wz(hd(2)+`<div class="wz-bd">
+  <h3>Price &amp; photos</h3><div class="sub">Listings with clear photos get more chats.</div>
+  <div class="lbl">Rent per month (₹) ★</div><div class="in">28000</div>
+  <div class="words">₹ 28,000 / month</div>
+  <div class="lbl">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
+  <div class="photos">
+   <div class="ph-t p1">🛋️<div class="x">✕</div><div class="cov">Cover</div></div>
+   <div class="ph-t p2">🍳<div class="x">✕</div></div>
+   <div class="ph-t p3">🛏️<div class="x">✕</div></div>
+   <div class="ph-add"><span>📷</span>Add photo</div>
+  </div>
+  <div class="note">Photos are checked and cleaned on upload (location data removed).</div>
+  </div>`+ft('Next: Location →')),
+
+s3err:()=>wz(hd(2)+`<div class="wz-bd">
+  <h3>Price &amp; photos</h3><div class="sub">Listings with clear photos get more chats.</div>
+  <div class="lbl">Rent per month (₹) ★</div><div class="in">28000</div>
+  <div class="words">₹ 28,000 / month</div>
+  <div class="lbl">Photos <span class="opt">(up to 5 · the first one is the cover)</span></div>
+  <div class="photos"><div class="ph-add err"><span>📷</span>Add photo</div><div class="ph-add"><span>＋</span></div><div class="ph-add"><span>＋</span></div></div>
+  <div class="err-t">Add at least 1 photo to continue (only Plots and PG can skip photos).</div>
+  </div>`+ft('Next: Location →',{off:true,hint:'Add at least 1 photo to continue',warn:true})),
+
+s4:()=>wz(hd(3)+`<div class="wz-bd">
+  <h3>Where is it?</h3><div class="sub">Drop the pin on the building. Buyers see an approximate area unless you choose otherwise.</div>
+  <div class="geo">📍 Use my current location</div>
+  <div class="or">or</div>
+  <div class="grid2"><div class="in sel">🏠 Home – Koramangala</div><div class="in ph">🔍 Search area…</div></div>
+  <div class="pmap bgmap"><div class="hint">👆 Tap the map to move the pin</div><div class="pin"></div><div class="zoom"><div>+</div><div>−</div></div></div>
+  <div class="addr">📍 5th Block, Koramangala, Bengaluru</div>
+  <div class="tog"><div class="sw"></div><div><b>Show my exact pin to buyers</b><div class="note">Off: buyers see an area of about 150–400 m, not your door. Turn on only if you're comfortable sharing the exact spot.</div></div></div>
+  </div>`+ft('Next: Preview →')),
+
+s5:()=>wz(hd(4)+`<div class="wz-bd">
+  <h3>Check your listing</h3><div class="sub">This is exactly what buyers will see. Tap <b>Edit</b> to change any part.</div>
+  <div class="pv-tag">👀 Preview, not live yet</div>
+  <div class="pv">
+   <div class="pv-ph">🛋️<div class="n">1 / 3</div></div>
+   <div class="pv-sec"><span class="ed">Edit</span><div class="pv-t">2BHK Apartment, 3rd Floor, East-Facing – Koramangala</div></div>
+   <div class="pv-sec"><span class="ed">Edit</span><div class="pv-p">₹ 28,000 <small>/mo · Rent</small></div></div>
+   <div class="pv-sec"><span class="ed">Edit</span><div class="pv-h">Details</div><div class="pv-k"><div><span>BHK</span> 2 BHK</div><div><span>Carpet</span> 1,050 sq ft</div><div><span>Facing</span> East</div><div><span>Floor</span> 3 of 12</div><div><span>Age</span> 6 years</div></div></div>
+   <div class="pv-sec"><span class="ed">Edit</span><div class="pv-h">Description</div><div class="pv-d">Bright east-facing 2BHK on the 3rd floor of a 12-floor society. Lift, covered parking and 24-hour security…</div></div>
+   <div class="pv-sec"><span class="ed">Edit</span><div class="pv-h">Location · approximate area</div><div class="pv-m bgmap"><div class="circ"></div></div><div class="note">Koramangala, Bengaluru</div></div>
+  </div>
+  <div class="note" style="margin-top:12px">💬 Buyers contact you through MapIt chat. Your phone number is never shown.</div>
+  </div>`+ft('Submit for Review 🚀',{cls:'b-go',hint:'Reviewed by our team, usually live within 4 hours.'})),
+
+sent:()=>wz(`<div class="wz-bd"><div class="sentbox"><div class="ic">✓</div>
+  <h3>Sent for review</h3>
+  <p>Our team checks every listing. Yours usually goes live within <b>4 hours</b>.<br>We'll email you when it's live, or if something needs a change.</p>
+  <div class="b b-pri">View in My Listings</div><div class="b b-sec">Back to the map</div></div></div>`),
+
+draft:()=>wz(hd(0)+`<div class="wz-bd"><h3>What are you listing?</h3></div>`)+`<div class="sheet"><div class="sheet-c">
+  <h3>Continue where you left off?</h3>
+  <p>You started a listing on this device. We kept what you typed.</p>
+  <div class="dr"><b>🏢 Apartment · Rent · ₹ 28,000/mo</b><span>Saved today at 11:42 · stopped at Price &amp; photos</span></div>
+  <div class="box warn" style="margin-bottom:6px">📷 Photos aren't saved in drafts. Please add them again.</div>
+  <div class="b b-pri">Continue my draft</div><div class="b b-sec">Start a new listing</div>
+  </div></div>`,
+
+leave:()=>wz(hd(0)+`<div class="wz-bd"><h3>What are you listing?</h3></div>`)+`<div class="sheet"><div class="sheet-c">
+  <h3>Leave Post a Listing?</h3>
+  <p>What you typed is saved as a draft on this device, so you can continue later. Photos are not saved.</p>
+  <div class="b b-sec">Keep editing</div><div class="b b-pri">Leave</div>
+  </div></div>`,
+
+edit:()=>wz(hd(2,{tap:1,title:'Edit listing'}).replace('Step 3 of 5','Tap any step')+`<div class="wz-bd">
+  <div class="box info"><b>Change requested by our team:</b> Price missing or unrealistic.<br><span style="color:var(--muted)">"Rent looks like a sale price, please check."</span></div>
+  <h3>Price &amp; photos</h3>
+  <div class="lbl">Rent per month (₹) ★</div><div class="in err">2800000</div>
+  <div class="words">₹ 28 Lakh / month</div>
+  <div class="lbl">Photos</div>
+  <div class="photos"><div class="ph-t p1">🛋️<div class="x">✕</div><div class="cov">Cover</div></div><div class="ph-t p2">🍳<div class="x">✕</div></div><div class="ph-add"><span>📷</span>Add photo</div></div>
+  </div>`+ft('Preview &amp; resubmit →',{hint:'Opened on the screen that needs the change. Every step can be tapped.'})),
+};
+
+const q=new URLSearchParams(location.search);
+let cur=q.get('state')||'s1';
+if(q.get('shot'))document.body.classList.add('shot');
+const mk=document.getElementById('mk');
+STATES.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.id=id;b.onclick=()=>show(id);mk.appendChild(b);});
+function show(id){cur=id;document.getElementById('dim').innerHTML=V[id]();
+  mk.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));}
+show(cur);
+</script>
+</body>
+</html>
