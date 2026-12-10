@@ -1,6 +1,6 @@
-# Posting wizard: Release A build plan
+# Posting wizard: Release 10P build plan (Release A)
 
-**Written:** 2026-12-10 (UAE) by James, for Nagesh's OK before any code.
+**Written:** 2026-12-10 (UAE) by James. **Approved by Nagesh 2026-12-10** with the answers in section 8.
 **Approved design:** [docs/mockups/wizard/posting-wizard.html](../mockups/wizard/posting-wizard.html) rev 6 (Nagesh + Arun, 2026-12-10).
 **Branch:** `feat/posting-wizard` (the mockup commits are already on it).
 **Scope:** frontend only. No DB change, no new API, no new service, no recurring cost.
@@ -178,7 +178,15 @@ Estimate: about 2–3 working sessions.
 | Old cached JS with new HTML (or the other way round) | `?v=` bumps on every changed file. The Stop hook checks this. |
 | Rollback | Frontend only, so Vercel Instant Rollback brings the old form back at once. There is no DB change to undo. |
 
-## 8. Questions for Nagesh (my recommendation first)
+## 8. Decisions (Nagesh, 2026-12-10)
+
+1. A plain **Edit opens on the Preview**; "Needs change" opens on the flagged screen.
+2. **The draft is deleted on sign-out.**
+3. **The "paste GPS coordinates" box is removed** from the post form: people found it hard to use. The code is parked word for word in [parked/gps-coordinates-input.md](parked/gps-coordinates-input.md). The same box in the home-location picker and in "Add to My Locations" stays for now.
+4. **The buyer panel says "Rent per month (₹)"** for Real Estate rentals, instead of "Total Price (₹)". PG keeps "Monthly Rent per Bed (₹)".
+5. The release is called **10P**.
+
+### The questions as asked
 
 1. **Where should a plain "Edit" (not "Needs change") open?** I recommend the **Preview**, so the seller sees everything and taps Edit on the part to change. The alternative is screen 1.
 2. **Delete the draft on sign-out?** I recommend **yes**: it may hold the seller's exact pin, and a shared phone is common. The cost is that a seller who signs out loses the draft.
