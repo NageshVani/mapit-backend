@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-10 16:38 (UAE), checkpoint (**Release 10P posting wizard: steps 1–3 of 7 built on `feat/posting-wizard`** (`feb02ad`, `fade2cd`, `20beae9`, pushed; NOT on uat): 5 screens over the same form, tiles/chips, Sell/Rent radios, price label + words, photo tiles, per-screen checks, location map always shown. Mockup rev 6 approved (N+A); build plan approved (Nagesh) with 5 decisions. **Nagesh is click-testing on localhost and will list modification requests before step 4 (Preview).**)
+- **Last updated:** 2026-12-10 17:46 (UAE), checkpoint (**Release 10P posting wizard: steps 1–4 of 7 built + 5 rounds of Nagesh's localhost click-test changes on `feat/posting-wizard`** (last `9024762`, pushed; NOT on uat): 4 screens (What · Details & price · Photos & location · Preview), Preview = buyer's panel (approved), Next greyed until complete, location in use highlighted. **Next: step 5 (Edit opens on Preview; Needs change → flagged screen) when Nagesh is back.**)
+- **Last updated (previous):** 2026-12-10 16:38 (UAE), checkpoint (**Release 10P posting wizard: steps 1–3 of 7 built on `feat/posting-wizard`** (`feb02ad`, `fade2cd`, `20beae9`, pushed; NOT on uat): 5 screens over the same form, tiles/chips, Sell/Rent radios, price label + words, photo tiles, per-screen checks, location map always shown. Mockup rev 6 approved (N+A); build plan approved (Nagesh) with 5 decisions. **Nagesh is click-testing on localhost and will list modification requests before step 4 (Preview).**)
 - **Last updated (previous):** 2026-12-10 14:39 (UAE), checkpoint (**Posting wizard mockup rev 3 on `feat/posting-wizard`** (`7a6d127`, pushed; not merged to uat): 12 states, laptop 2 columns per screen / phone 1 column, price with K / Lakh / Crore in brackets, label follows Sell / Rent, every form screen fits without scrolling at 1280x800, 1366x768, 390x844, 390x664, 360x640 (only Preview scrolls on phones). Drafts 7 days. Private page https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC. **Next: Nagesh + Arun approve the mockup → James writes the build plan.**)
 - **Last updated (previous):** 2026-12-10 13:30 (UAE), checkpoint (**Release 10M LIVE:** PR #54 merged by Nagesh (`a442e9a`) after Nagesh + Arun phone check PASS; schema:compare MATCH; smoke:prod 17/17 before and after; www chat.js?v=10m2 = main. MajorBuilds.md §12 + feedback-log FB-2026-007..009 on `docs/10m-live`. Nonce-CSP explained (phased plan, decision pending). **Next: posting wizard (+10E + V1); Nagesh needs time for group B review.**)
 - **Last updated (previous):** 2026-12-10 10:33 (UAE), checkpoint (**Release 10M chat pop-up ON UAT** (merge `21d868c`, Vercel success): one global chat window (centred / phone full screen / minimise pill), My Listings chat alerts, Inbox opens the chat directly, bigger Safety tips; no ask-before-sending prompt (Nagesh). Headless 30/30 laptop + phone, uat:signout 18/18, uat:review 67/67. No DB. **Next: Nagesh + Arun phone check on uat → PR uat → main → smoke:prod.**)
@@ -31,6 +32,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-10 17:46) — Release 10P: steps 1–4 of 7 done + 5 rounds of click-test changes** (last `9024762`, `feat/posting-wizard`, pushed, not on uat). 4 screens: What · Details & price · Photos & location · Preview. Nagesh approved the Preview. Nagesh is out (gym); on return: more click-test changes or step 5 (Edit opens on the Preview; "Needs change" opens the flagged screen), then 6 (draft, leave prompt) and 7 (uat:wizard, guide, tidy).
 
 **NOW (2026-12-10 16:38) — Release 10P: steps 1–3 of 7 built, Nagesh click-testing on localhost** (`node -r dotenv/config src/server.js`, port 3001). He will list modification requests next; James makes them, then step 4 (Preview = buyer's view via `listingDetailHtml()` extracted from listings.js, before/after shots of the live panel). Branch `feat/posting-wizard` (pushed, not merged to uat). Nagesh: the mockup page looked zoomed in; the real form on localhost has ample space.
 
@@ -61,6 +64,7 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-10) 10P click-test round 4–5** `6bdf86a` bigger type icons (span .wz-chip-ic 28/24 px, screen 1 still fits at 5 sizes); `fd04be1` FIX year field (my step-2 label id `pfl_<id>` clashed with the year `<datalist id="pfl_year">` → label wiped, no suggestions; labels now `pflbl_<id>` + for=); `9024762` location option in use = 3 px orange border, the other greyed (still tappable; `data-src` on .wz-loc). Screenshots `docs/screenshots/wizard-a/6-*`, `7-*`. ?v= app 10p8, post 10p8, wizard 10p7.
 - ✅ **(2026-12-10) 10P step 3 — Location screen** `20beae9`: map always shown; saved location (or Edit's current spot) = pin; tap/drag switches the dropdown to "📍 Pin on the map" (renamed from "Select location manually…") so the pin is saved; phone order per mockup (.wz-oN); fits at all 5 sizes.
 - ✅ **(2026-12-10) 10P step 3b — Nagesh's click-test changes** `b2b798e`: 4 screens (What · Details & price · Photos & location · Preview); bigger category/type tiles; price above title on screen 2; photos (one row of 5) + location controls | map on screen 3, phone map fixed 200 px; map-init race fixed (`initPostPickerMap`). Phones may scroll on screens 2–3 (Nagesh OK). Screenshots `docs/screenshots/wizard-a/3b-s{1,2,3}-{laptop,phone360}.png`. ?v=10p4.
 - ✅ **(2026-12-10) 10P step 4 — Preview + 2nd click-test changes** `a591352`: Preview = buyer's panel via `listingDetailHtml()` (taken out of `renderSidebar()`, live panel unchanged; preview greys buttons) + edit rows + still area map; Next looks disabled until the screen is complete (stays tappable → red message); Sell/Rent under types, bigger, 🏷️/🔑; RE Sell label "Total selling price (₹)" via `priceFieldLabel()` (form + buyer panel). Screenshots `docs/screenshots/wizard-a/4-*.png`. ?v= app/post/wizard 10p5, core 10p2, listings 10p1.
@@ -239,6 +243,10 @@
 ---
 
 ## 📂 Key Files Modified
+public/js/listings.js — 2026-12-10 (10P step 4): listing panel HTML moved out of renderSidebar() into listingDetailHtml(l, {d, isSaved, views, preview}); price spec label via priceFieldLabel().
+public/js/wizard.js — 2026-12-10 (10P steps 3b–4 + click-tests): 4 screens; wzRefreshNext (Next greyed + hint); wzFormListing / wzPinLatLng / wzRenderPreview (buyer's view + edit rows + still area map _wzPvMap); wzCheck has no side effects.
+public/js/post.js — 2026-12-10 (10P click-tests): _setPostLocSrc() (saved/gps/pin/none → highlight, 📍 option text, #wzLocNow); _resolvePostLocAddr drops late answers; initPostPickerMap cancels a pending timer; label ids pflbl_<id>.
+public/js/core.js — 2026-12-10 (10P step 4): priceFieldLabel(cat, sub, rent, fallback) → Rent per month / Total selling price (RE), others keep their label.
 public/js/wizard.js — 2026-12-10 (10P, new): screen state WZ, wzStart/wzGo/wzNext/wzBack, step bar, footer, tiles/chips, wzIsRent, wzOnFields (price label), wzCheck/wzShowErr; Preview is a placeholder until step 4.
 public/js/post.js — 2026-12-10 (10P): openPostModal/editListing call wzStart; price into #wzPriceSlot; updatePriceWords → fmtPriceWords; photo tiles; location map always on (_showChosenPostLoc, _usePinOnMap); GPS box + scroll-chip code removed.
 public/index.html — 2026-12-10 (10P): post modal = 5 wizard screens + header/footer; wizard.js script tag.
@@ -419,8 +427,10 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-10) 10P: no listings load on localhost (signed out)** — the live buyer panel after the listingDetailHtml() extraction was checked only with an injected test listing (buttons, Show on map, "Rent per month (₹)" OK). Check a real listing on uat.
+- **ℹ️ (2026-12-10) Scratchpad test scripts** (lost on reboot; to become `npm run uat:wizard` in step 7): `app-wz.js <outDir> <sub> <cat> [gps]` (5 sizes, Next-off, price label, year, location-source checks, screenshots) and `panel.js` (buyer panel render check).
 - **✅ (2026-12-10, closed 15:30) Wizard mockup approval** by Nagesh + Arun (https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC, private until Nagesh shares).
-- **⏳ (2026-12-10) 10P screen 2 scrolls on short phones for the 2 biggest forms:** PG (9 fields) 32–56 px, Individual House (8) 21 px at 390×664 / 360×640 (fit at 390×844 and laptops) after tightening; James suggests accepting it — Nagesh to decide.
+- **✅ (2026-12-10, closed 17:00 — Nagesh: scrolling on phone is OK) 10P screen 2 scrolls on short phones for the 2 biggest forms:** PG (9 fields) 32–56 px, Individual House (8) 21 px at 390×664 / 360×640 (fit at 390×844 and laptops) after tightening; James suggests accepting it — Nagesh to decide.
 - **ℹ️ (2026-12-10) config.js `suggestTitle()` still calls `schedulePostSteps` behind a typeof guard** (function removed in 10P step 1) — harmless; tidy in step 7.
 - **ℹ️ (2026-12-10) Wizard test harness** (scratchpad `app-wz.js`, CDP on localhost:3001, args outDir sub cat): measures each screen at 5 sizes + checks; becomes `npm run uat:wizard` in step 7.
 - **ℹ️ (2026-12-10) Port 3001 still LISTENING (PID 20680)** — local node server from an earlier session; stop it when not needed.
@@ -750,6 +760,9 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-10, Nagesh, localhost click-tests) 10P changes to the approved mockup:** 4 screens instead of 5 (price on Details, photos + location on one screen); bigger category / type tiles and type icons; Sell / Rent under the types, centred, bigger, 🏷️ / 🔑 icons; Next greyed until the screen is complete on every screen; RE Sell label "Total selling price (₹)"; the seller must see which location is used (control in use 3 px border, the other greyed, "✓ Using: …" line); phones may scroll on screens 2–4. Preview = buyer's left panel — approved.
+- **(2026-12-10, James) 10P "disabled" Next stays tappable:** greyed + hint saying what is missing; a tap shows the red message at the field (a truly disabled button gives no reason). One-line change if Nagesh wants it truly disabled.
+- **(2026-12-10, James) 10P Preview uses the buyer panel's own code** (`listingDetailHtml()` extracted from renderSidebar), so the preview can't drift from what buyers see; phone location map fixed at 200 px and the Preview map can't be dragged, so a swipe scrolls the page.
 - **(2026-12-10, Nagesh) Wizard drafts kept 7 days** per account per device (text only, no photos), then dropped silently.
 - **(2026-12-10, Nagesh) Wizard on a laptop = two columns per screen;** phone = one column. Details fields 2 columns inside the left half (3 columns in rev 2 replaced).
 - **(2026-12-10, Nagesh) Price shown as full figure + short form in brackets (K / Lakh / Crore);** price label follows Sell / Rent (Rent per month (₹) / Total price (₹)); fit every screen without scrolling while keeping readable fonts.
@@ -882,6 +895,13 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-10 17:46):**
+1. ⏳ Nagesh (back from gym): more localhost click-test changes, if any → James makes them.
+2. James: 10P step 5 — plain Edit opens on the Preview; "Needs change" opens the flagged screen (reason → screen table in wizard.js: Photos / Location → 3, Price → 2, Category → 1, else 2).
+3. James: step 6 (7-day draft, deleted on sign-out; leave prompt; back.js), step 7 (uat:wizard from app-wz.js, guide:shots, User Guide, tidy `schedulePostSteps` in config.js), plus the Sent screen.
+4. Then uat → check a real listing's buyer panel → Nagesh + Arun phone check → PR → smoke:prod. After 10P: backlog 5e.
+5. ⏳ Nagesh + Arun: V1 limits (Release B); group B review; nonce-CSP; .env.example; ER_02; delete local `feat/chat-popup`.
 
 **⬅ NOW (2026-12-10 16:38):**
 1. ⏳ Nagesh: localhost click-test of 10P screens 1–4 → list of modification requests → James makes them (commit).
