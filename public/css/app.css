@@ -604,6 +604,32 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .wz-ft .post-submit.go{background:var(--green);}
 .wz-hint{font-size:12.5px;color:var(--muted);text-align:center;padding:0 20px 8px;flex-shrink:0;}
 .wz-hint:empty{display:none;}
+/* screen 1: category tiles, type chips, Sell / Rent radios (top right) */
+.wz-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px;}
+.wz-cat{border:2px solid var(--border2);border-radius:12px;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Outfit',sans-serif;font-weight:600;font-size:15px;color:var(--text);background:var(--panel);cursor:pointer;}
+.wz-cat span{font-size:24px;}
+.wz-cat.on{border-color:var(--orange);background:rgba(240,96,48,.08);color:var(--orange);}
+.wz-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.wz-chip{border:1.5px solid var(--border2);border-radius:20px;padding:7px 12px;font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:500;color:var(--text);background:var(--panel);cursor:pointer;}
+.wz-chip.on{border-color:var(--orange);background:var(--orange);color:#fff;font-weight:600;}
+.wz-tx .tx-radio-row{gap:8px;padding:0;background:none;border:none;}
+.wz-tx .tx-radio-lbl{min-width:104px;gap:10px;padding:8px 14px;border:1.5px solid var(--border2);border-radius:12px;font-size:16px;background:var(--panel);}
+.wz-tx .tx-radio-lbl input[type=radio]{width:20px;height:20px;}
+.wz-tx .tx-radio-lbl:has(input:checked){border-color:var(--orange);background:rgba(240,96,48,.08);}
+/* inline errors from Next (wzCheck) */
+.wz-err{font-size:13px;font-weight:600;color:var(--red);margin-top:6px;}
+/* screen 3: price in words, photo tiles */
+.wz-box .price-words{font-size:15px;color:#0d9488;margin-top:6px;}
+.wz-box #postPhotosAdd{display:none;}
+.wz-box .post-cur-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;}
+.wz-box .pcp{width:auto;height:auto;aspect-ratio:1;border-radius:12px;}
+.wz-box .pcp-new{top:6px;bottom:auto;left:6px;}
+.pcp-cov{position:absolute;left:6px;bottom:6px;z-index:2;background:var(--orange);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;}
+.pcp-tile-add{aspect-ratio:1;border:2px dashed var(--border2);border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--orange);cursor:pointer;}
+.pcp-tile-add span{font-size:24px;}
+.pcp-tile-add.ghost{color:var(--muted);font-size:22px;font-weight:400;opacity:.6;}
+.pcp-tile-add.err{border-color:var(--red);}
+.wz-box .pcp-hint{grid-column:1/-1;}
 .wz-pv-tmp{border:1px solid var(--border2);border-radius:12px;padding:14px;font-size:14px;line-height:1.5;}
 @media(max-width:640px){
   .post-modal{align-items:stretch;}
@@ -618,12 +644,35 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
   .wz-h{font-size:17px;}
   .wz-two{display:flex;flex-direction:column;}
   .wz-box .form-input{font-size:16px;}   /* under 16px, iPhone Safari zooms the page on focus */
-  .wz-box .form-group{margin-bottom:10px;}
+  .wz-box .form-group{margin-bottom:7px;}
+  .wz-box .form-input{padding:7px 10px;min-height:40px;}
+  .wz-box .form-label{font-size:11.5px;margin-bottom:3px;}
+  .wz-box .form-label-row{margin-bottom:3px;}
+  .wz-box .suggest-btn{padding:2px 9px;}
+  .wz-box .form-textarea{min-height:84px;height:84px;}
+  #dynamicFields{gap:0 10px;}
   .wz-ft{padding:8px 14px;}
   .wz-btn-back{padding:5px 6px;line-height:1.15;}
   .wz-btn-back .bk{display:block;font-size:10.5px;}
   .wz-hint{padding:0 14px 6px;}
   .wz-map{flex:1 0 180px;min-height:180px;}
+  .wz-cats{gap:8px;}
+  .wz-cat{flex-direction:column;gap:2px;padding:7px 4px;font-size:14px;}
+  .wz-cat span{font-size:22px;}
+  .wz-chip{padding:6px 11px;font-size:14px;}
+  .wz-tx{width:100%;}
+  .wz-tx .tx-radio-row{flex:1;}
+  .wz-tx .tx-radio-lbl{flex:1;min-width:0;padding:7px 12px;}
+  .wz-box .post-cur-photos{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;}
+  .pcp-tile-add{font-size:11.5px;}
+  .pcp-tile-add span{font-size:20px;}
+  .pcp-cov{font-size:10px;padding:0 5px;}
+}
+/* short phones (e.g. 360x640 with browser bars): drop the hint line under each heading */
+@media(max-width:640px) and (max-height:700px){
+  .wz-sub{display:none;} .wz-h{margin-bottom:6px;}
+  .wz-box .form-textarea{min-height:64px;height:64px;}   /* 3 lines; it still grows by dragging */
+  .wz-steps{margin-top:8px;} .wz-st{padding-bottom:6px;} .wz-st i{margin-bottom:4px;}
 }
 .form-group{margin-bottom:16px;}
 .form-label{display:block;font-size:12px;font-weight:600;color:var(--muted2);letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;}

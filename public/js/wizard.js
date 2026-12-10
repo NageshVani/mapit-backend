@@ -1,7 +1,7 @@
 // MapIt frontend: wizard.js. Release 10P (2026-12-10): "Post a Listing" as a
 // 5-screen wizard. Load order is set in public/index.html (after post.js,
 // before controls.js). Functions are global on purpose (inline onclick=).
-// Nothing here runs at load time.
+// At load time only one listener is added to #postModal (bottom of the file).
 //
 // Pattern: a stepper over ONE form. The inputs in #postModal keep their IDs
 // and post.js keeps doing the work (submitListing, editListing, auto-title,
@@ -18,6 +18,7 @@ function wzStart({ edit = false } = {}){
   WZ.edit = edit;
   WZ.max  = edit ? WZ_STEPS.length : 1;   // Edit: every step can be tapped
   document.getElementById('wzTitle').firstChild.textContent = edit ? 'Edit listing on ' : 'Post a Listing on ';
+  wzOnFields();   // Post / Edit set Sell / Rent after the fields were drawn
   wzGo(1);
 }
 
@@ -27,6 +28,7 @@ function wzGo(n){
   WZ.max  = Math.max(WZ.max, n);
   document.querySelectorAll('#postModal .wz-screen').forEach(s => s.classList.toggle('on', +s.dataset.wz === n));
   document.getElementById('wzBody').scrollTop = 0;
+  wzClearErr();
   if(n === 4 && typeof _postPickerMap !== 'undefined' && _postPickerMap){
     setTimeout(() => { if(_postPickerMap) _postPickerMap.invalidateSize(); }, 0);
   }
@@ -36,7 +38,11 @@ function wzGo(n){
 }
 
 function wzNext(){
-  if(WZ.step < WZ_STEPS.length){ wzGo(WZ.step + 1); return; }
+  if(WZ.step < WZ_STEPS.length){
+    const err = wzCheck(WZ.step);
+    if(err){ wzShowErr(err); return; }
+    wzGo(WZ.step + 1); return;
+  }
   submitListing();
 }
 
@@ -78,3 +84,112 @@ function wzRenderPreview(){
   document.getElementById('wzPreview').innerHTML =
     `<div class="wz-pv-tmp"><b>${escHtml(title)}</b>${price ? `<div>${escHtml(fmtPrice(price))}</div>` : ''}${desc ? `<p>${escHtml(desc)}</p>` : ''}</div>`;
 }
+
+// ── Screen 1: category tiles and type chips ──
+// They only set the hidden #postCat / #postSubcat selects and call post.js
+// (updatePostSubcats / renderDynamicFields), which then call wzOnFields().
+function wzRenderWhat(){
+  const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
+  document.getElementById('wzCats').innerHTML = [...document.getElementById('postCat').options].map(o => {
+    const [emoji, ...name] = o.textContent.trim().split(' ');
+    return `<button type="button" class="wz-cat${o.value === cat ? ' on' : ''}" onclick="wzPickCat('${o.value}')"><span>${emoji}</span>${escHtml(name.join(' '))}</button>`;
+  }).join('');
+  document.getElementById('wzSubs').innerHTML = (SUBCAT_MAP[cat] || []).map(s =>
+    `<button type="button" class="wz-chip${s === sub ? ' on' : ''}" onclick="wzPickSub('${escHtml(s)}')">${SUBCAT_EMOJI[s] || ''} ${escHtml(s)}</button>`).join('');
+}
+function wzPickCat(c){
+  const el = document.getElementById('postCat');
+  if(el.value === c) return;
+  el.value = c;
+  updatePostSubcats();
+  wzChangedType();
+}
+function wzPickSub(s){
+  document.getElementById('postSubcat').value = s;
+  renderDynamicFields();
+  wzChangedType();
+}
+// A new type redraws the details, so the screens after this one must be done again
+function wzChangedType(){
+  if(!WZ.edit) WZ.max = WZ.step;
+  wzClearErr();
+  wzRenderSteps();
+}
+
+// Real Estate rentals (and PG, rent only) show "per month"
+function wzIsRent(){
+  const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
+  if(cat !== 're') return false;
+  return RENT_ONLY_SUBCATS.includes(sub) || document.querySelector('input[name="txType"]:checked')?.value === 'Rent';
+}
+
+// Called by renderDynamicFields() after it draws the fields for the chosen type.
+// Price label follows Sell / Rent (Nagesh, mockup rev 2); PG keeps "Monthly Rent per Bed (₹)",
+// Vehicles / Household keep "Price (₹)".
+function wzOnFields(){
+  wzRenderWhat();
+  const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
+  const f = ((LISTING_FIELDS[cat] || {})[sub] || []).find(x => x.id === 'total_price');
+  const lbl = document.getElementById('pfl_total_price');
+  if(f && lbl){
+    const text = cat === 're' && !RENT_ONLY_SUBCATS.includes(sub)
+      ? (wzIsRent() ? 'Rent per month (₹)' : 'Total price (₹)')
+      : f.label;
+    lbl.innerHTML = escHtml(text) + (f.required ? ' <span style="color:var(--red);">*</span>' : '');
+  }
+  updatePriceWords();  renderPostPhotos();   // its hint says when photos are optional for the type
+}
+
+// ── Next: check only the current screen (submitListing() still checks everything) ──
+function wzCheck(n){
+  const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
+  const fields = (LISTING_FIELDS[cat] || {})[sub] || [];
+  const pf = id => document.getElementById(`pf_${id}`);
+  if(n === 1 && !sub) return { msg: 'Choose the type of item.', el: document.getElementById('wzSubs') };
+  if(n === 2){
+    const miss = fields.find(f => f.id !== 'total_price' && f.required && !String(pf(f.id)?.value || '').trim());
+    if(miss) return { msg: `Please fill in "${miss.label}".`, el: pf(miss.id) };
+    const bad = fields.find(f => f.type === 'year' && yearIssue(pf(f.id)?.value));
+    if(bad) return { msg: yearIssue(pf(bad.id).value), el: pf(bad.id) };
+    const t = document.getElementById('postTitle');
+    if(!t.value.trim()) return { msg: 'Add a title, or tap ✨ Suggest.', el: t };
+  }
+  if(n === 3){
+    const tp = pf('total_price');
+    if(tp && !(parseFloat(tp.value) > 0)) return { msg: 'Enter the price.', el: tp };
+    // Same rule as submitListing(): Plots / PG, and older photo-less listings being edited, may go without
+    const needsPhoto = !PHOTO_OPTIONAL_SUBCATS.includes(sub) && (!ST.editingId || _editPhotos.length > 0);
+    if(needsPhoto && (ST.editingId ? keptPhotoTotal() : 0) + _newPhotos.length === 0){
+      document.querySelector('#postCurPhotos .pcp-tile-add')?.classList.add('err');
+      return { msg: 'Add at least 1 photo to continue.', el: document.getElementById('postCurPhotos') };
+    }
+  }
+  if(n === 4){
+    const v = document.getElementById('postLocation').value;
+    if(v === '__manual__' && !_postPickerCoords) return { msg: 'Tap the map to place your pin.', el: document.getElementById('postPickerMap') };
+    if(!v) return { msg: 'Choose a location.', el: document.getElementById('postLocation') };
+  }
+  return null;
+}
+function wzShowErr({ msg, el }){
+  wzClearErr();
+  const d = document.createElement('div');
+  d.className = 'wz-err'; d.setAttribute('role', 'alert'); d.textContent = msg;
+  el.insertAdjacentElement('afterend', d);
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.focus({ preventScroll: true });
+  d.scrollIntoView({ block: 'nearest' });
+}
+function wzClearErr(){
+  document.querySelectorAll('#postModal .wz-err').forEach(e => e.remove());
+  document.querySelectorAll('#postModal .pcp-tile-add.err').forEach(e => e.classList.remove('err'));
+}
+
+// Typing or choosing clears the message; Sell / Rent also changes the price label + words.
+// (The only code here that runs at load time: the modal is already in the page.)
+(() => {
+  const modal = document.getElementById('postModal');
+  ['input', 'change'].forEach(t => modal.addEventListener(t, e => {
+    wzClearErr();
+    if(e.target.name === 'txType') wzOnFields();
+  }));
+})();

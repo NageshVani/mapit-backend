@@ -233,22 +233,30 @@ function renderPostPhotos(){
   const box = document.getElementById('postCurPhotos');
   const cur = ST.editingId ? _editPhotos : [];
   const total = keptPhotoTotal() + _newPhotos.length;
-  document.getElementById('postPhotosAdd').disabled = total >= MAX_PHOTOS;
-  if(!cur.length && !_newPhotos.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const full = total >= MAX_PHOTOS;
+  document.getElementById('postPhotosAdd').disabled = full;
   box.style.display = '';
+  // 10P: tiles. The first photo that stays is the cover (upload order = sort order).
+  let coverDone = false;
+  const cover = rm => { if(rm || coverDone) return ''; coverDone = true; return '<span class="pcp-cov">Cover</span>'; };
+  const tiles = cur.length + _newPhotos.length;
+  const pick = `document.getElementById('postPhotos').click()`;
+  const addTiles = full ? '' :
+    `<button type="button" class="pcp-tile-add" onclick="${pick}"><span>📷</span>Add photo</button>` +
+    `<button type="button" class="pcp-tile-add ghost" onclick="${pick}" aria-label="Add photo">＋</button>`.repeat(Math.max(0, MAX_PHOTOS - tiles - 1));
   // .pcp-ph (📷) sits behind each image — shows when the browser can't
   // preview the format (e.g. HEIC on Chrome); the file still uploads.
   box.innerHTML =
     cur.map((p,i)=>{
       const rm = _editPhotosRemove.has(p.id);
-      return `<div class="pcp${rm?' removed':''}"><span class="pcp-ph">📷</span><img src="${escHtml(p.public_url)}" alt="Photo ${i+1}" loading="lazy" decoding="async" onerror="this.remove()"/>`+
+      return `<div class="pcp${rm?' removed':''}"><span class="pcp-ph">📷</span><img src="${escHtml(p.public_url)}" alt="Photo ${i+1}" loading="lazy" decoding="async" onerror="this.remove()"/>${cover(rm)}`+
         `<button type="button" title="${rm?'Keep this photo':'Remove this photo'}" onclick="toggleEditPhoto('${escHtml(p.id)}')">${rm?'↺':'✕'}</button></div>`;
     }).join('') +
     _newPhotos.map((p,i)=>
-      `<div class="pcp"><span class="pcp-ph">📷</span><img src="${escHtml(p.url)}" alt="New photo ${i+1}" onerror="this.remove()"/><span class="pcp-new">New</span>`+
+      `<div class="pcp"><span class="pcp-ph">📷</span><img src="${escHtml(p.url)}" alt="New photo ${i+1}" onerror="this.remove()"/>${ST.editingId?'<span class="pcp-new">New</span>':''}${cover(false)}`+
       `<button type="button" title="Remove this photo" onclick="removeNewPhoto(${i})">✕</button></div>`
-    ).join('') +
-    `<div class="pcp-hint">${total} of ${MAX_PHOTOS} photos${_editPhotosRemove.size?' · removals apply when you press Update':''}${_newPhotos.length?' · new photos upload when you submit':''}</div>`;
+    ).join('') + addTiles +
+    `<div class="pcp-hint">${total} of ${MAX_PHOTOS} photos${PHOTO_OPTIONAL_SUBCATS.includes(document.getElementById('postSubcat').value)?' · optional for this type':''}${_editPhotosRemove.size?' · removals apply when you press Update':''}${_newPhotos.length?' · new photos upload when you submit':''}</div>`;
 }
 
 async function editListing(id){
@@ -359,7 +367,7 @@ function renderDynamicFields(){
   document.getElementById('postDetailsEmpty').style.display = sub ? 'none' : '';
   document.getElementById('postSecDetails').style.display = (sub && !fields.length) ? 'none' : '';
   const priceSlot = document.getElementById('wzPriceSlot');
-  if(!fields.length){ container.innerHTML = ''; priceSlot.innerHTML = ''; return; }
+  if(!fields.length){ container.innerHTML = ''; priceSlot.innerHTML = ''; wzOnFields(); return; }
   // 10P: the price is asked on screen 3 (Price & photos), so its field is drawn
   // there; it keeps the id pf_total_price, so saving and Edit are unchanged.
   const fieldHtml = f => {
@@ -382,6 +390,7 @@ function renderDynamicFields(){
   container.oninput = container.onchange = () => suggestTitle(false);
   document.querySelectorAll('input[name="txType"]').forEach(r => r.onchange = () => suggestTitle(false));
   suggestTitle(false);
+  wzOnFields();   // 10P: type chips, price label + words (wizard.js)
 }
 // ── Vehicle year input (Release 10A) ──
 // Digits only, max 4, number keypad on phones. Suggestions appear only after
@@ -436,10 +445,11 @@ function syncPgFood(){
   else if(food.value === 'Not applicable') food.value = ''; // Meals = Yes → seller must pick the food type
   food.disabled = none;
 }
-// Session 9J — '2800000' → '₹28 Lakh' under the box, so a missing or extra zero is obvious
+// Session 9J — the price in words under the box, so a missing or extra zero is obvious.
+// 10P: full figure + K / Lakh / Crore in brackets, "per month" for rentals.
 function updatePriceWords(){
   const tp = document.getElementById('pf_total_price'), out = document.getElementById('pfw_total_price');
-  if(tp && out) out.textContent = fmtINRWords(tp.value);
+  if(tp && out) out.textContent = fmtPriceWords(tp.value, wzIsRent());
 }
 
 let _addPinMap = null, _addPinMarker = null, _addPinCoords = null;

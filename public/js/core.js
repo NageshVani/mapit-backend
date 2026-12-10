@@ -169,6 +169,19 @@ function fmtINRWords(v){
   if(n >= 1e5){ const l = trim(n / 1e5); return l === '100' ? '₹1 Crore' : `₹${l} Lakh`; }
   return '₹' + n.toLocaleString('en-IN');
 }
+// Release 10P (Nagesh): the post form shows the full figure with a short form in
+// brackets, so a missing or extra zero is obvious: "₹ 28,000 (28K) per month",
+// "₹ 1,25,00,000 (1.25 Crore)". fmtINRWords stays for the listing details.
+function fmtPriceWords(v, perMonth){
+  const n = Number(v);
+  if(!isFinite(n) || n <= 0) return '';
+  const trim = x => String(+x.toFixed(2));
+  let s = '';
+  if(n >= 1e7) s = `${trim(n / 1e7)} Crore`;
+  else if(n >= 1e5){ const l = trim(n / 1e5); s = l === '100' ? '1 Crore' : `${l} Lakh`; }
+  else if(n >= 1e3){ const k = trim(n / 1e3); s = k === '100' ? '1 Lakh' : `${k}K`; }
+  return `₹ ${n.toLocaleString('en-IN')}${s ? ` (${s})` : ''}${perMonth ? ' per month' : ''}`;
+}
 function fmtPrice(p){
   if(p>=10000000) return `₹${(p/10000000).toFixed(2)}Cr`;
   if(p>=100000)   return `₹${(p/100000).toFixed(1)}L`;

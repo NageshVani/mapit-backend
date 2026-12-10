@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10p1">
+<link rel="stylesheet" href="/css/app.css?v=10p2">
 </head>
 <body>
 
@@ -349,7 +349,11 @@
             <div id="txRentOnlyHint" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">PG listings are for rent only.</div>
           </div>
         </div>
-        <div class="form-row">
+        <div class="wz-cats" id="wzCats"></div>
+        <label class="form-label">Type</label>
+        <div class="wz-chips" id="wzSubs"></div>
+        <!-- The selects stay (hidden): post.js reads and fills them. The tiles and chips set them. -->
+        <div class="form-row" style="display:none;">
           <div class="form-group">
             <label class="form-label">Category</label>
             <select class="form-input form-select" id="postCat" onchange="updatePostSubcats()">
@@ -400,7 +404,7 @@
           <div class="wz-col" id="wzPriceSlot"></div>
           <div class="wz-col">
             <div class="form-group">
-              <label class="form-label">Photos <span style="color:var(--muted);font-weight:400;">(up to 5 · optional for Plots and PG)</span></label>
+              <label class="form-label">Photos <span style="color:var(--muted);font-weight:400;">(up to 5 · the first one is the cover)</span></label>
               <div id="postCurPhotos" class="post-cur-photos" style="display:none;"></div>
               <input type="file" id="postPhotos" accept="image/*" multiple style="display:none;" onchange="onPostPhotosPicked(this)"/>
               <button type="button" class="pcp-add" id="postPhotosAdd" onclick="document.getElementById('postPhotos').click()">📷 Add photos</button>
@@ -806,14 +810,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=10n1"></script>
-<script src="/js/core.js?v=10m1"></script>
+<script src="/js/core.js?v=10p1"></script>
 <script src="/js/geo.js?v=10n1"></script>
 <script src="/js/auth.js?v=10m1"></script>
 <script src="/js/map.js?v=10k1"></script>
 <script src="/js/listings.js?v=10m1"></script>
 <script src="/js/chat.js?v=10m2"></script>
-<script src="/js/post.js?v=10p1"></script>
-<script src="/js/wizard.js?v=10p1"></script>
+<script src="/js/post.js?v=10p2"></script>
+<script src="/js/wizard.js?v=10p2"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10m1"></script>
