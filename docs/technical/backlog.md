@@ -67,8 +67,14 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
      stays for "near my pin"? On phones the list shows the last map area (map and list are separate views).
    - DECIDED 2026-11-23 (Nagesh): option A; map area replaces Explore's circle; search area KEPT (result pans/zooms to ~5 km);
      phones show "Showing the area you last viewed on the map · Whole city ✕".
-5. 🔜 **Posting wizard with listing preview**: text-only draft; at least 1 photo required (except plots); full preview.
-   Phone mockups first. New code goes in its own `public/js/` file.
+5. ▶ **Posting wizard with listing preview = Release 10P** (building since 2026-12-10): text-only draft; at least 1 photo required (except plots); full preview.
+   Phone mockups first. New code goes in its own `public/js/` file. Plan: `docs/technical/posting-wizard-build-plan.md`.
+5e. 🔜 **Remove the remaining "paste GPS coordinates" boxes** (Nagesh, 2026-12-10: people find them hard to use; separate
+   small release AFTER 10P, frontend only, no DB, no cost). Two places: the home-location picker (`homeLocCoordsIn`,
+   `homeLocCoordsHint`, `_onHomeLocCoordsInput`) and "Add to My Locations" (`addPinCoordsIn`, `addPinCoordsHint`,
+   `_onAddPinCoordsInput`) in `public/index.html` + `public/js/`. Park the code word for word next to
+   `docs/technical/parked/gps-coordinates-input.md` (the post-form box, removed in 10P) so it can be put back; retake
+   guide shots if a shot shows the box; bump `?v=`.
 
 ### Decisions for 10A–10C (Nagesh, 2026-11-15)
 - **Vehicle year:** the field filters the suggested years as the user types. Years older than 15 are ALLOWED,
