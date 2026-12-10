@@ -10,8 +10,10 @@
      Design follows docs/business/posting-wizard-brief.html (answers 14 Nov), updated for
      10K / 10M / 10N: no contact choice (chat only), photo optional for Plots + PG, 4-hour review.
      Rev 2 (Nagesh): price in words with K / Lakh / Crore in brackets; price label follows Sell / Rent;
-     compact layout so the form screens fit without scrolling (3 columns on a laptop). -->
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+     compact layout so the form screens fit without scrolling (3 columns on a laptop).
+     Rev 3: two columns per screen on a laptop. Rev 4 (Nagesh): Sell / Rent as radio buttons;
+     Preview is the buyer's view (same blocks as the live listing panel) and may scroll. -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#F7F9FC;--panel:#FFFFFF;--card:#F0F3F8;--card2:#E3E8F0;
@@ -99,9 +101,13 @@ h3{font-size:18px;line-height:1.25;}
 .chips{display:flex;flex-wrap:wrap;gap:7px;}
 .chip{border:1.5px solid var(--border2);border-radius:20px;padding:7px 12px;font-size:14.5px;font-weight:500;}
 .chip.on{border-color:var(--orange);background:var(--orange);color:#fff;font-weight:600;}
-.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;}
-.seg div{flex:1;text-align:center;padding:9px;border-radius:9px;font-weight:600;font-size:15px;color:var(--muted);}
-.seg div.on{background:#fff;color:var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.12);}
+.radios{display:flex;gap:10px;}
+.rad{flex:0 0 170px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--border2);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:600;}
+.rad i{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;position:relative;background:#fff;}
+.rad small{font-size:13px;font-weight:500;color:var(--muted);}
+.rad.on{border-color:var(--orange);background:var(--orange-l);}
+.rad.on i{border-color:var(--orange);}
+.rad.on i::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--orange);}
 .note{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.4;}
 .words{font-size:15px;font-weight:700;color:var(--teal);margin-top:6px;}
 .words small{font-weight:600;color:var(--muted);font-size:13px;}
@@ -133,24 +139,39 @@ h3{font-size:18px;line-height:1.25;}
 .box.info{background:var(--orange-l);border-left:4px solid var(--orange);}
 .box.warn{background:var(--yellow-l);border-left:4px solid var(--yellow);}
 
-/* preview (full preview agreed 14 Nov, may scroll a little; laptop puts photo beside the text) */
-.pv-tag{display:inline-block;background:var(--card);border-radius:12px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:8px;align-self:flex-start;}
-.pv{border:1.5px solid var(--border2);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr);}
-.pv-l{border-right:1px solid var(--border);display:flex;flex-direction:column;}
-.pv-ph{height:200px;background:linear-gradient(135deg,#c7d2fe,#e0e7ff);display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;}
-.pv-ph .n{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:10px;padding:2px 9px;}
-.pv-sec{padding:10px 14px;border-top:1px solid var(--border);position:relative;}
-.pv-r .pv-sec:first-child{border-top:none;}
-.ed{position:absolute;top:9px;right:12px;font-size:13px;font-weight:700;color:var(--orange);}
-.pv-t{font-size:17px;font-weight:700;line-height:1.25;padding-right:44px;}
-.pv-p{font-size:19px;font-weight:700;color:var(--orange);margin-top:4px;padding-right:44px;}
-.pv-p small{font-size:13px;color:var(--muted);font-weight:500;}
-.pv-k{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px;padding-right:44px;}
-.pv-k span{color:var(--muted);}
-.pv-d{font-size:14px;color:var(--muted);line-height:1.45;padding-right:44px;}
-.pv-m{height:90px;border-radius:10px;margin-top:6px;position:relative;}
-.pv-m .circ{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:rgba(240,96,48,.18);border:2px solid rgba(240,96,48,.6);}
-.pv-h{font-size:13px;font-weight:700;margin-bottom:4px;}
+/* preview = the buyer's view (rev 4): same blocks as the live listing panel (listings.js ld-*),
+   in a card as wide as the sidebar; the screen may scroll. Edit links sit beside it. */
+.bv{border:1.5px solid var(--border2);border-radius:14px;overflow:hidden;background:var(--panel);}
+.bv-tag{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.bv-bar{background:var(--card2);border-bottom:1px solid var(--border2);padding:0 0 12px;display:flex;flex-direction:column;gap:10px;}
+.bv-dist{background:linear-gradient(135deg,#0d9488,#0284c7);padding:7px 13px;}
+.bv-dist b{display:block;font-size:12.5px;color:#fff;}
+.bv-dist span{font-size:11px;color:rgba(255,255,255,.8);}
+.bv-top{display:flex;align-items:center;gap:10px;padding:0 13px;}
+.bv-th{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#c7d2fe,#e0e7ff);display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0;border:1px solid var(--border2);}
+.bv-t{font-size:16.5px;font-weight:700;line-height:1.3;margin-bottom:4px;}
+.bv-p{font-size:18px;font-weight:700;color:var(--orange);font-family:'JetBrains Mono',monospace;}
+.bv-p small{font-size:11px;}
+.bv-act{display:flex;gap:8px;padding:0 13px;opacity:.6;}
+.bv-act .go{flex:1;height:38px;background:var(--green);border-radius:8px;color:#fff;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.bv-act .ic{width:38px;height:38px;background:var(--card);border:1px solid var(--border2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.bv-strip{display:flex;align-items:center;gap:6px;padding:8px 13px 0;border-top:1px solid var(--border2);}
+.bv-strip span{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-right:2px;}
+.bv-strip .ph-t{width:44px;height:44px;border-radius:6px;font-size:20px;aspect-ratio:auto;}
+.bv-body{padding:12px 13px;display:flex;flex-direction:column;gap:10px;}
+.bv-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.bv-grid div{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;font-size:14.5px;font-weight:700;}
+.bv-grid div span{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
+.bv-chip{align-self:flex-start;background:var(--card);border:1px solid var(--border2);padding:3px 9px;border-radius:5px;font-size:12px;color:var(--muted);}
+.bv-desc{font-size:14px;line-height:1.65;color:var(--muted);background:var(--card);border-radius:8px;border:1px solid var(--border);padding:9px 11px;}
+.pv-side .pv-h{font-size:15px;font-weight:700;margin-bottom:6px;}
+.pv-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border2);border-radius:12px;padding:9px 12px;margin-bottom:8px;}
+.pv-row div{flex:1;font-size:14px;line-height:1.35;}
+.pv-row div b{display:block;font-size:14.5px;}
+.pv-row div span{color:var(--muted);font-size:13px;}
+.pv-row .ed{font-size:14px;font-weight:700;color:var(--orange);}
+.pv-m{height:130px;border-radius:10px;margin-top:4px;position:relative;}
+.pv-m .circ{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;background:rgba(240,96,48,.18);border:2px solid rgba(240,96,48,.6);}
 
 /* sent + sheets */
 .sentbox{text-align:center;padding:40px 10px;margin:auto 0;}
@@ -216,10 +237,7 @@ h3{font-size:18px;line-height:1.25;}
   .tog .note{font-size:12px;}
   .sheet{align-items:flex-end;}
   .sheet-c{width:100%;border-radius:18px 18px 0 0;}
-  .pv{grid-template-columns:minmax(0,1fr);}
-  .pv-l{border-right:none;}
-  .pv-ph{height:170px;}
-  .pv-r .pv-sec:first-child{border-top:1px solid var(--border);}
+  .pv-side{margin-top:14px;}
   .hide-phone{display:none;}
   /* one column again; the map moves under the search row, as before */
   .two{display:flex;flex-direction:column;}
@@ -231,6 +249,7 @@ h3{font-size:18px;line-height:1.25;}
   .two .tog{order:3;}
   .two .photos{grid-template-columns:repeat(5,minmax(0,1fr));}
   .two .ph-lbl{margin-top:12px;}
+  .rad{flex:1;}
 }
 /* short phones (e.g. 360x640 with browser bars): drop the one-line hint under each heading */
 @media (max-width:600px) and (max-height:700px){ .sub{display:none;} h3{margin-bottom:2px;} }
@@ -304,7 +323,7 @@ s1:()=>wz(hd(0)+`<div class="wz-bd">
   <div class="lbl" style="margin-top:12px">Type</div>
   <div class="chips"><div class="chip">🏗 Plots</div><div class="chip">🏠 Individual House</div><div class="chip">🏢 Builder Flat</div><div class="chip on">🏢 Apartment</div><div class="chip">🏬 Commercial Building</div><div class="chip">💼 Office Space</div><div class="chip">🛏️ PG</div></div>
   <div class="lbl" style="margin-top:12px">Sell or Rent?</div>
-  <div class="seg"><div class="on">Rent</div><div>Sell</div></div>
+  <div class="radios"><div class="rad"><i></i>Sell</div><div class="rad on"><i></i>Rent</div></div>
   </div>`+ft('Next: Details →',{noBack:true})),
 
 s2:()=>wz(hd(1)+`<div class="wz-bd">
@@ -379,17 +398,32 @@ s4:()=>wz(hd(3)+`<div class="wz-bd">
   </div>`+ft('Next: Preview →')),
 
 s5:()=>wz(hd(4)+`<div class="wz-bd">
-  <h3>Check your listing</h3><div class="sub">Exactly what buyers will see. Tap <b>Edit</b> to change any part.</div>
-  <div class="pv">
-   <div class="pv-l"><div class="pv-ph">🛋️<div class="n">1 / 3</div></div>
-    <div class="pv-sec"><span class="ed">Edit</span><div class="pv-h">Location · approximate area</div><div class="pv-m bgmap"><div class="circ"></div></div><div class="note">Koramangala, Bengaluru</div></div></div>
-   <div class="pv-r">
-    <div class="pv-sec"><span class="ed">Edit</span><div class="pv-t">2BHK Apartment, 3rd Floor, East-Facing – Koramangala</div></div>
-    <div class="pv-sec"><span class="ed">Edit</span><div class="pv-p">₹ 28,000 (28K) <small>per month · Rent</small></div></div>
-    <div class="pv-sec"><span class="ed">Edit</span><div class="pv-h">Details</div><div class="pv-k"><div><span>BHK</span> 2 BHK</div><div><span>Carpet</span> 1,050 sq ft</div><div><span>Facing</span> East</div><div><span>Floor</span> 3 of 12</div><div><span>Age</span> 6 years</div></div></div>
-    <div class="pv-sec"><span class="ed">Edit</span><div class="pv-h">Description</div><div class="pv-d">Bright east-facing 2BHK on the 3rd floor of a 12-floor society. Lift, covered parking and 24-hour security. Walk to Forum Mall.</div></div>
-    <div class="pv-sec"><div class="note" style="margin:0">💬 Buyers contact you through MapIt chat. Your phone number is never shown.</div></div>
+  <h3>Check your listing</h3><div class="sub">This is exactly what buyers will see. Scroll to check it all.</div>
+  <div class="two">
+   <div class="col"><div class="bv-tag">👁 Buyer's view</div>
+    <div class="bv">
+     <div class="bv-bar">
+      <div class="bv-dist"><b>📍 1.2 km from your location</b><span>Koramangala, Bengaluru · 🕒 Just now</span></div>
+      <div class="bv-top"><div class="bv-th">🏢</div><div><div class="bv-t">2BHK Apartment, 3rd Floor, East-Facing – Koramangala</div><div class="bv-p">₹28K<small>/mo</small></div></div></div>
+      <div class="bv-act"><div class="go">🤝 I'm Interested</div><div class="ic">♡</div><div class="ic">🚩</div><div class="ic">🔗</div></div>
+      <div class="bv-strip"><span>📷 Images</span><div class="ph-t p1">🛋️</div><div class="ph-t p2">🍳</div><div class="ph-t p3">🛏️</div></div>
+     </div>
+     <div class="bv-body">
+      <div class="bv-grid"><div><span>Carpet Area (sq ft)</span>1050</div><div><span>Facing</span>East</div><div><span>Floor Number</span>3</div><div><span>Total No. of Floors</span>12</div><div><span>BHK</span>2 BHK</div><div><span>Age of Building (years)</span>6</div></div>
+      <div class="bv-chip">Rent</div>
+      <div class="bv-desc">Bright east-facing 2BHK on the 3rd floor of a 12-floor society. Lift, covered parking and 24-hour security. Walk to Forum Mall and Sony World signal. Family or working professionals preferred. Maintenance included.</div>
+     </div>
+    </div>
    </div>
+   <div class="col"><div class="pv-side">
+    <div class="pv-h">Something to change?</div>
+    <div class="pv-row"><div><b>Details</b><span>Apartment · Rent · title, description</span></div><span class="ed">Edit</span></div>
+    <div class="pv-row"><div><b>Price &amp; photos</b><span>₹ 28,000 (28K) per month · 3 photos</span></div><span class="ed">Edit</span></div>
+    <div class="pv-row"><div><b>Location</b><span>Koramangala · approximate area</span></div><span class="ed">Edit</span></div>
+    <div class="lbl" style="margin-top:10px">On the map, buyers see this area, not your exact address</div>
+    <div class="pv-m bgmap"><div class="circ"></div></div>
+    <div class="note">💬 Buyers contact you through MapIt chat. Your phone number is never shown. The buttons above are shown greyed here; they work once the listing is live.</div>
+   </div></div>
   </div>
   </div>`+ft('Submit for Review 🚀',{cls:'b-go',hint:'Reviewed by our team, usually live within 4 hours.'})),
 
