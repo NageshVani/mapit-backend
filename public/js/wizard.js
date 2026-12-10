@@ -178,7 +178,7 @@ function wzRenderWhat(){
     return `<button type="button" class="wz-cat${o.value === cat ? ' on' : ''}" onclick="wzPickCat('${o.value}')"><span>${emoji}</span>${escHtml(name.join(' '))}</button>`;
   }).join('');
   document.getElementById('wzSubs').innerHTML = (SUBCAT_MAP[cat] || []).map(s =>
-    `<button type="button" class="wz-chip${s === sub ? ' on' : ''}" onclick="wzPickSub('${escHtml(s)}')">${SUBCAT_EMOJI[s] || ''} ${escHtml(s)}</button>`).join('');
+    `<button type="button" class="wz-chip${s === sub ? ' on' : ''}" onclick="wzPickSub('${escHtml(s)}')"><span class="wz-chip-ic" aria-hidden="true">${SUBCAT_EMOJI[s] || ''}</span>${escHtml(s)}</button>`).join('');
 }
 function wzPickCat(c){
   const el = document.getElementById('postCat');
