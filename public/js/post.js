@@ -436,7 +436,8 @@ function renderDynamicFields(){
         : `<input class="form-input" id="pf_${f.id}" type="${f.type === 'number' ? 'number' : 'text'}" min="${f.type==='number'?'0':''}"${f.type==='number'?' step="any"':''}${f.placeholder?` placeholder="${f.placeholder}"`:''}${f.default!=null?` value="${f.default}"`:''}/>`;
       const words = f.id === 'total_price' ? `<div class="price-words" id="pfw_total_price"></div>`
         : f.type === 'year' ? `<div class="year-note" id="pfn_${f.id}"></div>` : '';
-      return `<div class="form-group"><label class="form-label" id="pfl_${f.id}">${f.label}${f.required?' <span style="color:var(--red);">*</span>':''}</label>${inp}${words}</div>`;
+      // Label ids are pflbl_ (not pfl_): pfl_<id> is the year field's <datalist> (yearInputHtml)
+      return `<div class="form-group"><label class="form-label" id="pflbl_${f.id}" for="pf_${f.id}">${f.label}${f.required?' <span style="color:var(--red);">*</span>':''}</label>${inp}${words}</div>`;
   };
   container.innerHTML = fields.filter(f => f.id !== 'total_price').map(fieldHtml).join('');
   priceSlot.innerHTML = fields.filter(f => f.id === 'total_price').map(fieldHtml).join('');

@@ -214,7 +214,7 @@ function wzOnFields(){
   wzRenderWhat();
   const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
   const f = ((LISTING_FIELDS[cat] || {})[sub] || []).find(x => x.id === 'total_price');
-  const lbl = document.getElementById('pfl_total_price');
+  const lbl = document.getElementById('pflbl_total_price');
   if(f && lbl){
     const text = priceFieldLabel(cat, sub, wzIsRent(), f.label);
     lbl.innerHTML = escHtml(text) + (f.required ? ' <span style="color:var(--red);">*</span>' : '');
