@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-10 14:39 (UAE), checkpoint (**Posting wizard mockup rev 3 on `feat/posting-wizard`** (`7a6d127`, pushed; not merged to uat): 12 states, laptop 2 columns per screen / phone 1 column, price with K / Lakh / Crore in brackets, label follows Sell / Rent, every form screen fits without scrolling at 1280x800, 1366x768, 390x844, 390x664, 360x640 (only Preview scrolls on phones). Drafts 7 days. Private page https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC. **Next: Nagesh + Arun approve the mockup → James writes the build plan.**)
+- **Last updated:** 2026-12-10 16:38 (UAE), checkpoint (**Release 10P posting wizard: steps 1–3 of 7 built on `feat/posting-wizard`** (`feb02ad`, `fade2cd`, `20beae9`, pushed; NOT on uat): 5 screens over the same form, tiles/chips, Sell/Rent radios, price label + words, photo tiles, per-screen checks, location map always shown. Mockup rev 6 approved (N+A); build plan approved (Nagesh) with 5 decisions. **Nagesh is click-testing on localhost and will list modification requests before step 4 (Preview).**)
+- **Last updated (previous):** 2026-12-10 14:39 (UAE), checkpoint (**Posting wizard mockup rev 3 on `feat/posting-wizard`** (`7a6d127`, pushed; not merged to uat): 12 states, laptop 2 columns per screen / phone 1 column, price with K / Lakh / Crore in brackets, label follows Sell / Rent, every form screen fits without scrolling at 1280x800, 1366x768, 390x844, 390x664, 360x640 (only Preview scrolls on phones). Drafts 7 days. Private page https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC. **Next: Nagesh + Arun approve the mockup → James writes the build plan.**)
 - **Last updated (previous):** 2026-12-10 13:30 (UAE), checkpoint (**Release 10M LIVE:** PR #54 merged by Nagesh (`a442e9a`) after Nagesh + Arun phone check PASS; schema:compare MATCH; smoke:prod 17/17 before and after; www chat.js?v=10m2 = main. MajorBuilds.md §12 + feedback-log FB-2026-007..009 on `docs/10m-live`. Nonce-CSP explained (phased plan, decision pending). **Next: posting wizard (+10E + V1); Nagesh needs time for group B review.**)
 - **Last updated (previous):** 2026-12-10 10:33 (UAE), checkpoint (**Release 10M chat pop-up ON UAT** (merge `21d868c`, Vercel success): one global chat window (centred / phone full screen / minimise pill), My Listings chat alerts, Inbox opens the chat directly, bigger Safety tips; no ask-before-sending prompt (Nagesh). Headless 30/30 laptop + phone, uat:signout 18/18, uat:review 67/67. No DB. **Next: Nagesh + Arun phone check on uat → PR uat → main → smoke:prod.**)
 - **Last updated (previous):** 2026-12-09 21:44 (UAE), checkpoint (**Two reference docs on uat: docs/technical/MajorBuilds.md (11 major builds since go-live, migrations 019–026, PRs #29–#53; uat `3dd4ef0`) and the December changes page for Arun, docs/technical/mapit-changes-december-2026.html (1–9 Dec, grouped by who it helps; uat `b5a89cc`; also a private artifact https://claude.ai/artifact/PAyPoUQ1azw8kc6iCtNCMZ). Docs only, Vercel success. Next: Nagesh shares the page with Arun; ui-shots skill; step 4 after group B.**)
@@ -30,6 +31,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-10 16:38) — Release 10P: steps 1–3 of 7 built, Nagesh click-testing on localhost** (`node -r dotenv/config src/server.js`, port 3001). He will list modification requests next; James makes them, then step 4 (Preview = buyer's view via `listingDetailHtml()` extracted from listings.js, before/after shots of the live panel). Branch `feat/posting-wizard` (pushed, not merged to uat). Nagesh: the mockup page looked zoomed in; the real form on localhost has ample space.
 
 **NOW (2026-12-10 15:30) — Release 10P (posting wizard) build plan APPROVED by Nagesh; mockup rev 6 approved by Nagesh + Arun.** Plan `docs/technical/posting-wizard-build-plan.md` (`0da7b2` + decisions). Building step 1 (skeleton) on `feat/posting-wizard`; 7 steps, a commit after each. Frontend only, no DB, no cost.
 
@@ -58,6 +61,11 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-10) 10P step 3 — Location screen** `20beae9`: map always shown; saved location (or Edit's current spot) = pin; tap/drag switches the dropdown to "📍 Pin on the map" (renamed from "Select location manually…") so the pin is saved; phone order per mockup (.wz-oN); fits at all 5 sizes.
+- ✅ **(2026-12-10) 10P step 2 — screens 1–3** `fade2cd`: category tiles + type chips (drive the hidden #postCat/#postSubcat), Sell/Rent radios top right (RE only), price label Rent per month / Total price / PG Monthly Rent per Bed / Price, `fmtPriceWords()` in core.js (₹ 28,000 (28K) per month), photo tiles (Cover, 3 cols laptop / 5 phone, optional note for Plots/PG), `wzCheck()` per-screen checks with red inline messages; changing the type resets later steps. Tested Apartment, PG, Cars, Office Space, Individual House; no JS errors.
+- ✅ **(2026-12-10) 10P step 1 — wizard skeleton** `feb02ad`: #postModal regrouped into 5 `.wz-screen`s (all field IDs kept), header with `public/mapit-logo-horizontal.svg`, step bar, Back (previous step) 30% / Next 70%, price field drawn into #wzPriceSlot (screen 3), GPS-coordinates box removed, old scroll-chip code (POST_STEP_DONE/updatePostSteps/jumpPostStep) removed; new `public/js/wizard.js` (after post.js).
+- ✅ **(2026-12-10) 10P build plan** `docs/technical/posting-wizard-build-plan.md` (`0da7b2`, decisions `d9d3883`); GPS box code parked in `docs/technical/parked/gps-coordinates-input.md`; backlog 5e (remove the other two GPS boxes, separate release) `db9f1bd`.
+- ✅ **(2026-12-10) Wizard mockup revs 4–6** (`f33bf0e`, `6e82312`, `1214638`): Sell/Rent radios, buyer's-view Preview, logo, Sell/Rent top right, Back names the step, real logo, Back 30%; approved by Nagesh + Arun.
 - ✅ **(2026-12-10) Posting wizard mockup** `docs/mockups/wizard/posting-wizard.html` + `<state>-{1280,390}.png` (12 states: s1, s2, s2big, s3, s3sell, s3err, s4, s5, sent, draft, leave, edit); commits `76c8c64`, `5330f1e`, rev 2 `ed6a497`, rev 3 `7a6d127` on `feat/posting-wizard` (pushed); docs/index.html row; private artifact https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC.
 - ✅ **(2026-12-10) Wizard rev 2 (Nagesh):** price shows full figure + (K / Lakh / Crore), e.g. ₹ 28,000 (28K) per month, ₹ 1,25,00,000 (1.25 Crore); label Rent per month (₹) / Total price (₹) (PG keeps Monthly Rent per Bed); compact What + Details screens; scroll check at 5 sizes = every form screen fits, Preview scrolls on phones only (agreed 14 Nov).
 - ✅ **(2026-12-10) Wizard rev 3 (Nagesh):** laptop two columns per screen (Details: fields | title + description; Price & photos: price | photos; Location: controls | map; Preview: photo + map | text); window 900 px; phones unchanged; still no scroll at all 5 sizes.
@@ -205,7 +213,7 @@
 | **Dev-tooling skills (backlog §4b)** | ✅ context-trim, ✅ schema-compare (uat `3c8b2c3`); 🔜 ui-shots next, then mockup → release-plan → stakeholder-update | `.claude/skills/`, `database/scripts/compare-schema-inventory.js`, `package.json` | to main with the next uat → main PR |
 | **context-trim (skill + one-off trim)** | ▶ Steps 2 + 3 DONE, on uat `fba13e9`; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
 | **Release 10G — list follows map** | ⏸ ON HOLD (Nagesh + Arun 2026-12-09) | — | after more user feedback; planned last |
-| **Release 10P — posting wizard (frontend only)** | ▶ Mockup rev 6 approved (N+A); build plan approved (Nagesh); step 1 of 7 | `docs/mockups/wizard/`, `docs/index.html` | Branch `feat/posting-wizard` (pushed, docs only so far); new code will go in its own `public/js/` file; no DB, no cost |
+| **Release 10P — posting wizard (frontend only)** | ▶ Steps 1–3 of 7 done (`20beae9`); ⏳ Nagesh's localhost click-test + modification list → then step 4 Preview | `public/index.html`, `public/js/wizard.js` (new), `public/js/post.js`, `public/js/core.js`, `public/css/app.css`, `public/mapit-logo-horizontal.svg` | Branch `feat/posting-wizard` (pushed, not on uat); ?v=10p3 (post, wizard, app.css), core 10p1; no DB, no cost |
 | **Release 10E + V1 (form tweaks + validation)** | ⏳ waits for min/max limits from Nagesh + Arun | — | Price label Sell/Rent now done inside the wizard |
 | **Release 10M — chat pop-up + My Listings chat alerts** | ✅ LIVE 2026-12-10 (PR #54 `a442e9a`, smoke:prod 17/17) | `public/index.html`, `public/css/app.css`, `public/js/{chat,listings,account,gallery,back,auth,core}.js`, `docs/mockups/10M/`, `docs/screenshots/10M/` | Frontend only, no DB, no cost; branch `feat/release-10m-chat-popup` pushed |
 | **B3 hotfix — migration 026** | ✅ LIVE 2026-12-07 (PR #48); 2026-12-09 schema-compare = MATCH apart from comments (now ignored); UAT comment-free re-run optional | `database/migrations/026-email-registered-older-accounts.sql`, `database/scripts/026-{rollback,checks}.sql`, `scripts/uat/signout.suite.js` | Prod Run2 compare differs only by 2 comment lines in the UAT function body |
@@ -228,6 +236,13 @@
 ---
 
 ## 📂 Key Files Modified
+public/js/wizard.js — 2026-12-10 (10P, new): screen state WZ, wzStart/wzGo/wzNext/wzBack, step bar, footer, tiles/chips, wzIsRent, wzOnFields (price label), wzCheck/wzShowErr; Preview is a placeholder until step 4.
+public/js/post.js — 2026-12-10 (10P): openPostModal/editListing call wzStart; price into #wzPriceSlot; updatePriceWords → fmtPriceWords; photo tiles; location map always on (_showChosenPostLoc, _usePinOnMap); GPS box + scroll-chip code removed.
+public/index.html — 2026-12-10 (10P): post modal = 5 wizard screens + header/footer; wizard.js script tag.
+public/css/app.css — 2026-12-10 (10P): wizard styles (.wz-*), old .post-steps/.ps-chip/.post-sec rules removed.
+public/js/core.js — 2026-12-10 (10P): fmtPriceWords(v, perMonth).
+public/mapit-logo-horizontal.svg — 2026-12-10 (10P): logo from Logo design/Claude design.
+docs/technical/posting-wizard-build-plan.md, docs/technical/parked/gps-coordinates-input.md — 2026-12-10: 10P plan + parked GPS box code.
 docs/mockups/wizard/posting-wizard.html — 2026-12-10: standalone wizard mockup (rev 3), 12 states, ?state=<id>&shot=1; shots <state>-1280.png / <state>-390.png beside it.
 docs/technical/MajorBuilds.md — 2026-12-10: §12 Chat pop-up (10M), #54 timeline row, Still to come (at 10 Dec).
 docs/technical/feedback-log.md — 2026-12-10: FB-2026-007 (B10/ER_13), 008 (ER_29), 009 (D7) → 10M live.
@@ -401,7 +416,10 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🐛 Open Issues / Blockers
-- **⏳ (2026-12-10) Wizard mockup approval** by Nagesh + Arun (https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC, private until Nagesh shares).
+- **✅ (2026-12-10, closed 15:30) Wizard mockup approval** by Nagesh + Arun (https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC, private until Nagesh shares).
+- **⏳ (2026-12-10) 10P screen 2 scrolls on short phones for the 2 biggest forms:** PG (9 fields) 32–56 px, Individual House (8) 21 px at 390×664 / 360×640 (fit at 390×844 and laptops) after tightening; James suggests accepting it — Nagesh to decide.
+- **ℹ️ (2026-12-10) config.js `suggestTitle()` still calls `schedulePostSteps` behind a typeof guard** (function removed in 10P step 1) — harmless; tidy in step 7.
+- **ℹ️ (2026-12-10) Wizard test harness** (scratchpad `app-wz.js`, CDP on localhost:3001, args outDir sub cat): measures each screen at 5 sizes + checks; becomes `npm run uat:wizard` in step 7.
 - **ℹ️ (2026-12-10) Port 3001 still LISTENING (PID 20680)** — local node server from an earlier session; stop it when not needed.
 - **ℹ️ (2026-12-10) Headless Chrome window can't go below ~500 px wide:** phone shots need CDP Emulation.setDeviceMetricsOverride (scratchpad wizard-shots.js pattern), not --window-size. Also a flex-column body hides overflow by shrinking children → set flex-shrink:0 before measuring scroll.
 - **⏳ (2026-12-10) 10M phone check on uat** by Nagesh + Arun (two accounts) before the uat → main PR; James could not open uat (Vercel login), only the deploy status is confirmed.
@@ -732,6 +750,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 - **(2026-12-10, Nagesh) Wizard drafts kept 7 days** per account per device (text only, no photos), then dropped silently.
 - **(2026-12-10, Nagesh) Wizard on a laptop = two columns per screen;** phone = one column. Details fields 2 columns inside the left half (3 columns in rev 2 replaced).
 - **(2026-12-10, Nagesh) Price shown as full figure + short form in brackets (K / Lakh / Crore);** price label follows Sell / Rent (Rent per month (₹) / Total price (₹)); fit every screen without scrolling while keeping readable fonts.
+- **(2026-12-10, James) 10P location screen:** map always shown; a saved location is shown as a pin and moving the pin switches to "Pin on the map" (submit uses the pin). Avoids a seller dragging a pin that is then ignored.
+- **(2026-12-10, James) 10P logo file in `public/`** beside the other logos (no `img/` folder exists).
 - **(2026-12-10, Nagesh) Release 10P decisions:** plain Edit opens on the Preview ("Needs change" opens the flagged screen); the 7-day draft is deleted on sign-out (may hold the exact pin; shared phones); the "paste GPS coordinates" box is removed from the post form (people found it hard), code parked in `docs/technical/parked/gps-coordinates-input.md` (home-location + Add to My Locations boxes stay for now); buyer panel says "Rent per month (₹)" for Real Estate rentals; release name 10P.
 - **(2026-12-10, Nagesh) Remove the other two "paste GPS coordinates" boxes too** (home-location picker + Add to My Locations), as a separate small release after 10P (backlog §1 item 5e); park their code like the post-form one.
 - **(2026-12-10, Nagesh + Arun) Wizard mockup approved at rev 6:** rev 4 Sell/Rent radios + buyer's-view Preview (may scroll); rev 5 logo, Sell/Rent top right, Back names the previous step; rev 6 real logo (Logo design/Claude design/MapIt-Logo-Horizontal.svg), Back 30% / Next 70%.
@@ -859,6 +879,13 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-10 16:38):**
+1. ⏳ Nagesh: localhost click-test of 10P screens 1–4 → list of modification requests → James makes them (commit).
+2. ⏳ Nagesh: decide on the short-phone scroll for PG / Individual House details (suggestion: accept).
+3. James: 10P step 4 (Preview + Sent; extract `listingDetailHtml()`, "Rent per month (₹)" in the buyer panel; before/after shots), then 5 (Edit opens on Preview / Needs-change map), 6 (7-day draft, deleted on sign-out; leave prompt; back.js), 7 (uat:wizard, guide-shots, user guide, screenshots docs/screenshots/wizard-a/, tidy).
+4. Then uat → Nagesh + Arun phone check → PR → smoke:prod. After 10P: backlog 5e (other GPS boxes).
+5. ⏳ Nagesh + Arun: V1 limits (Release B); group B review; share pages with Arun; nonce-CSP; .env.example; ER_02; delete local `feat/chat-popup`.
 
 **⬅ NOW (2026-12-10 14:39):**
 1. ⏳ Nagesh + Arun: approve the wizard mockup (https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC; Nagesh shares the page with Arun).
