@@ -11,16 +11,14 @@ Release B (10E + V1, server-side min/max checks) stays separate and waits for th
 ## 1. What changes for the seller
 
 Today, "Post a Listing" is one long scrolling form with 5 sections and jump chips at the top.
-After this release it becomes 5 screens, one at a time:
+After this release it becomes 4 screens, one at a time. (It was 5 until Nagesh's localhost click-test on 2026-12-10, see section 8, item 6.)
 
-1. **What:** category tiles, type chips, and Sell / Rent radios at the top right (Real Estate only).
-2. **Details:** the fields for that type on the left; title and description on the right.
-3. **Price & photos:**
+1. **What:** large category tiles, type tiles, and Sell / Rent radios at the top right (Real Estate only).
+2. **Details & price:** the fields for that type on the left. The price, title and description are on the right.
    - The price label follows Sell / Rent.
    - The price is shown in words, for example "₹ 28,000 (28K) per month" or "₹ 1,25,00,000 (1.25 Crore)".
-   - Up to 5 photos.
-4. **Location:** use my current location, a saved location, or search; then the map pin and the "show my exact pin" switch.
-5. **Preview:** what buyers will see (it may scroll), with Edit links. Then Submit for Review.
+3. **Photos & location:** up to 5 photos in one row, then use my current location, a saved location, or search, and the "show my exact pin" switch. The map is on the right. On phones it's one column with a map 200 px high, so the page can still be scrolled past the map.
+4. **Preview:** what buyers will see, in the same style as the buyer's left panel (it may scroll), with Edit links. Then Submit for Review.
 
 After submitting, the seller sees a **Sent for review** screen instead of a toast. Three more things are new:
 - **7-day drafts:** text only, not photos.
@@ -44,22 +42,22 @@ Why this beats the other ways:
 - A new field added in `config.js` appears on screen 2 automatically, as it does today.
 - `post.js` gets smaller, because the scroll-chip code goes. `wizard.js` is about 400 lines.
 
-**A gotcha a junior would miss:** Leaflet measures its box once, when it starts. If the map starts while screen 4 is hidden (0 × 0 px), it draws grey tiles or a map that is cut off. `wizard.js` must call `invalidateSize()` every time screen 4 opens, as the mockup notes say.
+**A gotcha a junior would miss:** Leaflet measures its box once, when it starts. If the map starts while screen 3 is hidden (0 × 0 px), it draws grey tiles or a map that is cut off. `wizard.js` must call `invalidateSize()` every time screen 3 opens, as the mockup notes say.
 
 ## 3. Files
 
 | File | Change |
 |---|---|
 | `public/js/wizard.js` (new) | Screen state, the step bar, Next / Back with the step name, per-screen checks with inline errors, tiles and chips that set the existing selects, the price label and words, the Preview, the Sent screen, the draft, and the leave prompt. Loaded **after post.js** (load order: … chat → post → **wizard** → controls …). |
-| `public/index.html` | Post modal markup regrouped into 5 screens. New header (logo, step counter, ✕). New footer (Back about 30%, Next about 70%, hint line). New script tag. `?v=` bumps. |
-| `public/js/post.js` | Changes to existing functions:<br>• `openPostModal()` starts the wizard.<br>• `editListing()` opens it in edit mode.<br>• `renderDynamicFields()` puts the price field into the screen 3 slot instead of the details grid.<br>• `updatePriceWords()` uses the new format.<br>• `submitListing()` shows the Sent screen and clears the draft.<br>Removed: `POST_STEP_DONE`, `updatePostSteps`, `jumpPostStep` and the scroll observer. |
+| `public/index.html` | Post modal markup regrouped into 4 screens. New header (logo, step counter, ✕). New footer (Back about 30%, Next about 70%, hint line). New script tag. `?v=` bumps. |
+| `public/js/post.js` | Changes to existing functions:<br>• `openPostModal()` starts the wizard.<br>• `editListing()` opens it in edit mode.<br>• `renderDynamicFields()` puts the price field into the screen 2 slot instead of the details grid.<br>• `updatePriceWords()` uses the new format.<br>• `submitListing()` shows the Sent screen and clears the draft.<br>Removed: `POST_STEP_DONE`, `updatePostSteps`, `jumpPostStep` and the scroll observer. |
 | `public/js/listings.js` | The buyer detail card's HTML moves into a function, `listingDetailHtml(l, {preview})`. The sidebar and the wizard Preview both use it, so the Preview can never drift from what buyers see. "Edit & resubmit" passes the review reason to the wizard. |
 | `public/js/back.js` | Phone Back inside the wizard goes to the previous screen. On screen 1 it shows the leave prompt (new wording for drafts). |
 | `public/js/core.js` | New `fmtPriceWords(n, rent)`, which gives the full Indian figure plus K / Lakh / Crore in brackets. `fmtINRWords` and `fmtPrice` stay as they are. |
 | `public/css/app.css` | Wizard styles from the mockup (two columns on a laptop, one on phones, inputs stay 16 px). The old `.post-steps` / `.ps-chip` styles are removed. |
 | `public/mapit-logo-horizontal.svg` (new, beside the other logos) | Copied from `Logo design/Claude design/MapIt-Logo-Horizontal.svg` (42 KB). |
 | `scripts/guide-shots.js` | Its "post" shot targets `#postCat` and `#postPickerMap` in the scroll form. Update it to open screens 1 and 4. |
-| `public/user-guide.html` | The "post a listing" text and screenshots change to describe the 5 screens. |
+| `public/user-guide.html` | The "post a listing" text and screenshots change to describe the 4 screens. |
 
 ## 4. Behaviour details
 
@@ -68,9 +66,8 @@ Why this beats the other ways:
 | Screen | Next is blocked when |
 |---|---|
 | 1 What | no type chosen |
-| 2 Details | a required field is missing (`missingRequiredField`), a vehicle year is bad (`yearIssue`), or there is no title |
-| 3 Price & photos | no price (for types that have one), or no photo (except Plots and PG, and the existing edit exception) |
-| 4 Location | no saved location chosen, or no pin dropped |
+| 2 Details & price | a required field is missing (`missingRequiredField`), a vehicle year is bad (`yearIssue`), no price (for types that have one), or there is no title |
+| 3 Photos & location | no photo (except Plots and PG, and the existing edit exception), no saved location chosen, or no pin dropped |
 
 `submitListing()` keeps every check it has today as a safety net.
 
@@ -87,7 +84,7 @@ Why this beats the other ways:
 - It uses `listingDetailHtml()` with the form's values.
 - Photos come from the local picks (`_newPhotos` blob URLs) plus kept photos.
 - The buyer's buttons are greyed out. The distance line reads as an example.
-- A small map shows the approximate area. Three Edit rows jump to screens 2, 3 and 4.
+- A small map shows the approximate area. Two Edit rows jump to screens 2 and 3.
 
 **Sent screen:**
 - New listing: "Sent for review, usually live within 4 hours", with **View in My Listings** and **Back to the map**.
@@ -112,10 +109,10 @@ Why this beats the other ways:
 
 | Reason | Opens on |
 |---|---|
-| Photos don't match the item or category | 3 Price & photos |
+| Photos don't match the item or category | 3 Photos & location |
 | Wrong category | 1 What |
-| Price missing or unrealistic | 3 Price & photos |
-| Location looks wrong | 4 Location |
+| Price missing or unrealistic | 2 Details & price |
+| Location looks wrong | 3 Photos & location |
 | Phone number, email or links in the title or description | 2 Details |
 | Details are incomplete or misleading | 2 Details |
 | Other / no match | 2 Details |
@@ -150,7 +147,7 @@ Estimate: about 2–3 working sessions.
 ## 6. Tests
 
 **Automated, new `npm run uat:wizard`:** a headless Chrome check against the local server. It uses Chrome itself and needs no new npm packages. It works the way the mockup's screenshot script does:
-- **Walks all 5 screens** for 5 types: Apartment (Rent), Plot (Sell, no photo), PG, Car, Sofa.
+- **Walks all 4 screens** for 5 types: Apartment (Rent), Plot (Sell, no photo), PG, Car, Sofa.
 - **Next is blocked** on an empty required field and when a needed photo is missing.
 - **Price label and words** are right for Rent, Sell and PG.
 - **No scrolling** on screens 1–4 at 1280×800, 1366×768, 390×844, 390×664 and 360×640.
@@ -163,7 +160,7 @@ Estimate: about 2–3 working sessions.
 **Phone check on uat.mapit.co.in (Nagesh + Arun):**
 - **iPhone Safari:** no zoom when tapping inputs; the camera opens from Add photo.
 - **Android Chrome:** the phone Back button steps back through the screens, then shows the leave prompt.
-- **Screen 4:** the map draws fully on first open.
+- **Screen 3:** the map draws fully on first open.
 - **Drafts:** close the tab halfway, reopen it, and the draft prompt appears.
 - **Edit & resubmit:** opens on the flagged screen (use a listing sent back from /review on UAT).
 - **Preview:** looks the same as the real listing after approval.
@@ -185,6 +182,12 @@ Estimate: about 2–3 working sessions.
 3. **The "paste GPS coordinates" box is removed** from the post form: people found it hard to use. The code is parked word for word in [parked/gps-coordinates-input.md](parked/gps-coordinates-input.md). The same box in the home-location picker and in "Add to My Locations" stays for now.
 4. **The buyer panel says "Rent per month (₹)"** for Real Estate rentals, instead of "Total Price (₹)". PG keeps "Monthly Rent per Bed (₹)".
 5. The release is called **10P**.
+6. **Localhost click-test (Nagesh, 2026-12-10, after step 3):**
+   - Bigger category and type tiles.
+   - The price moves to the Details screen, and photos and location share one screen, so there are 4 screens.
+   - The Preview looks like the buyer's left panel (already planned in step 4).
+   - On phones, screens 2 and 3 may scroll.
+   - Built as step 3b. Screenshots: `docs/screenshots/wizard-a/3b-*.png`.
 
 ### The questions as asked
 

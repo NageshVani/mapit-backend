@@ -71,7 +71,12 @@ function _showChosenPostLoc(){
 let _postPickerCoords = null;
 let _postGeoPending = null; // 10N — a GPS fix that arrived before the map was drawn
 
+// The map is made in a setTimeout; a second call in the same tick (10P: opening
+// screen 3 while the modal's own call is pending) cancels the first, or Leaflet
+// throws "Map container is already initialized".
+let _postPickerInitT = null;
 function initPostPickerMap(){
+  clearTimeout(_postPickerInitT);
   if(_postPickerMap){ _postPickerMap.remove(); _postPickerMap = null; _postPickerMarker = null; }
   _postPickerCoords = null;
   _postGeoPending = null;
@@ -82,7 +87,7 @@ function initPostPickerMap(){
   document.getElementById('postPickerHint').textContent = '👆 Tap the map to drop your pin';
   document.getElementById('postPickerAddr').textContent = '';
   document.getElementById('postGeoMsg').textContent = '';
-  setTimeout(()=>{
+  _postPickerInitT = setTimeout(()=>{
     const el = document.getElementById('postPickerMap');
     if(!el) return;
     const loc = activeLoc();
@@ -386,8 +391,8 @@ function renderDynamicFields(){
   document.getElementById('postSecDetails').style.display = (sub && !fields.length) ? 'none' : '';
   const priceSlot = document.getElementById('wzPriceSlot');
   if(!fields.length){ container.innerHTML = ''; priceSlot.innerHTML = ''; wzOnFields(); return; }
-  // 10P: the price is asked on screen 3 (Price & photos), so its field is drawn
-  // there; it keeps the id pf_total_price, so saving and Edit are unchanged.
+  // 10P: the price sits above the title on screen 2 (Details & price), so its field
+  // is drawn there; it keeps the id pf_total_price, so saving and Edit are unchanged.
   const fieldHtml = f => {
       const inp = f.type === 'select'
         ? `<select class="form-input form-select" id="pf_${f.id}">${f.required?`<option value="" disabled selected>— Select —</option>`:''}${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`

@@ -1,5 +1,6 @@
 // MapIt frontend: wizard.js. Release 10P (2026-12-10): "Post a Listing" as a
-// 5-screen wizard. Load order is set in public/index.html (after post.js,
+// 4-screen wizard (5 until Nagesh's click-test, 2026-12-10: price moved to
+// Details, photos and location share one screen). Load order is set in public/index.html (after post.js,
 // before controls.js). Functions are global on purpose (inline onclick=).
 // At load time only one listener is added to #postModal (bottom of the file).
 //
@@ -9,9 +10,10 @@
 // the step bar and the footer, and moves between screens.
 // Plan: docs/technical/posting-wizard-build-plan.md
 // Gotcha: Leaflet measures its box when it starts. The location map may start
-// while screen 4 is hidden (0 x 0 px), so wzGo(4) calls invalidateSize().
+// while screen 3 is hidden (0 x 0 px), so wzGo(3) calls invalidateSize().
 
-const WZ_STEPS = ['What', 'Details', 'Price & photos', 'Location', 'Preview'];
+const WZ_STEPS = ['What', 'Details & price', 'Photos & location', 'Preview'];
+const WZ_PREVIEW = WZ_STEPS.length, WZ_MAP = 3;   // screen numbers
 const WZ = { step: 1, max: 1, edit: false };
 
 function wzStart({ edit = false } = {}){
@@ -29,7 +31,7 @@ function wzGo(n){
   document.querySelectorAll('#postModal .wz-screen').forEach(s => s.classList.toggle('on', +s.dataset.wz === n));
   document.getElementById('wzBody').scrollTop = 0;
   wzClearErr();
-  if(n === 4){
+  if(n === WZ_MAP){
     if(!_postPickerMap) initPostPickerMap();
     else setTimeout(() => {
       if(!_postPickerMap) return;
@@ -37,7 +39,7 @@ function wzGo(n){
       if(_postPickerMarker) _postPickerMap.setView(_postPickerMarker.getLatLng(), Math.max(_postPickerMap.getZoom(), 15));
     }, 0);
   }
-  if(n === 5) wzRenderPreview();
+  if(n === WZ_PREVIEW) wzRenderPreview();
   wzRenderSteps();
   wzRenderFoot();
 }
@@ -81,7 +83,7 @@ function wzRenderFoot(){
   hint.textContent = last ? `Reviewed by our team, usually live within ${REVIEW_HOURS} hours.` : '';
 }
 
-// Screen 5. Build step 4 replaces this with the buyer's view (listingDetailHtml).
+// Screen 4. Build step 4 replaces this with the buyer's view (listingDetailHtml).
 function wzRenderPreview(){
   const title = document.getElementById('postTitle').value.trim() || '(no title yet)';
   const price = parseFloat(document.getElementById('pf_total_price')?.value) || 0;
@@ -156,20 +158,18 @@ function wzCheck(n){
     if(miss) return { msg: `Please fill in "${miss.label}".`, el: pf(miss.id) };
     const bad = fields.find(f => f.type === 'year' && yearIssue(pf(f.id)?.value));
     if(bad) return { msg: yearIssue(pf(bad.id).value), el: pf(bad.id) };
+    const tp = pf('total_price');
+    if(tp && !(parseFloat(tp.value) > 0)) return { msg: 'Enter the price.', el: tp };
     const t = document.getElementById('postTitle');
     if(!t.value.trim()) return { msg: 'Add a title, or tap ✨ Suggest.', el: t };
   }
   if(n === 3){
-    const tp = pf('total_price');
-    if(tp && !(parseFloat(tp.value) > 0)) return { msg: 'Enter the price.', el: tp };
     // Same rule as submitListing(): Plots / PG, and older photo-less listings being edited, may go without
     const needsPhoto = !PHOTO_OPTIONAL_SUBCATS.includes(sub) && (!ST.editingId || _editPhotos.length > 0);
     if(needsPhoto && (ST.editingId ? keptPhotoTotal() : 0) + _newPhotos.length === 0){
       document.querySelector('#postCurPhotos .pcp-tile-add')?.classList.add('err');
       return { msg: 'Add at least 1 photo to continue.', el: document.getElementById('postCurPhotos') };
     }
-  }
-  if(n === 4){
     const v = document.getElementById('postLocation').value;
     if(v === '__manual__' && !_postPickerCoords) return { msg: 'Tap the map to place your pin.', el: document.getElementById('postPickerMap') };
     if(!v) return { msg: 'Choose a location.', el: document.getElementById('postLocation') };

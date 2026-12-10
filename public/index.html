@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10p3">
+<link rel="stylesheet" href="/css/app.css?v=10p4">
 </head>
 <body>
 
@@ -320,7 +320,7 @@
 
 <!-- ── POST LISTING MODAL ── -->
 <div class="post-modal hide" id="postModal">
-  <!-- Release 10P: the posting wizard. One form, shown as 5 screens by wizard.js
+  <!-- Release 10P: the posting wizard. One form, shown as 4 screens by wizard.js
        (.wz-screen.on). Every input keeps its ID — submitListing(), editListing(),
        the auto-title and "Write it for me" find fields by ID. -->
   <div class="post-box wz-box">
@@ -369,7 +369,7 @@
         </div>
       </section>
 
-      <!-- ② Details: fields | title + description -->
+      <!-- ② Details & price: fields | price + title + description (Nagesh, click-test 2026-12-10) -->
       <section class="wz-screen" data-wz="2">
         <h3 class="wz-h">Tell buyers about it</h3><div class="wz-sub">Fields marked * are needed.</div>
         <div class="wz-two">
@@ -378,6 +378,8 @@
             <div id="dynamicFields"></div>
           </div>
           <div class="wz-col">
+            <!-- renderDynamicFields() draws the total_price field here, not in the details grid -->
+            <div id="wzPriceSlot"></div>
             <div class="form-group">
               <div class="form-label-row">
                 <label class="form-label" for="postTitle">Title <span style="color:var(--muted);font-weight:400;">(max 80 chars)</span></label>
@@ -396,29 +398,20 @@
         </div>
       </section>
 
-      <!-- ③ Price | photos -->
-      <section class="wz-screen" data-wz="3">
-        <h3 class="wz-h">Price &amp; photos</h3><div class="wz-sub">Listings with clear photos get more chats.</div>
+      <!-- ③ Photos & location (Nagesh, click-test 2026-12-10).
+           Laptop: photos + location controls | map (always shown; a saved location shows as a pin).
+           Phones: one column in the order of the .wz-oN classes. -->
+      <section class="wz-screen wz-loc" data-wz="3">
+        <h3 class="wz-h">Photos &amp; location</h3><div class="wz-sub">Clear photos and an exact pin get more chats.</div>
         <div class="wz-two">
-          <!-- renderDynamicFields() draws the total_price field here, not in the details grid -->
-          <div class="wz-col" id="wzPriceSlot"></div>
           <div class="wz-col">
-            <div class="form-group">
+            <div class="form-group wz-photos wz-o0">
               <label class="form-label">Photos <span style="color:var(--muted);font-weight:400;">(up to 5 · the first one is the cover)</span></label>
               <div id="postCurPhotos" class="post-cur-photos" style="display:none;"></div>
               <input type="file" id="postPhotos" accept="image/*" multiple style="display:none;" onchange="onPostPhotosPicked(this)"/>
               <button type="button" class="pcp-add" id="postPhotosAdd" onclick="document.getElementById('postPhotos').click()">📷 Add photos</button>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ④ Location: controls | map (always shown; a saved location shows as a pin).
-           Phones: one column in the order of the .wz-oN classes. -->
-      <section class="wz-screen wz-loc" data-wz="4">
-        <h3 class="wz-h">Where is it?</h3><div class="wz-sub">Drop the pin on the building.</div>
-        <div class="wz-two">
-          <div class="wz-col">
+            <label class="form-label wz-loclbl wz-o1">Where is it? <span style="color:var(--muted);font-weight:400;">(drop the pin on the building)</span></label>
             <button type="button" class="geo-btn wz-o1" id="postGeoBtn" onclick="usePostCurrentLocation()">📍 Use my current location</button>
             <div class="geo-msg wz-o2" id="postGeoMsg" aria-live="polite"></div>
             <div class="wz-locrow wz-o3">
@@ -448,8 +441,8 @@
         </div>
       </section>
 
-      <!-- ⑤ Preview (buyer's view: step 4 of the build) -->
-      <section class="wz-screen" data-wz="5">
+      <!-- ④ Preview (buyer's view: step 4 of the build) -->
+      <section class="wz-screen" data-wz="4">
         <h3 class="wz-h">Check your listing</h3><div class="wz-sub">This is exactly what buyers will see.</div>
         <div id="wzPreview"></div>
         <div style="font-size:12px;color:var(--muted);margin-top:10px;">💬 Buyers contact you through MapIt chat. Your phone number is never shown.</div>
@@ -808,8 +801,8 @@
 <script src="/js/map.js?v=10k1"></script>
 <script src="/js/listings.js?v=10m1"></script>
 <script src="/js/chat.js?v=10m2"></script>
-<script src="/js/post.js?v=10p3"></script>
-<script src="/js/wizard.js?v=10p3"></script>
+<script src="/js/post.js?v=10p4"></script>
+<script src="/js/wizard.js?v=10p4"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10m1"></script>
