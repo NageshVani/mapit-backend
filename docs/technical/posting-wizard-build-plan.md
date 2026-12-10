@@ -188,6 +188,11 @@ Estimate: about 2–3 working sessions.
    - The Preview looks like the buyer's left panel (already planned in step 4).
    - On phones, screens 2 and 3 may scroll.
    - Built as step 3b. Screenshots: `docs/screenshots/wizard-a/3b-*.png`.
+7. **Second click-test (Nagesh, 2026-12-10, after step 3b):**
+   - Sell / Rent moves under the type tiles, bigger, with icons (🏷️ Sell, 🔑 Rent).
+   - Next looks disabled until the screen is complete, on every screen. The line under it says what's missing. It stays tappable: a tap shows the red message at the field, so a seller is never stuck without knowing why.
+   - Real Estate Sell price label: **"Total selling price (₹)"**, in the form and in the buyer panel (`priceFieldLabel()` in core.js, shared by both).
+   - Preview = the buyer's listing panel, from the same code (`listingDetailHtml()` taken out of `renderSidebar()` in listings.js). Built as step 4. Screenshots: `docs/screenshots/wizard-a/4-*.png`.
 
 ### The questions as asked
 

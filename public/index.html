@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/app.css?v=10p4">
+<link rel="stylesheet" href="/css/app.css?v=10p5">
 </head>
 <body>
 
@@ -339,19 +339,19 @@
       <section class="wz-screen" data-wz="1">
         <div class="wz-s1-top">
           <div><h3 class="wz-h">What are you listing?</h3><div class="wz-sub">This decides which questions come next.</div></div>
-          <!-- Sell/Rent (Real Estate only) -->
-          <div class="form-group wz-tx" id="txTypeGroup" style="display:none;">
-            <label class="form-label">Sell or Rent?</label>
-            <div class="tx-radio-row">
-              <label class="tx-radio-lbl"><input type="radio" name="txType" value="Sell"> Sell</label>
-              <label class="tx-radio-lbl"><input type="radio" name="txType" value="Rent" checked> Rent</label>
-            </div>
-            <div id="txRentOnlyHint" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">PG listings are for rent only.</div>
-          </div>
         </div>
         <div class="wz-cats" id="wzCats"></div>
         <label class="form-label">Type</label>
         <div class="wz-chips" id="wzSubs"></div>
+        <!-- Sell/Rent (Real Estate only), under the types (Nagesh, click-test 2026-12-10) -->
+        <div class="form-group wz-tx" id="txTypeGroup" style="display:none;">
+          <label class="form-label">Sell or Rent?</label>
+          <div class="tx-radio-row">
+            <label class="tx-radio-lbl"><input type="radio" name="txType" value="Sell"><span class="tx-ic" aria-hidden="true">🏷️</span> Sell</label>
+            <label class="tx-radio-lbl"><input type="radio" name="txType" value="Rent" checked><span class="tx-ic" aria-hidden="true">🔑</span> Rent</label>
+          </div>
+          <div id="txRentOnlyHint" style="display:none;font-size:12px;color:var(--muted);margin-top:6px;">PG listings are for rent only.</div>
+        </div>
         <!-- The selects stay (hidden): post.js reads and fills them. The tiles and chips set them. -->
         <div class="form-row" style="display:none;">
           <div class="form-group">
@@ -443,9 +443,21 @@
 
       <!-- ④ Preview (buyer's view: step 4 of the build) -->
       <section class="wz-screen" data-wz="4">
-        <h3 class="wz-h">Check your listing</h3><div class="wz-sub">This is exactly what buyers will see.</div>
-        <div id="wzPreview"></div>
-        <div style="font-size:12px;color:var(--muted);margin-top:10px;">💬 Buyers contact you through MapIt chat. Your phone number is never shown.</div>
+        <h3 class="wz-h">Check your listing</h3><div class="wz-sub">This is exactly what buyers will see. Scroll to check it all.</div>
+        <div class="wz-two wz-pv">
+          <div class="wz-col">
+            <div class="wz-pv-tag">👁 Buyer's view</div>
+            <!-- listingDetailHtml(…, {preview:true}): the same code as the buyer's listing panel -->
+            <div class="wz-pv-card" id="wzPreview"></div>
+          </div>
+          <div class="wz-col">
+            <div class="wz-pv-h">Something to change?</div>
+            <div id="wzPvRows"></div>
+            <div class="wz-pv-lbl" id="wzPvMapLbl"></div>
+            <div id="wzPvMap" class="wz-pv-map"></div>
+            <div class="wz-pv-note">💬 Buyers contact you through MapIt chat. Your phone number is never shown. The buyer's buttons are greyed here; they work once the listing is live.</div>
+          </div>
+        </div>
       </section>
     </div>
     <div class="wz-ft" id="wzFoot">
@@ -795,14 +807,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js?v=10n1"></script>
-<script src="/js/core.js?v=10p1"></script>
+<script src="/js/core.js?v=10p2"></script>
 <script src="/js/geo.js?v=10n1"></script>
 <script src="/js/auth.js?v=10m1"></script>
 <script src="/js/map.js?v=10k1"></script>
-<script src="/js/listings.js?v=10m1"></script>
+<script src="/js/listings.js?v=10p1"></script>
 <script src="/js/chat.js?v=10m2"></script>
-<script src="/js/post.js?v=10p4"></script>
-<script src="/js/wizard.js?v=10p4"></script>
+<script src="/js/post.js?v=10p5"></script>
+<script src="/js/wizard.js?v=10p5"></script>
 <script src="/js/controls.js?v=10k6"></script>
 <script src="/js/pricefilter.js?v=10d3"></script>
 <script src="/js/gallery.js?v=10m1"></script>

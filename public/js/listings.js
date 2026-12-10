@@ -242,7 +242,6 @@ function renderSidebar(){
   const col = catCol(l.category||l.cat);
   const views = viewsText(l, isOwnListing(l));
 
-  const photoUrls = (l.photos||[]).map(p=>p.public_url||p.url).filter(Boolean);
   el.innerHTML = `
     <div class="ld-close-row">
       <div class="ld-back" role="button" tabindex="0" onclick="closeDetail()" onkeydown="if(event.key==='Enter')closeDetail()"><span style="font-size:20px;line-height:1;">‹</span> Back</div>
@@ -251,58 +250,7 @@ function renderSidebar(){
         ${next?`<div class="ld-nav-btn" title="Next listing" onclick="selListing('${next}'${(ST.tab==='mine'||ST.tab==='fav')?',true':''})">›</div>`:''}
       </div>
     </div>
-    <!-- Block A: distance bar + category icon + title/price + actions + photo strip -->
-    <div class="ld-info-bar">
-      <div class="ld-dist-bar">
-        <div class="ld-dist-row"><span class="ld-dist-txt">📍 ${fmtD(d)} from ${ST.exploreMode ? 'the search point' : 'your location'}</span><button class="ld-map-btn" type="button" onclick="showListingOnMap('${l.id}')">🗺 Show on map</button></div>
-        <span class="ld-dist-sub">${l.address ? escHtml(l.address)+' · ' : ''}🕒 ${timeAgo(l.created_at)}${l.reference_code ? ` · <span style="font-family:'JetBrains Mono',monospace;letter-spacing:.5px;">Ref: ${escHtml(l.reference_code)}</span>` : ''}${views ? ` · ${views}` : ''}</span>
-      </div>
-      <div class="ld-info-top">
-        <div class="ld-info-thumb"><span>${listingEmoji(l)}</span></div>
-        <div class="ld-info-mid">
-          <div class="ld-info-ttl">${escHtml(l.title)}</div>
-          <div class="ld-info-price${fmtPrice(l.price).length>=6?' sm':''}">${l.price>0 ? fmtPrice(l.price)+(isRental(l)?'<span class="per-mo">/mo</span>':'') : '<span class="per-mo">Price on request</span>'}</div>
-          ${/negotiable/i.test(l.price_label||'') ? '<div class="ld-info-neg">Negotiable</div>' : ''}
-        </div>
-      </div>
-      <div class="ld-info-actions">
-          ${ST.tab==='mine' && l.seller_id===ST.user?.id
-            ? `<button class="ld-edit-btn" onclick="editListing('${l.id}')">✏️ Edit Listing</button>`
-            : (()=>{
-                const conv = ST.conversationsByListing.get(l.id);
-                return conv
-                  ? `<button class="ld-chat-btn" id="interestBtn" onclick="openChat('${conv.id}')">💬 Chat with seller</button>`
-                  : `<button class="ld-chat-btn" id="interestBtn" onclick="openInterestNote()">🤝 I'm Interested</button>`;
-              })()
-              + `<div class="btn-icon ${isSaved?'saved':''}" id="favBtn" onclick="toggleFav('${l.id}')" title="${isSaved?'Remove from saved':'Save listing'}">${isSaved?'❤':'♡'}</div>`
-              + `<div class="btn-icon" onclick="openReportModal('${l.id}')" title="Report this listing">🚩</div>`}
-          <div class="btn-icon" onclick="shareListingUrl('${l.id}')" title="Copy link to share">🔗</div>
-      </div>
-      <div class="ld-interest-box hide" id="interestBox">
-        <textarea id="interestNote" maxlength="500" oninput="updateInterestSendState()"></textarea>
-        <div class="ld-interest-actions">
-          <button class="ld-interest-cancel" onclick="cancelInterestNote()">Cancel</button>
-          <button class="ld-interest-send" id="interestSendBtn" onclick="sendInterestNote('${l.id}')" disabled>Send</button>
-        </div>
-      </div>
-      ${photoUrls.length?`<div class="ld-photo-strip"><span class="ld-photo-lbl">📷 Images</span>${photoUrls.map((u,i)=>`<div class="ld-photo-thumb" onclick="openPhotoGallery(${escHtml(JSON.stringify(photoUrls))},${i})"><img src="${escHtml(u)}" alt="photo ${i+1}" loading="lazy" decoding="async"/></div>`).join('')}</div>`:''}</div>
-    <div class="ld-body">
-      ${(()=>{
-        const det = l.details || {};
-        const subFields = (LISTING_FIELDS[l.category||l.cat]||{})[l.subcategory||l.sub] || [];
-        const items = subFields.filter(f=>hasDetail(f, det[f.id]));   // B22: no empty or 0 details
-        if(!items.length) return '';
-        return `<div class="ld-specs-grid">${items.map(f=>`<div class="ld-spec-item"><div class="ld-spec-lbl">${f.label}</div><div class="ld-spec-val">${escHtml(f.id==='total_price' ? (fmtINRWords(det[f.id]) || det[f.id]) : f.type==='year' ? fmtDetailValue(f, det[f.id]) : det[f.id])}</div></div>`).join('')}</div>`;
-      })()}
-      ${(l.details?.transaction_type ? `<div class="ld-specs"><div class="ld-spec">${escHtml(l.details.transaction_type)}</div></div>` : '')}
-      ${(()=>{
-        const pois = l.details?.nearby_pois;
-        if(!pois || !pois.length) return '';
-        const poiIcon = {school:'🏫', mall:'🏬', supermarket:'🛒'};
-        return `<div class="ld-nearby"><div class="ld-nearby-hd">📍 Nearby</div>${pois.map(p=>`<div class="ld-nearby-item">${poiIcon[p.type]||'📍'} ${escHtml(p.name)} ·${p.distance_m<1000?p.distance_m+'m':(p.distance_m/1000).toFixed(1)+'km'}</div>`).join('')}</div>`;
-      })()}
-      ${l.description ? `<div class="ld-desc">${escHtml(l.description)}</div>` : ''}
-    </div>
+    ${listingDetailHtml(l, { d, isSaved, views })}
   `;
 
   // Append other listings below the detail card (not in My Listings context)
@@ -315,6 +263,71 @@ function renderSidebar(){
       el.innerHTML += `<div class="nearby-hd">${hd}</div>`+others.map(listingRow).join('');
     }
   }
+}
+
+// The buyer's view of one listing: Block A (distance bar, title, price, actions,
+// photo strip) + details + description. renderSidebar() uses it for the listing
+// panel; the posting wizard's Preview (10P, wizard.js) uses it with preview:true,
+// so the seller sees exactly what buyers will see. Preview: no ids or onclick on
+// the buyer's buttons (greyed), no distance, no gallery.
+function listingDetailHtml(l, { d = 0, isSaved = false, views = '', preview = false } = {}){
+  const photoUrls = (l.photos||[]).map(p=>p.public_url||p.url).filter(Boolean);
+  return `
+  <!-- Block A: distance bar + category icon + title/price + actions + photo strip -->
+  <div class="ld-info-bar">
+    <div class="ld-dist-bar">
+      <div class="ld-dist-row">${preview ? '<span class="ld-dist-txt">📍 Buyers see how far it is from them</span>' : `<span class="ld-dist-txt">📍 ${fmtD(d)} from ${ST.exploreMode ? 'the search point' : 'your location'}</span><button class="ld-map-btn" type="button" onclick="showListingOnMap('${l.id}')">🗺 Show on map</button>`}</div>
+      <span class="ld-dist-sub">${preview ? 'Area name from your pin · 🕒 Just now' : `${l.address ? escHtml(l.address)+' · ' : ''}🕒 ${timeAgo(l.created_at)}${l.reference_code ? ` · <span style="font-family:'JetBrains Mono',monospace;letter-spacing:.5px;">Ref: ${escHtml(l.reference_code)}</span>` : ''}${views ? ` · ${views}` : ''}`}</span>
+    </div>
+    <div class="ld-info-top">
+      <div class="ld-info-thumb"><span>${listingEmoji(l)}</span></div>
+      <div class="ld-info-mid">
+        <div class="ld-info-ttl">${escHtml(l.title)}</div>
+        <div class="ld-info-price${fmtPrice(l.price).length>=6?' sm':''}">${l.price>0 ? fmtPrice(l.price)+(isRental(l)?'<span class="per-mo">/mo</span>':'') : '<span class="per-mo">Price on request</span>'}</div>
+        ${/negotiable/i.test(l.price_label||'') ? '<div class="ld-info-neg">Negotiable</div>' : ''}
+      </div>
+    </div>
+    <div class="ld-info-actions">
+        ${preview
+          ? `<button class="ld-chat-btn" type="button" disabled>🤝 I'm Interested</button><div class="btn-icon">♡</div><div class="btn-icon">🚩</div><div class="btn-icon">🔗</div>`
+        : ST.tab==='mine' && l.seller_id===ST.user?.id
+          ? `<button class="ld-edit-btn" onclick="editListing('${l.id}')">✏️ Edit Listing</button>`
+          : (()=>{
+              const conv = ST.conversationsByListing.get(l.id);
+              return conv
+                ? `<button class="ld-chat-btn" id="interestBtn" onclick="openChat('${conv.id}')">💬 Chat with seller</button>`
+                : `<button class="ld-chat-btn" id="interestBtn" onclick="openInterestNote()">🤝 I'm Interested</button>`;
+            })()
+            + `<div class="btn-icon ${isSaved?'saved':''}" id="favBtn" onclick="toggleFav('${l.id}')" title="${isSaved?'Remove from saved':'Save listing'}">${isSaved?'❤':'♡'}</div>`
+            + `<div class="btn-icon" onclick="openReportModal('${l.id}')" title="Report this listing">🚩</div>`}
+        ${preview ? '' : `<div class="btn-icon" onclick="shareListingUrl('${l.id}')" title="Copy link to share">🔗</div>`}
+    </div>
+    ${preview ? '' : `<div class="ld-interest-box hide" id="interestBox">
+      <textarea id="interestNote" maxlength="500" oninput="updateInterestSendState()"></textarea>
+      <div class="ld-interest-actions">
+        <button class="ld-interest-cancel" onclick="cancelInterestNote()">Cancel</button>
+        <button class="ld-interest-send" id="interestSendBtn" onclick="sendInterestNote('${l.id}')" disabled>Send</button>
+      </div>
+    </div>`}
+    ${photoUrls.length?`<div class="ld-photo-strip"><span class="ld-photo-lbl">📷 Images</span>${photoUrls.map((u,i)=>`<div class="ld-photo-thumb"${preview ? '' : ` onclick="openPhotoGallery(${escHtml(JSON.stringify(photoUrls))},${i})"`}><img src="${escHtml(u)}" alt="photo ${i+1}" loading="lazy" decoding="async"/></div>`).join('')}</div>`:''}</div>
+  <div class="ld-body">
+    ${(()=>{
+      const det = l.details || {};
+      const subFields = (LISTING_FIELDS[l.category||l.cat]||{})[l.subcategory||l.sub] || [];
+      const items = subFields.filter(f=>hasDetail(f, det[f.id]));   // B22: no empty or 0 details
+      if(!items.length) return '';
+      return `<div class="ld-specs-grid">${items.map(f=>`<div class="ld-spec-item"><div class="ld-spec-lbl">${f.id==='total_price' ? priceFieldLabel(l.category||l.cat, l.subcategory||l.sub, isRental(l), f.label) : f.label}</div><div class="ld-spec-val">${escHtml(f.id==='total_price' ? (fmtINRWords(det[f.id]) || det[f.id]) : f.type==='year' ? fmtDetailValue(f, det[f.id]) : det[f.id])}</div></div>`).join('')}</div>`;
+    })()}
+    ${(l.details?.transaction_type ? `<div class="ld-specs"><div class="ld-spec">${escHtml(l.details.transaction_type)}</div></div>` : '')}
+    ${(()=>{
+      const pois = l.details?.nearby_pois;
+      if(!pois || !pois.length) return '';
+      const poiIcon = {school:'🏫', mall:'🏬', supermarket:'🛒'};
+      return `<div class="ld-nearby"><div class="ld-nearby-hd">📍 Nearby</div>${pois.map(p=>`<div class="ld-nearby-item">${poiIcon[p.type]||'📍'} ${escHtml(p.name)} ·${p.distance_m<1000?p.distance_m+'m':(p.distance_m/1000).toFixed(1)+'km'}</div>`).join('')}</div>`;
+    })()}
+    ${l.description ? `<div class="ld-desc">${escHtml(l.description)}</div>` : ''}
+  </div>
+  `;
 }
 
 // ═══════════════════════════════════════════════

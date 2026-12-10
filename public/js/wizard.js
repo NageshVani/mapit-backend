@@ -47,7 +47,10 @@ function wzGo(n){
 function wzNext(){
   if(WZ.step < WZ_STEPS.length){
     const err = wzCheck(WZ.step);
-    if(err){ wzShowErr(err); return; }
+    if(err){
+      if(err.el.id === 'postCurPhotos') document.querySelector('#postCurPhotos .pcp-tile-add')?.classList.add('err');
+      wzShowErr(err); return;
+    }
     wzGo(WZ.step + 1); return;
   }
   submitListing();
@@ -81,15 +84,88 @@ function wzRenderFoot(){
     ? (WZ.edit ? 'Update & resubmit 🔄' : 'Submit for Review 🚀')
     : `Next: ${WZ_STEPS[WZ.step]} →`;
   hint.textContent = last ? `Reviewed by our team, usually live within ${REVIEW_HOURS} hours.` : '';
+  wzRefreshNext();
 }
 
-// Screen 4. Build step 4 replaces this with the buyer's view (listingDetailHtml).
+// Next looks disabled until the screen is complete (Nagesh, click-test 2026-12-10),
+// and the line under it says what is still missing. It stays tappable on purpose:
+// a tap puts the red message under the field (a truly disabled button would do nothing,
+// and the seller would not know why). Called on every input/change in the form, and by
+// renderPostPhotos() and _placePostLocPin(), which change things without an input event.
+function wzRefreshNext(){
+  const next = document.getElementById('postSubmitBtn');
+  if(!next || WZ.step === WZ_STEPS.length || next.disabled) return;   // last screen / submitting
+  const err = wzCheck(WZ.step);
+  next.classList.toggle('off', !!err);
+  next.setAttribute('aria-disabled', err ? 'true' : 'false');
+  document.getElementById('wzHint').textContent = err ? err.msg : '';
+}
+
+// ── Screen 4: Preview = the buyer's view ──
+// The form's values go into a listing-shaped object and through listingDetailHtml()
+// (listings.js), the same code that draws the buyer's listing panel. The values are
+// collected the same way as in submitListing().
+function wzFormListing(){
+  const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
+  const details = {};
+  ((LISTING_FIELDS[cat] || {})[sub] || []).forEach(f => {
+    const el = document.getElementById(`pf_${f.id}`);
+    if(el) details[f.id] = el.value;
+  });
+  if(cat === 're') details.transaction_type = document.querySelector('input[name="txType"]:checked')?.value || 'Sell';
+  const price = parseFloat(details.total_price) || 0;
+  const kept = ST.editingId ? _editPhotos.filter(p => !_editPhotosRemove.has(p.id)).map(p => ({ public_url: p.public_url })) : [];
+  return {
+    category: cat, subcategory: sub, details, price,
+    price_label: price ? fmtPrice(price) : '',
+    title: document.getElementById('postTitle').value.trim(),
+    description: document.getElementById('postDesc').value.trim(),
+    photos: [...kept, ..._newPhotos.map(p => ({ url: p.url }))],
+  };
+}
+// The listing's point: the pin, or the saved location chosen in the dropdown
+function wzPinLatLng(){
+  const v = document.getElementById('postLocation').value;
+  if(v === '__manual__') return _postPickerCoords;
+  try { return v ? JSON.parse(v) : null; } catch(_){ return null; }
+}
+let _wzPvMap = null, _wzPvLayer = null;
 function wzRenderPreview(){
-  const title = document.getElementById('postTitle').value.trim() || '(no title yet)';
-  const price = parseFloat(document.getElementById('pf_total_price')?.value) || 0;
-  const desc  = document.getElementById('postDesc').value.trim();
-  document.getElementById('wzPreview').innerHTML =
-    `<div class="wz-pv-tmp"><b>${escHtml(title)}</b>${price ? `<div>${escHtml(fmtPrice(price))}</div>` : ''}${desc ? `<p>${escHtml(desc)}</p>` : ''}</div>`;
+  const l = wzFormListing();
+  document.getElementById('wzPreview').innerHTML = listingDetailHtml(l, { preview: true });
+  const exact = document.getElementById('postShowExactLocation').checked;
+  const sel = document.getElementById('postLocation');
+  const place = sel.value === '__manual__'
+    ? (document.getElementById('postPickerAddr').textContent.replace(/^📍\s*/, '').trim() || 'Pin on the map')
+    : (sel.selectedOptions[0]?.textContent || '').replace(/\s*\(Active\)\s*$/, '').trim();
+  const nPh = l.photos.length;
+  const row = (n, name, what) => `<button type="button" class="wz-pv-row" onclick="wzGo(${n})"><div><b>${name}</b><span>${escHtml(what)}</span></div><span class="ed">Edit</span></button>`;
+  document.getElementById('wzPvRows').innerHTML =
+    row(2, WZ_STEPS[1], [l.subcategory, l.details.transaction_type, l.price ? fmtPriceWords(l.price, wzIsRent()) : ''].filter(Boolean).join(' · ')) +
+    row(3, WZ_STEPS[2], `${nPh} photo${nPh === 1 ? '' : 's'} · ${place} · ${exact ? 'exact pin' : 'approximate area'}`);
+  document.getElementById('wzPvMapLbl').textContent = exact
+    ? 'On the map, buyers see your exact pin'
+    : 'On the map, buyers see this area, not your exact address';
+  // A small, still map (no dragging, so it never catches a swipe on phones).
+  // Made once, after the screen is visible (Leaflet measures its box when it starts).
+  setTimeout(() => {
+    const pt = wzPinLatLng();
+    if(!pt || WZ.step !== WZ_PREVIEW) return;
+    if(!_wzPvMap){
+      _wzPvMap = L.map('wzPvMap', { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false,
+        scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false });
+      const tiles = L.tileLayer(mapboxTileUrl(), { tileSize: 512, zoomOffset: -1, maxZoom: 20 }).addTo(_wzPvMap);
+      runtimeCfgPromise.then(() => tiles.setUrl(mapboxTileUrl()));
+      _wzPvLayer = L.layerGroup().addTo(_wzPvMap);
+    }
+    _wzPvMap.invalidateSize();
+    _wzPvLayer.clearLayers();
+    // Area circle about the size of the server's fuzzing (150–400 m); centred on the
+    // real pin because only the seller sees this, the server moves the public point.
+    if(exact) L.marker([pt.lat, pt.lng]).addTo(_wzPvLayer);
+    else L.circle([pt.lat, pt.lng], { radius: 400, color: '#F06030', weight: 2, fillOpacity: .15 }).addTo(_wzPvLayer);
+    _wzPvMap.setView([pt.lat, pt.lng], exact ? 16 : 15);
+  }, 0);
 }
 
 // ── Screen 1: category tiles and type chips ──
@@ -121,6 +197,7 @@ function wzChangedType(){
   if(!WZ.edit) WZ.max = WZ.step;
   wzClearErr();
   wzRenderSteps();
+  wzRefreshNext();
 }
 
 // Real Estate rentals (and PG, rent only) show "per month"
@@ -139,15 +216,13 @@ function wzOnFields(){
   const f = ((LISTING_FIELDS[cat] || {})[sub] || []).find(x => x.id === 'total_price');
   const lbl = document.getElementById('pfl_total_price');
   if(f && lbl){
-    const text = cat === 're' && !RENT_ONLY_SUBCATS.includes(sub)
-      ? (wzIsRent() ? 'Rent per month (₹)' : 'Total price (₹)')
-      : f.label;
+    const text = priceFieldLabel(cat, sub, wzIsRent(), f.label);
     lbl.innerHTML = escHtml(text) + (f.required ? ' <span style="color:var(--red);">*</span>' : '');
   }
   updatePriceWords();  renderPostPhotos();   // its hint says when photos are optional for the type
 }
 
-// ── Next: check only the current screen (submitListing() still checks everything) ──
+// ── Next: check only the current screen. No side effects: wzRefreshNext() calls it on every keystroke (submitListing() still checks everything) ──
 function wzCheck(n){
   const cat = document.getElementById('postCat').value, sub = document.getElementById('postSubcat').value;
   const fields = (LISTING_FIELDS[cat] || {})[sub] || [];
@@ -167,7 +242,6 @@ function wzCheck(n){
     // Same rule as submitListing(): Plots / PG, and older photo-less listings being edited, may go without
     const needsPhoto = !PHOTO_OPTIONAL_SUBCATS.includes(sub) && (!ST.editingId || _editPhotos.length > 0);
     if(needsPhoto && (ST.editingId ? keptPhotoTotal() : 0) + _newPhotos.length === 0){
-      document.querySelector('#postCurPhotos .pcp-tile-add')?.classList.add('err');
       return { msg: 'Add at least 1 photo to continue.', el: document.getElementById('postCurPhotos') };
     }
     const v = document.getElementById('postLocation').value;
@@ -196,5 +270,6 @@ function wzClearErr(){
   ['input', 'change'].forEach(t => modal.addEventListener(t, e => {
     wzClearErr();
     if(e.target.name === 'txType') wzOnFields();
+    wzRefreshNext();
   }));
 })();

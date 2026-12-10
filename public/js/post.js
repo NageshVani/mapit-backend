@@ -138,6 +138,7 @@ function _placePostLocPin(lat, lng, { saved = false } = {}){
     });
   }
   document.getElementById('postPickerHint').textContent = saved ? '👆 Tap the map or drag the pin to move it' : '✅ Pin placed — drag to adjust';
+  wzRefreshNext();   // 10P: a pin can enable Next
 }
 // The seller moved the pin: save the pin, not the saved location it started from
 function _usePinOnMap(){
@@ -280,6 +281,7 @@ function renderPostPhotos(){
       `<button type="button" title="Remove this photo" onclick="removeNewPhoto(${i})">✕</button></div>`
     ).join('') + addTiles +
     `<div class="pcp-hint">${total} of ${MAX_PHOTOS} photos${PHOTO_OPTIONAL_SUBCATS.includes(document.getElementById('postSubcat').value)?' · optional for this type':''}${_editPhotosRemove.size?' · removals apply when you press Update':''}${_newPhotos.length?' · new photos upload when you submit':''}</div>`;
+  wzRefreshNext();   // 10P: a photo can enable Next
 }
 
 async function editListing(id){
