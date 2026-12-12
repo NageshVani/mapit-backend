@@ -441,6 +441,8 @@ html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif;background
 .qmsgs::-webkit-scrollbar{display:none;}
 .qm{padding:5px 12px;background:var(--panel);border:1px solid var(--border2);border-radius:16px;font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;transition:all .15s;}
 .qm:hover{border-color:var(--orange);color:var(--orange);}
+.qm-hint{border-color:var(--orange);color:var(--orange);font-weight:600;}
+.qm-hint.hide{display:none;}
 .cinput-row{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 4px;border-top:1px solid var(--border);flex-shrink:0;}
 .cw-hint{font-size:11px;color:var(--muted);padding:0 14px 8px;text-align:right;flex-shrink:0;}
 /* Chat safety (2026-10-17): banner under the header + a note under risky messages */

@@ -74,6 +74,7 @@ async function _chatSendFirst(txt){
       ST.chatMsgs = ST.chatMsgs.filter(m=>!(m.type==='sent' && m.text===txt));
       renderChatMsgs();
       if(inp && !inp.value){ inp.value = txt; _chatAutoGrow(); }
+      showQM();   // chips back (the suggested-message chip stays hidden while text is in the box)
     }
     toast('Could not send: '+(e.message||'Unknown error'));
   } finally {
@@ -333,9 +334,21 @@ function showQM(){
   const qs=_chatIAmSeller(_chatConv())
     ? ['Yes, still available','Price is negotiable','Yes, you can visit today','No defects, great condition']
     : ['Is this still available?','Best price?','Can I visit today?','Any defects?'];
-  el.innerHTML=qs.map(q=>`<span class="qm" onclick="sendQM(${jsArg(q)})">${escHtml(q)}</span>`).join('');
+  // New chat: the first chip sends the suggested message (the box's hint) as is (Nagesh 2026-12-12)
+  const hint = ST.chatNew ? `<span class="qm qm-hint" id="qmHint" onclick="sendHintMsg()">✓ Send suggested message</span>` : '';
+  el.innerHTML=hint+qs.map(q=>`<span class="qm" onclick="sendQM(${jsArg(q)})">${escHtml(q)}</span>`).join('');
+  _chatHintChip();
 }
 function sendQM(t){ const ci=_chatEl('cinput'); if(ci)ci.value=t; sendMsg(); }
+// Hidden while the buyer has typed something, so a tap never throws their text away
+function _chatHintChip(){
+  const c=_chatEl('qmHint'), ci=_chatEl('cinput');
+  if(c) c.classList.toggle('hide', !!(ci && ci.value.trim()));
+}
+function sendHintMsg(){
+  const ci=_chatEl('cinput'); if(!ci || !ST.chatNew || ci.value.trim()) return;
+  sendQM(ci.placeholder);
+}
 async function sendMsg(){
   const inp=_chatEl('cinput'); if(!inp)return;
   const txt=inp.value.trim(); if(!txt)return;
@@ -437,7 +450,7 @@ function openListingChats(listingId){
       // D7: Enter sends, Shift+Enter is a new line (not while an IME is composing)
       if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMsg(); }
     });
-    ta.addEventListener('input', _chatAutoGrow);
+    ta.addEventListener('input', ()=>{ _chatAutoGrow(); _chatHintChip(); });
   }
   document.addEventListener('keydown', e=>{
     if(e.key!=='Escape' || !ST.chatOpen) return;
