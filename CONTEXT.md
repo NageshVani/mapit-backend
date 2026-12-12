@@ -12,7 +12,8 @@
 - **Stack:** Node.js + Express (Vercel serverless) · Supabase (DB + Auth + Storage) · Resend (SMTP) · Leaflet.js (maps) · Single-file vanilla JS frontend
 - **Root directory:** `C:\dev\mapit\mapit-backend` *(Windows 11, new Lenovo, moved 2026-10-06; previously MacBook Air `/Users/nageshnagarajarao/Documents/Mapit project/mapit-backend`)*
 
-- **Last updated:** 2026-12-10 19:54 (UAE), checkpoint (**Release 10P: steps 1–5 of 7 built + 7 rounds of Nagesh's click-test changes on `feat/posting-wizard`** (last `bd9e33e`, pushed; NOT on uat): 'Total selling price (₹)' for every sale price (`9e2630a`); pin placed = thick map border + bold Using line, other controls fade (`c74afeb`); step 5 Edit opens on the Preview, Needs change opens the flagged screen with the team's note (`bd9e33e`). **Next: Nagesh's localhost click-test of Edit / Needs change → step 6 (draft, leave prompt, back.js).**)
+- **Last updated:** 2026-12-12 14:50 (UAE), checkpoint (**FB-2026-010 LIVE: I'm Interested opens the chat window directly** (PR #55 `05d6ee0`, merged by Nagesh, smoke:prod 17/17; new chat created on the first Send, empty box + faint hint, "✓ Send suggested message" chip). main merged into `feat/posting-wizard` (`2dc35b4`, `841f597` pushed); uat fast-forwarded to main. **Next: Nagesh's 10P step 5 click-test → step 6.**)
+- **Last updated (previous):** 2026-12-10 19:54 (UAE), checkpoint (**Release 10P: steps 1–5 of 7 built + 7 rounds of Nagesh's click-test changes on `feat/posting-wizard`** (last `bd9e33e`, pushed; NOT on uat): 'Total selling price (₹)' for every sale price (`9e2630a`); pin placed = thick map border + bold Using line, other controls fade (`c74afeb`); step 5 Edit opens on the Preview, Needs change opens the flagged screen with the team's note (`bd9e33e`). **Next: Nagesh's localhost click-test of Edit / Needs change → step 6 (draft, leave prompt, back.js).**)
 - **Last updated (previous):** 2026-12-10 17:46 (UAE), checkpoint (**Release 10P posting wizard: steps 1–4 of 7 built + 5 rounds of Nagesh's localhost click-test changes on `feat/posting-wizard`** (last `9024762`, pushed; NOT on uat): 4 screens (What · Details & price · Photos & location · Preview), Preview = buyer's panel (approved), Next greyed until complete, location in use highlighted. **Next: step 5 (Edit opens on Preview; Needs change → flagged screen) when Nagesh is back.**)
 - **Last updated (previous):** 2026-12-10 16:38 (UAE), checkpoint (**Release 10P posting wizard: steps 1–3 of 7 built on `feat/posting-wizard`** (`feb02ad`, `fade2cd`, `20beae9`, pushed; NOT on uat): 5 screens over the same form, tiles/chips, Sell/Rent radios, price label + words, photo tiles, per-screen checks, location map always shown. Mockup rev 6 approved (N+A); build plan approved (Nagesh) with 5 decisions. **Nagesh is click-testing on localhost and will list modification requests before step 4 (Preview).**)
 - **Last updated (previous):** 2026-12-10 14:39 (UAE), checkpoint (**Posting wizard mockup rev 3 on `feat/posting-wizard`** (`7a6d127`, pushed; not merged to uat): 12 states, laptop 2 columns per screen / phone 1 column, price with K / Lakh / Crore in brackets, label follows Sell / Rent, every form screen fits without scrolling at 1280x800, 1366x768, 390x844, 390x664, 360x640 (only Preview scrolls on phones). Drafts 7 days. Private page https://claude.ai/artifact/9oqApThoVrDgzUDX2cyFEC. **Next: Nagesh + Arun approve the mockup → James writes the build plan.**)
@@ -33,6 +34,8 @@
 ---
 
 ## 🎯 Current Goal
+
+**NOW (2026-12-12 14:50) — FB-2026-010 LIVE, back to Release 10P.** Arun's feedback (I'm Interested opened a left-panel note box first) fixed as its own release: PR #55 (`05d6ee0`) merged by Nagesh, smoke:prod 17/17, www serves `chat.js?v=fb10b`. main merged into `feat/posting-wizard` (`2dc35b4`; listings.js fix applied inside `listingDetailHtml()`), re-check 32/32. ⏳ Nagesh: 10P step 5 click-test on localhost; then step 6 (draft, leave prompt, back.js), step 7.
 
 **NOW (2026-12-10 19:54) — Release 10P: steps 1–5 of 7 done** (last `bd9e33e`, `feat/posting-wizard`, pushed, not on uat). Today's click-test rounds 6–7 done (selling-price label everywhere, stronger pin highlight). Step 5 built: plain Edit → Preview; Edit & resubmit → screen for the reviewer's reason + yellow note box; edit Next = "Preview & resubmit →". ⏳ Nagesh click-tests Edit / Needs change on localhost; then step 6 (7-day draft, deleted on sign-out; leave prompt; back.js), step 7 (uat:wizard, guide, tidy, Sent screen).
 
@@ -67,6 +70,8 @@
 ---
 
 ## ✅ Completed This Session
+- ✅ **(2026-12-12) FB-2026-010 LIVE — I'm Interested opens the chat window** (PR #55 `05d6ee0`, Nagesh merged; schema:compare MATCH, smoke:prod 17/17 before and after; www `chat.js?v=fb10b` identical to main). Branch `fix/interest-opens-chat` from main (+ uat docs commit `b4b2191`): `6755e8d` new-chat state (`ST.chatNew` stand-in conversation, `startInterestChat()`, `_chatSendFirst()`; chat created on first Send; double-send guard; hint sized to fit; left-panel note box + CSS removed; User Guide + shot; guide-shots.js sign-in race fixed), `f5a98ef` "✓ Send suggested message" chip. Localhost check 32/32 (scratchpad `interest-check.js`), Nagesh click-test ✅, Nagesh + Arun uat phone check ✅. Screenshots `docs/screenshots/interest-chat/{before,after}-{laptop,phone390}.png`, `after-phone390-{sent,chip}.png`.
+- ✅ **(2026-12-12) main merged into `feat/posting-wizard`** `2dc35b4` (conflicts: index.html ?v tags → app.css 10p11, listings.js 10p2, chat.js fb10b; listings.js fix applied inside `listingDetailHtml()`); re-check 32/32; `841f597` FB-2026-010 marked live; pushed. uat fast-forwarded to main (`05d6ee0`).
 - ✅ **(2026-12-10) 10P step 5 — Edit + Needs change** `bd9e33e`: plain Edit opens on the Preview; Edit & resubmit opens on the screen for the reason (`WZ_REASON_SCREEN` in wizard.js: Photos/Location → 3, Wrong category → 1, Price/contact/misleading/Other/unknown → 2, Not approved → Preview) with a yellow `#wzChange` box ("Change requested by our team: …") on that screen + the Preview; edit Next = "Preview & resubmit →" or the first incomplete later screen (`wzFirstGap`, `wzNextLabel`); Preview redraws when Edit's photos arrive; "(keep)" hidden in the Preview row; location map first jump not animated (fixes Leaflet `_leaflet_pos` error when the form closed mid-zoom, pre-existing). Headless 7 cases × 2 sizes PASS, no JS errors. Screenshots `docs/screenshots/wizard-a/9-edit-needs-change-price-{laptop,phone390,preview-laptop}.png`. ?v= app 10p10, post 10p10, wizard 10p11.
 - ✅ **(2026-12-10) 10P click-test 7 — pin placed** `c74afeb`: map border 5 px + glow, "✓ Using" line 3 px green border + bolder (all sources), button / dropdown / search fade to 55% (still tappable). Screenshots `docs/screenshots/wizard-a/8-s3-pin-{before,after}-{laptop,phone390}.png`.
 - ✅ **(2026-12-10) 10P click-test 6 — price label** `9e2630a`: `priceFieldLabel()` → "Total selling price (₹)" for Vehicles + Household too (form + buyer panel); RE Rent "Rent per month (₹)", PG "Monthly Rent per Bed (₹)" unchanged. core 10p3.
@@ -222,6 +227,7 @@
 
 | Task | Status | File(s) Touched | Notes |
 |------|--------|-----------------|-------|
+| **FB-2026-010 — I'm Interested opens the chat window** | ✅ LIVE 2026-12-12 (PR #55 `05d6ee0`, smoke:prod 17/17) | `public/js/{chat,listings}.js`, `public/css/app.css`, `public/index.html`, `public/user-guide.html`, `public/guide/`, `scripts/guide-shots.js`, `docs/screenshots/interest-chat/` | Frontend only, no DB, no cost; also merged into `feat/posting-wizard` |
 | **Reference docs: major builds + December changes for Arun** | ✅ On uat (`3dd4ef0`, `b5a89cc`); ⏳ main with the next uat → main PR; ⏳ Nagesh shares the page with Arun | `docs/technical/MajorBuilds.md`, `docs/technical/mapit-changes-december-2026.html`, `docs/index.html` | Docs only; update MajorBuilds.md after each major release |
 | **Dev-tooling skills (backlog §4b)** | ✅ context-trim, ✅ schema-compare (uat `3c8b2c3`); 🔜 ui-shots next, then mockup → release-plan → stakeholder-update | `.claude/skills/`, `database/scripts/compare-schema-inventory.js`, `package.json` | to main with the next uat → main PR |
 | **context-trim (skill + one-off trim)** | ▶ Steps 2 + 3 DONE, on uat `fba13e9`; step 4 Open Issues ⏳ Nagesh's group B | `scripts/maintenance/context-trim.js`, `docs/context-archive/`, `docs/technical/decisions.md`, `CONTEXT.md` | window 30 days; snapshots latest only; move, never delete |
@@ -249,6 +255,11 @@
 ---
 
 ## 📂 Key Files Modified
+public/js/chat.js — 2026-12-12 (FB-2026-010): note box functions removed; ST.chatNew + _chatConv() fallback, _chatActive(), startInterestChat(), _chatSendFirst() (create on first Send, _chatCreating guard), empty-state note, hint-sized box in _chatAutoGrow, "✓ Send suggested message" chip (_chatHintChip, sendHintMsg).
+public/js/listings.js — 2026-12-12 (FB-2026-010): I'm Interested → startInterestChat(id); #interestBox markup removed (main + inside listingDetailHtml on 10P).
+public/css/app.css — 2026-12-12 (FB-2026-010): .ld-interest-* removed; .qm-hint added.
+public/user-guide.html, public/guide/{contact.webp,shots.js} — 2026-12-12: "Contacting a Seller" steps + shot for the chat-first flow.
+scripts/guide-shots.js — 2026-12-12: waits for the page's own sign-in after a reload instead of racing it (fixes sign-in screen in shots since 10K); contact shot = chat window.
 public/js/wizard.js — 2026-12-10 (10P step 5): WZ.flag, WZ_REASON_SCREEN + wzReasonScreen, wzStart({edit, outcome}) opens Preview / flagged screen + #wzChange text, wzFirstGap / wzNextLabel ("Preview & resubmit →"), Preview row hides "(keep)".
 public/js/post.js — 2026-12-10 (10P step 5): editListing passes reviewOutcome(ST.myListings row) to wzStart; Preview redrawn when Edit photos arrive; _showChosenPostLoc setView without animation.
 public/css/app.css — 2026-12-10 (10P): .wz-change note box; pin placed = .wz-map 5 px + glow, .wz-locnow 3 px green border, other location controls opacity .55.
@@ -438,6 +449,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🐛 Open Issues / Blockers
+- **ℹ️ (2026-12-12) Live chat joins a few seconds after the chat opens** (new-chat path after the first Send, and 10M openChat alike): a reply in that gap shows only after reopening. Unlikely in real use; possible fix later = reload history once the channel reports SUBSCRIBED.
+- **ℹ️ (2026-12-12) Scratchpad check `C:/Users/nages/AppData/Local/Temp/claude/s/517555714685/scratchpad/interest-check.js`** (throwaway buyer + seller + 2 listings on UAT, deleted by id; `before` / `after` modes; lost on reboot) — candidate for a `uat:chat` suite. Writes into docs/screenshots/interest-chat/ (restore with git checkout after a run).
 - **ℹ️ (2026-12-10) 10P step 5 tested only with a mocked listing** (no photos load for a fake id): Nagesh to click-test Edit on a real listing + Edit & resubmit on one sent back from /review (UAT DB) on localhost.
 - **ℹ️ (2026-12-10) Needs-change screen depends on reviewReasons.js label wording** — a reworded label opens Details (2); comment in wizard.js.
 - **ℹ️ (2026-12-10) More scratchpad scripts (this session, lost on reboot):** `C:/Users/nages/AppData/Local/Temp/claude/s/354295589434/scratchpad/{pin-shot.js, edit-shot.js, edit-one.js}` (location-pin + edit/needs-change checks); fold into `uat:wizard` in step 7.
@@ -774,6 +787,8 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 💡 Decisions Made
+- **(2026-12-12, Nagesh + Arun) Note-first "I'm Interested" flow dropped (FB-2026-010, reverses the 2026-07-18 decision in decisions.md):** I'm Interested opens the chat window directly in a new-chat state; the conversation is created on the first Send, never on the tap (no empty chats in sellers' Inboxes); the box starts empty with "Hi! I'm interested in your listing …" as a faint hint (Nagesh picked this over pre-filled or auto-sent). The July reason is kept: the server emails the seller on the buyer's first message whichever screen sends it. Shipped as its own fix release before 10P.
+- **(2026-12-12, Nagesh) "✓ Send suggested message" chip:** one tap sends the hint as the first message; hidden while the buyer has typed text (never throws typed text away). Other quick-message chips stay in the new chat.
 - **(2026-12-10, Nagesh, click-test 6) Every sale price is labelled "Total selling price (₹)"** (Vehicles + Household too, not "Price (₹)"); done in the shared `priceFieldLabel()` rather than renaming 13 entries in config.js.
 - **(2026-12-10, Nagesh, click-test 7) A pin placed on the map stands out more:** thicker map border + "Using" line, other location controls faded.
 - **(2026-12-10, James, step 5) Needs-change note box shows on the flagged screen and the Preview only** (not on every screen, to keep screens fitting); "Not approved" listings open on the Preview with "Not approved by our team: …"; edit-mode Next jumps to the Preview unless a later screen is incomplete.
@@ -912,6 +927,13 @@ Context.md — 2026-11-14: 019/020 prod run, mistaken no-op rollback, schema che
 ---
 
 ## 🔜 Next Steps (Queued)
+
+**⬅ NOW (2026-12-12 14:50):**
+1. ⏳ Nagesh: localhost click-test of 10P step 5 (Edit on a live listing → Preview; Edit & resubmit after /review "Needs change" → flagged screen + note); reload first (merged ?v tags).
+2. James: step 6 — 7-day draft (text only, deleted on sign-out / submit / Start fresh), leave prompt, back.js steps.
+3. James: step 7 — Sent screen, `uat:wizard`, guide:shots, User Guide, tidy `schedulePostSteps`.
+4. Then uat → Nagesh + Arun phone check → PR → smoke:prod. After 10P: backlog 5e. Consider a `uat:chat` suite from interest-check.js.
+5. ⏳ Nagesh + Arun: V1 limits (Release B); group B review; nonce-CSP; .env.example; ER_02; delete local `feat/chat-popup` + `fix/interest-opens-chat`.
 
 **⬅ NOW (2026-12-10 19:54):**
 1. ⏳ Nagesh: localhost click-test of step 5 (Edit on a live listing → Preview; Edit & resubmit after a /review "Needs change" → flagged screen + note) and any more changes → James makes them.
