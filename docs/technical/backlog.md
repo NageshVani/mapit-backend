@@ -141,6 +141,7 @@ Status: 🔜 planned · 💡 idea (needs a decision) · 🧹 small fix · 👤 m
   refused / timeout message; Permissions-Policy header allows geolocation on our own origin.
 - 🔜 **Chat pop-up window (10M): Enter sends, Shift+Enter new line** (D7, Nagesh 2026-12-06). The chat
   box already does this today; the pop-up must keep it. The "I'm interested" note is not changed in 10K.
+  *Superseded 2026-12-12 (Nagesh + Arun, FB-2026-010): the note box is gone; I'm Interested opens the chat window.*
 - ⏳ **[PLACEHOLDER] Verification skill** (Nagesh 2026-12-06, rethink at the next real test run):
   after any test run James checks coverage (diff → suite), target (localhost / uat / www, UAT DB),
   that the tested code is the current code (server restarted / deploy = pushed commit), and the totals

@@ -86,7 +86,15 @@ const MARKS = list => `(() => { const out = [];
       await send('Page.navigate', { url: BASE + '/' }); await sleep(1200);
       await ev(loggedIn ? store : `localStorage.clear(); 1`);
       await send('Page.navigate', { url: BASE + '/' }); await sleep(1800);
-      if (loggedIn) { await ev(`continueAs('${uid}')`); await sleep(7000); await ev(`setViewMode('list', false); 1`); await sleep(600); }
+      if (loggedIn) {
+        // Since 10K a reload carries on as the same account by itself (S1). Calling
+        // continueAs() as well races it with an already-used refresh token
+        // ("Session for this user expired"), so only call it when the page didn't.
+        let auto = false;
+        for (let i = 0; i < 16 && !auto; i++) { await sleep(500); auto = await ev(`!!(ST.user && ST.user.id === '${uid}')`); }
+        if (!auto) { await ev(`continueAs('${uid}')`); await sleep(7000); } else await sleep(4000);
+        await ev(`setViewMode('list', false); 1`); await sleep(600);
+      }
     };
     // Demo listing: a copy of the nearest real one with demo text, held only in this page
     const demo = `(() => { const src = ST.listings.find(l => l.category === 're') || ST.listings[0];
@@ -142,8 +150,9 @@ const MARKS = list => `(() => { const out = [];
       await ev(`renderSidebar(); selListing('demo-guide-listing', true); 1`); await sleep(2500);
       await capture('view', [[1, '.ld-info-top'], [2, '.ld-dist-bar'], [3, '#interestBtn']]);
       await capture('save', [[1, '#favBtn'], [2, '#tab-fav']]);
-      await ev(`openInterestNote(); 1`); await sleep(600);
-      await capture('contact', [[1, '#interestBtn'], [2, '#interestBox']]);
+      await ev(`startInterestChat('demo-guide-listing'); 1`); await sleep(800);
+      await capture('contact', [[1, '.cw-hd'], [2, '.cinput-row']]);
+      await ev(`closeChat(); 1`);
       await ev(`openReportModal('demo-guide-listing'); 1`); await sleep(600);
       await capture('report', [[2, '#reportReasons'], [3, '#reportNote']]);
       await ev(`closeReportModal(); 1`);
