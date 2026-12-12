@@ -272,18 +272,11 @@ function renderSidebar(){
                 const conv = ST.conversationsByListing.get(l.id);
                 return conv
                   ? `<button class="ld-chat-btn" id="interestBtn" onclick="openChat('${conv.id}')">💬 Chat with seller</button>`
-                  : `<button class="ld-chat-btn" id="interestBtn" onclick="openInterestNote()">🤝 I'm Interested</button>`;
+                  : `<button class="ld-chat-btn" id="interestBtn" onclick="startInterestChat('${l.id}')">🤝 I'm Interested</button>`;
               })()
               + `<div class="btn-icon ${isSaved?'saved':''}" id="favBtn" onclick="toggleFav('${l.id}')" title="${isSaved?'Remove from saved':'Save listing'}">${isSaved?'❤':'♡'}</div>`
               + `<div class="btn-icon" onclick="openReportModal('${l.id}')" title="Report this listing">🚩</div>`}
           <div class="btn-icon" onclick="shareListingUrl('${l.id}')" title="Copy link to share">🔗</div>
-      </div>
-      <div class="ld-interest-box hide" id="interestBox">
-        <textarea id="interestNote" maxlength="500" oninput="updateInterestSendState()"></textarea>
-        <div class="ld-interest-actions">
-          <button class="ld-interest-cancel" onclick="cancelInterestNote()">Cancel</button>
-          <button class="ld-interest-send" id="interestSendBtn" onclick="sendInterestNote('${l.id}')" disabled>Send</button>
-        </div>
       </div>
       ${photoUrls.length?`<div class="ld-photo-strip"><span class="ld-photo-lbl">📷 Images</span>${photoUrls.map((u,i)=>`<div class="ld-photo-thumb" onclick="openPhotoGallery(${escHtml(JSON.stringify(photoUrls))},${i})"><img src="${escHtml(u)}" alt="photo ${i+1}" loading="lazy" decoding="async"/></div>`).join('')}</div>`:''}</div>
     <div class="ld-body">

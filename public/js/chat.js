@@ -3,59 +3,81 @@
 // CHAT — real, backed by conversations/chat_messages + Supabase Realtime
 // ═══════════════════════════════════════════════
 
-// First contact still goes through the note box (buyer/seller are rarely
-// online at the same time — the note + seller-notification email is the
-// reliable channel; once it's sent, the real chat thread is unlocked).
-function openInterestNote(){
-  const l = ST.listings.find(x=>x.id===ST.selId) || ST.favListings.find(x=>x.id===ST.selId) || ST.myListings.find(x=>x.id===ST.selId);
+// FB-2026-010 (Nagesh + Arun 2026-12-12) — "I'm Interested" opens the chat
+// window straight away, in a NEW CHAT state. This replaces the left-panel note
+// box (the note-first flow of 18 Jul 2026). The reason for that flow still
+// holds and is kept: the seller is emailed on the buyer's FIRST message — the
+// server does that (POST /api/conversations/:id/messages, isFirstMessage),
+// whichever screen sends it.
+// The conversation is created on the first Send, never on the tap, so a buyer
+// who taps and walks away leaves no empty chat in the seller's Inbox.
+// Gotcha: until that Send there is no conversation id, so there is no Realtime
+// channel and no history to load. ST.chatNew is a stand-in conversation built
+// from the listing; _chatConv() falls back to it, so the header, pill, quick
+// messages and "View listing" work unchanged.
+const CHAT_PLACEHOLDER = 'Type a message…';
+let _chatCreating = false;
+
+function _findListing(id){
+  return ST.listings.find(x=>x.id===id) || ST.favListings.find(x=>x.id===id)
+      || ST.myListings.find(x=>x.id===id) || (ST.sharedListing?.id===id ? ST.sharedListing : null);
+}
+
+function startInterestChat(listingId){
+  const l = _findListing(listingId);
   if(!l){ toast('Listing not found.'); return; }
   if(!ST.user){ toast('Please sign in first.'); return; }
   if(!l.seller_id){ toast('Seller information not available.'); return; }
-  const box = document.getElementById('interestBox');
-  const ta  = document.getElementById('interestNote');
-  if(!box || !ta) return;
-  ta.value = '';
-  ta.placeholder = `Hi! I'm interested in your listing "${l.title}". Please get in touch.`;
-  box.classList.remove('hide');
-  updateInterestSendState();
-  ta.focus();
+  const existing = ST.conversationsByListing.get(l.id);
+  if(existing){ openChat(existing.id); return; }
+  if(ST.chatNew?.listing_id === l.id){ restoreChat(); return; }   // same new chat, keep the typed text
+  closeChat();
+  ST.chatNew = {
+    listing_id: l.id, buyer_id: ST.user.id, seller_id: l.seller_id,
+    other_user: { id: l.seller_id, nickname: l.seller?.nickname, full_name: l.seller?.full_name },
+    listing: { id: l.id, title: l.title, price_label: l.price_label, status: l.status },
+  };
+  const inp = _chatEl('cinput');
+  if(inp) inp.placeholder = `Hi! I'm interested in your listing "${l.title}". Please get in touch.`;
+  renderChatHeader();
+  _chatShow();
+  _chatAutoGrow();   // fit the box to the hint (needs the window shown first)
 }
 
-function cancelInterestNote(){
-  const box = document.getElementById('interestBox');
-  if(box) box.classList.add('hide');
-}
-
-function updateInterestSendState(){
-  const ta  = document.getElementById('interestNote');
-  const btn = document.getElementById('interestSendBtn');
-  if(btn) btn.disabled = !(ta && ta.value.trim().length>0);
-}
-
-async function sendInterestNote(listingId){
-  const l = ST.listings.find(x=>x.id===listingId) || ST.favListings.find(x=>x.id===listingId) || ST.myListings.find(x=>x.id===listingId);
-  if(!l){ toast('Listing not found.'); return; }
-  const ta = document.getElementById('interestNote');
-  const text = (ta?.value||'').trim();
-  if(!text){ toast('Please write a note before sending.'); return; }
-  const sendBtn = document.getElementById('interestSendBtn');
-  if(sendBtn){ sendBtn.disabled=true; sendBtn.textContent='Sending…'; }
+// First message of a new chat: create the conversation, then send.
+async function _chatSendFirst(txt){
+  if(_chatCreating) return;          // a double Enter / tap sends once
+  const draft = ST.chatNew; if(!draft) return;
+  _chatCreating = true;
+  const inp = _chatEl('cinput');
+  inp.value=''; _chatAutoGrow();
+  const qm=_chatEl('qmsgs'); if(qm) qm.innerHTML='';
+  addMsg('sent', txt);
   try {
-    const { conversation } = await apiPost('/api/conversations', { listing_id: l.id });
-    await apiPost(`/api/conversations/${conversation.id}/messages`, { content: text });
-    // Fill in enough to render the chat header/button immediately — the next
-    // /api/conversations refresh (on next app load) fills in the rest (nickname etc).
-    conversation.other_user = conversation.other_user || { id: l.seller_id, full_name: l.seller?.full_name };
-    conversation.listing = conversation.listing || { id: l.id, title: l.title, price_label: l.price_label, status: l.status };
-    ST.conversationsByListing.set(l.id, conversation);
+    const { conversation } = await apiPost('/api/conversations', { listing_id: draft.listing_id });
+    await apiPost(`/api/conversations/${conversation.id}/messages`, { content: txt });
+    // Enough to draw the chat button and header now; the next
+    // /api/conversations refresh fills in the rest (nickname etc).
+    conversation.other_user = conversation.other_user || draft.other_user;
+    conversation.listing = conversation.listing || draft.listing;
+    ST.conversationsByListing.set(draft.listing_id, conversation);
     ST.allConversations.set(conversation.id, conversation);
-    document.getElementById('interestBox')?.classList.add('hide');
-    toast(`✅ Message sent to seller — they'll see it in their Inbox.`);
+    if(ST.chatNew !== draft) return;   // closed meanwhile: the chat exists, the window stays closed
+    ST.chatNew = null;
+    ST.chatConvId = conversation.id;
+    if(inp){ inp.placeholder = CHAT_PLACEHOLDER; _chatAutoGrow(); }
+    toast('✅ Sent — the seller is emailed too.');
     renderSidebar();   // the button becomes "💬 Chat with seller"
-    openChat(conversation.id);
+    subscribeChatChannel(conversation.id);
   } catch(e){
-    if(sendBtn){ sendBtn.disabled=false; sendBtn.textContent='Send'; }
+    if(ST.chatNew === draft){
+      ST.chatMsgs = ST.chatMsgs.filter(m=>!(m.type==='sent' && m.text===txt));
+      renderChatMsgs();
+      if(inp && !inp.value){ inp.value = txt; _chatAutoGrow(); }
+    }
     toast('Could not send: '+(e.message||'Unknown error'));
+  } finally {
+    _chatCreating = false;
   }
 }
 
@@ -80,7 +102,9 @@ let _chatReadTimer = null;
 let _chatLoading = false;
 
 function _chatEl(id){ return document.getElementById(id); }
-function _chatConv(){ return ST.chatConvId ? ST.allConversations.get(ST.chatConvId) : null; }
+// The real conversation, or the new chat's stand-in before its first message
+function _chatConv(){ return ST.chatConvId ? ST.allConversations.get(ST.chatConvId) : (ST.chatNew || null); }
+function _chatActive(){ return !!(ST.chatConvId || ST.chatNew); }
 // The current user is the seller in this conversation (sellers never create one)
 function _chatIAmSeller(conv){ return !!conv && conv.buyer_id !== ST.user?.id; }
 function _chatListing(conv){
@@ -97,10 +121,11 @@ async function openChat(conversationId){
   if(!ST.user){ toast('Please sign in first.'); return; }
   if(ST.chatConvId === conversationId && ST.chatChannel){ restoreChat(); return; }
   unsubscribeChatChannel();
+  ST.chatNew = null;
   ST.chatConvId = conversationId;
   ST.chatMsgs = [];
   ST.chatUnread = 0;
-  const inp = _chatEl('cinput'); if(inp){ inp.value=''; _chatAutoGrow(); }
+  const inp = _chatEl('cinput'); if(inp){ inp.value=''; inp.placeholder = CHAT_PLACEHOLDER; _chatAutoGrow(); }
   renderChatHeader();
   _chatShow();
   await _chatLoad(true);
@@ -118,7 +143,7 @@ function _chatShow(){
 }
 
 function minimiseChat(){
-  if(!ST.chatConvId) return;
+  if(!_chatActive()) return;
   ST.chatOpen = false; ST.chatMin = true;
   _chatEl('chatWin')?.classList.add('hide');
   _chatUpdatePill();
@@ -126,7 +151,7 @@ function minimiseChat(){
 }
 
 function restoreChat(){
-  if(!ST.chatConvId) return;
+  if(!_chatActive()) return;
   const hadUnread = ST.chatUnread > 0;
   ST.chatUnread = 0;
   _chatShow();
@@ -136,10 +161,10 @@ function restoreChat(){
 function closeChat(){
   unsubscribeChatChannel();
   clearTimeout(_chatReadTimer);
-  ST.chatOpen = false; ST.chatMin = false; ST.chatConvId = null; ST.chatMsgs = []; ST.chatUnread = 0;
+  ST.chatOpen = false; ST.chatMin = false; ST.chatConvId = null; ST.chatNew = null; ST.chatMsgs = []; ST.chatUnread = 0;
   _chatEl('chatWin')?.classList.add('hide');
   _chatEl('chatPill')?.classList.add('hide');
-  const inp = _chatEl('cinput'); if(inp){ inp.value=''; _chatAutoGrow(); }
+  const inp = _chatEl('cinput'); if(inp){ inp.value=''; inp.placeholder = CHAT_PLACEHOLDER; _chatAutoGrow(); }
 }
 
 // "View listing ›" — shows the listing behind the chat (minimised, so the page can be used)
@@ -292,6 +317,7 @@ function chatRiskNote(type, text){
 function renderChatMsgs(){
   const el=_chatEl('cmsgs'); if(!el) return;
   if(_chatLoading && !ST.chatMsgs.length){ el.innerHTML = '<div class="cw-note">Loading…</div>'; return; }
+  if(ST.chatNew && !ST.chatMsgs.length){ el.innerHTML = '<div class="cw-note">Say hello — the seller also gets your first message by email.</div>'; return; }
   let lastDay = '';
   el.innerHTML = ST.chatMsgs.map(m=>{
     const day = _chatDayLabel(m.iso);
@@ -312,7 +338,8 @@ function showQM(){
 function sendQM(t){ const ci=_chatEl('cinput'); if(ci)ci.value=t; sendMsg(); }
 async function sendMsg(){
   const inp=_chatEl('cinput'); if(!inp)return;
-  const txt=inp.value.trim(); if(!txt||!ST.chatConvId)return;
+  const txt=inp.value.trim(); if(!txt)return;
+  if(!ST.chatConvId){ if(ST.chatNew) _chatSendFirst(txt); return; }
   const convId = ST.chatConvId;
   inp.value=''; _chatAutoGrow();
   const el=_chatEl('qmsgs'); if(el)el.innerHTML='';
@@ -329,9 +356,15 @@ function _chatAutoGrow(){
   const ta=_chatEl('cinput'); if(!ta) return;
   // Empty or hidden (window closed): back to the CSS height. Measuring a hidden
   // box gives 0 and would squash it the next time the window opens.
-  if(!ta.value || ta.offsetParent===null){ ta.style.height=''; return; }
+  if(ta.offsetParent===null){ ta.style.height=''; return; }
+  // A new chat's box is empty but shows the long "Hi! I'm interested…" hint:
+  // size the box to the hint so it isn't cut off (measured with the hint as text).
+  if(!ta.value && !ST.chatNew){ ta.style.height=''; return; }
+  const hint = !ta.value;
+  if(hint) ta.value = ta.placeholder;
   ta.style.height='auto';
   ta.style.height=Math.min(ta.scrollHeight, 120)+'px';
+  if(hint) ta.value = '';
 }
 
 // ── Inbox badge, conversations and My Listings alerts ─────────────
