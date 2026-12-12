@@ -3,7 +3,7 @@
 MapIt went live on **26 Oct 2026**. This file lists the big changes made since then, for future reference.
 Small fixes are covered under the build they belong to. The full timeline of every production release is at the end.
 
-Sources: git history on `main`, CONTEXT.md and docs/context-archive/. Last updated: 9 Dec 2026.
+Sources: git history on `main`, CONTEXT.md and docs/context-archive/. Last updated: 10 Dec 2026.
 
 ---
 
@@ -87,6 +87,14 @@ From the 3 Dec crowd beta test.
 - Prices shown in Lakh / Crore on the review step. Household listings show Appliance / Furniture / Home Decor type labels.
 - User Guide screenshots retaken (PR #50).
 
+## 12. Chat pop-up window — Release 10M (10 Dec)
+**PR #54.** No DB change, frontend only. From the 3 Dec crowd beta (B10 / ER_13, ER_29, D7).
+- One chat window for the whole site: centred on a laptop, full screen on a phone, minimise to a pill that shows new messages. Buyers no longer scroll below the listing to find the chat.
+- Listing strip on top of the chat (View listing / No longer available; the seller sees the real status). Day labels and bigger message bubbles; Enter sends, Shift+Enter starts a new line.
+- Inbox opens the chat directly. My Listings shows "💬 N buyers · M new" per listing with a buyer picker.
+- Bigger Safety tips line. Back minimises, Esc closes, signing out closes the chat.
+- Same release carried tooling only: CONTEXT.md trim into docs/context-archive/ (context-trim skill) and `npm run schema:compare`.
+
 ---
 
 ## Database migrations since go-live
@@ -134,6 +142,7 @@ Each one was run on UAT first, then on production before the code that needs it.
 | 8 Dec | #51 | 10O admin Overview charts |
 | 9 Dec | #52 | Small fixes (listing by ID, browse cap 200, upload messages) |
 | 9 Dec | #53 | npm audit fix |
+| 10 Dec | #54 | 10M chat pop-up + My Listings chat alerts (also context-trim, schema-compare, docs) |
 
-## Still to come (at 9 Dec)
-10M chat pop-up → posting wizard (+10E) → 10L. 10I (count each viewer once per day) approved. 10G (list follows the map) on hold until there is more user feedback.
+## Still to come (at 10 Dec)
+Posting wizard (+10E + V1) → 10L. Stricter script CSP (nonce / no inline handlers) waiting for a Nagesh + Arun decision. 10I (count each viewer once per day) approved. 10G (list follows the map) on hold until there is more user feedback.
